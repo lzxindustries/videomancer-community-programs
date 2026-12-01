@@ -1,0 +1,112 @@
+# Copyright (C) 2026 Daniel Haugen
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# CA Life Program Configuration
+
+[program]
+program_id = "com.dnhaugen.ca_life"
+program_name = "CA Life"
+program_version = "0.1.0"
+abi_version = ">=1.0,<2.0"
+author = "Daniel Haugen"
+license = "GPL-3.0"
+categories = ["Organic", "Pattern", "Mask"]
+program_type = "processing"
+description = "Life-like cellular automata on a persistent 320x180 grid: 16 rule presets, video-seeded births, matte output"
+hardware_compatibility = ["rev_b"]
+core = "gbr444_30b"
+url = "https://github.com/lzxindustries/videomancer-sdk"
+
+# Rule = P1 >> 6:
+#   0 Life B3/S23        4 Life w/o Death     8 2x2 B36/S125      12 Diamoeba
+#   1 HighLife B36/S23   5 Maze B3/S12345     9 Morley B368/S245  13 Gnarl B1/S1
+#   2 Day & Night        6 Mazectric          10 Anneal           14 Long Life B345/S5
+#   3 Seeds B2/S         7 Coral B3/S45678    11 Replicator       15 Amoeba B357/S1358
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Rule"
+value_labels = ["Life", "HighLife", "Day & Night", "Seeds", "Life w/o Death", "Maze", "Mazectric", "Coral", "2x2", "Morley", "Anneal", "Replicator", "Diamoeba", "Gnarl", "Long Life", "Amoeba"]
+initial_value_label = "Life"
+
+# Below 16 = frozen, then 1 generation every 16 - (P2 >> 6) frames.
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Speed"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1000
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Inject Level"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 700
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Noise"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Hue"
+control_mode = "polar_degs_360"
+initial_value = 300
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Cell Gap"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 0
+suffix_label = "%"
+
+# Reseed fill density (S1 Reseed): 0 % = empty, 100 % = full
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Seed Density"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 307
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Reseed"
+value_labels = ["Run", "Hold"]
+initial_value_label = "Run"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Invert"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Video Inject"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Output"
+value_labels = ["Colour", "Matte"]
+initial_value_label = "Colour"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Bypass"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
