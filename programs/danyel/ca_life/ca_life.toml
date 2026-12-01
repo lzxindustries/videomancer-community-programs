@@ -6,7 +6,7 @@
 [program]
 program_id = "com.dnhaugen.ca_life"
 program_name = "CA Life"
-program_version = "0.1.0"
+program_version = "1.0.0"
 abi_version = ">=1.0,<2.0"
 author = "Daniel Haugen"
 license = "GPL-3.0"
@@ -110,3 +110,8 @@ parameter_id = "toggle_switch_11"
 name_label = "Bypass"
 value_labels = ["Off", "On"]
 initial_value_label = "Off"
+
+# Init: every control at its initial value. Firmware 1.0.x saves user
+# presets only on programs that have at least one factory preset.
+[[preset]]
+name = "Init"

@@ -6,7 +6,7 @@
 [program]
 program_id = "com.dnhaugen.ca_smoothlife"
 program_name = "CA SmoothLife"
-program_version = "0.2.0"
+program_version = "1.0.0"
 abi_version = ">=1.0,<2.0"
 author = "Daniel Haugen"
 license = "GPL-3.0"
@@ -15,6 +15,10 @@ program_type = "processing"
 description = "SmoothLife continuous cellular automaton, 240x135 grid, outline key, Disturb, 4 palettes, Breathe LFO"
 hardware_compatibility = ["rev_b"]
 core = "gbr444_30b"
+# SD only: the HD builds close at 55-60 MHz against the 74.25 MHz pixel clock
+# (2026-12-01, 92% of logic cells, 31-32 of 32 RAM blocks). Firmware refuses
+# the program in HD modes rather than running it out of timing.
+supported_timings = ["ntsc", "pal", "480p", "576p"]
 url = "https://github.com/lzxindustries/videomancer-sdk"
 
 [[parameter]]
