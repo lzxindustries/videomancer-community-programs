@@ -1,0 +1,117 @@
+# Copyright (C) 2026 Daniel Haugen
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# CA Generations Program Configuration
+
+[program]
+program_id = "com.dnhaugen.ca_generations"
+program_name = "CA Generations"
+program_version = "0.2.0"
+abi_version = ">=1.0,<2.0"
+author = "Daniel Haugen"
+license = "GPL-3.0"
+categories = ["Organic", "Pattern", "Mask"]
+program_type = "processing"
+description = "Multi-state cellular automata on a 192x108 grid: Generations rules (Brian's Brain, Star Wars) and cyclic spirals"
+hardware_compatibility = ["rev_b"]
+core = "gbr444_30b"
+url = "https://github.com/lzxindustries/videomancer-sdk"
+
+# Rule = P1 >> 6. Generations mode (S2 off):
+#   0 Brian's Brain  4 Caterpillars     8 Lava                12 Spirals
+#   1 Star Wars      5 Circuit Genesis  9 Living on the Edge  13 Sticks
+#   2 Frogs          6 Cooties          10 Prairie on Fire    14 Swirl
+#   3 Belzhab        7 Glisserati       11 Rake               15 Xtasy
+# Cyclic mode (S2 on): states / threshold / neighbourhood
+#   0 3/T3  1 4/T3  2 5/T3  3 3/T2  4 4/T2  5 6/T2  6 8/T2  7 6/T1
+#   8 8/T1  9 12/T1 10 16/T1 (Moore)  11 4  12 6  13 8  14 12  15 16 (T1 von Neumann)
+# Changing rule or mode reseeds the grid.
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Rule"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 15
+initial_value = 0
+suffix_label = ""
+
+# Below 16 = frozen, then 1 generation every 16 - (P2 >> 6) frames.
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Speed"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1000
+suffix_label = "%"
+
+# Hard luma key for Video Inject (S3): cells brighter than this show the
+# pixelated video and are stamped alive every generation.
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Inject Level"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 700
+suffix_label = "%"
+
+# Cell size: x1 = 192x108 grid (10 px cells at 1080), x2 = 96x54, x4 = 48x27, x8 = 24x13.
+# Changing it reseeds the grid.
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Cell Size"
+value_labels = ["x1", "x2", "x4", "x8"]
+initial_value_label = "x1"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Hue"
+control_mode = "polar_degs_360"
+initial_value = 560
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Palette"
+value_labels = ["Spectrum", "Ember", "Ice", "Mono"]
+initial_value_label = "Ember"
+
+# Reseed fill density (S1 Reseed): 0 % = empty, 100 % = full
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Seed Density"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 307
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Reseed"
+value_labels = ["Run", "Hold"]
+initial_value_label = "Run"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Mode"
+value_labels = ["Generations", "Cyclic"]
+initial_value_label = "Generations"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Video Inject"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Output"
+value_labels = ["Colour", "Matte"]
+initial_value_label = "Colour"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Bypass"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"

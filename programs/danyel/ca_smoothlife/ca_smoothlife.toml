@@ -1,0 +1,182 @@
+# Copyright (C) 2026 Daniel Haugen
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# CA SmoothLife Program Configuration
+
+[program]
+program_id = "com.dnhaugen.ca_smoothlife"
+program_name = "CA SmoothLife"
+program_version = "0.2.0"
+abi_version = ">=1.0,<2.0"
+author = "Daniel Haugen"
+license = "GPL-3.0"
+categories = ["Organic", "Pattern"]
+program_type = "processing"
+description = "SmoothLife continuous cellular automaton, 240x135 grid, outline key, Disturb, 4 palettes, Breathe LFO"
+hardware_compatibility = ["rev_b"]
+core = "gbr444_30b"
+url = "https://github.com/lzxindustries/videomancer-sdk"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Birth"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 973
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Survival"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 329
+suffix_label = "%"
+
+# Outer radius 2..15 cells, one step per ~79 (inner = (outer + 1) / 3)
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Radius"
+control_mode = "linear"
+display_min_value = 2
+display_max_value = 15
+initial_value = 551
+suffix_label = ""
+
+# Time step dt, 16 steps (one per 64): 1/64 1/32 3/64 1/16 5/64 3/32 1/8 5/32
+# 3/16 1/4 5/16 3/8 1/2 5/8 3/4 1;
+# fully CCW freezes
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Rate"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 608
+suffix_label = "%"
+
+# Video Inject: 0 = off; higher lets darker video seed cells (luma above
+# 1023 - P5). 100 % = all video above black.
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Video Inject"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 0
+suffix_label = "%"
+
+# 16 steps (one per 64): x1 1.25 1.5 2 2.5 3 4 5 6 8 10 12 16 20 24 32
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Edge Sharpen"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 160
+suffix_label = "%"
+
+# Disturb: 0 off. Each field splashes with chance fader / 1024; a splash
+# randomly fills or clears 1/64 .. 16/64 of the tiles. Reseed density is
+# fixed at 25 %.
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Disturb"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Reseed"
+value_labels = ["Run", "Hold"]
+initial_value_label = "Run"
+
+# Palette = S3 S2: 00 Mono, 01 Spectrum, 10 Fire, 11 Ice. With Outline on,
+# coloured lines take the palette along a slowly drifting screen gradient.
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Palette 1"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Palette 2"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+# Slow LFO (512 fields, ~8.5 s) swings Birth and Survival together
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Breathe"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Outline"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[preset]]
+name = "Cellular Flash"
+rotary_potentiometer_1 = 0      # Birth 0 %
+rotary_potentiometer_2 = 0      # Survival 0 %
+rotary_potentiometer_3 = 1023   # Radius max
+rotary_potentiometer_4 = 1023   # Rate 100 % (now dt 1, was 1/2)
+rotary_potentiometer_6 = 608    # Edge Sharpen x8 (the old maximum)
+
+[[preset]]
+name = "Mitosis Mash"
+rotary_potentiometer_1 = 379    # Birth 37 %
+rotary_potentiometer_2 = 757    # Survival 74 %
+rotary_potentiometer_3 = 630    # Radius 10
+rotary_potentiometer_4 = 416    # Rate dt 1/8 (unchanged; was 36 % on the 8-step scale)
+rotary_potentiometer_6 = 288    # Edge Sharpen x2.5 (was 41 % on the old scale)
+linear_potentiometer_12 = 0     # Disturb off
+toggle_switch_7 = 0             # Reseed: Run
+rotary_potentiometer_5 = 399    # Video Inject (was On, level 61 %)
+toggle_switch_8 = 1             # Palette: Spectrum (S3 S2 = 01)
+toggle_switch_9 = 0
+toggle_switch_10 = 0            # Breathe: Off
+toggle_switch_11 = 0            # Outline: Off
+
+[[preset]]
+name = "Bio Rain"
+rotary_potentiometer_1 = 0      # Birth 0 %
+rotary_potentiometer_2 = 1023   # Survival 100 %
+rotary_potentiometer_3 = 1023   # Radius 15
+rotary_potentiometer_4 = 416    # Rate dt 1/8 (set at 28 % on the old 8-step scale)
+rotary_potentiometer_6 = 696    # Edge Sharpen 68 % (x10)
+linear_potentiometer_12 = 82    # Disturb 8 %
+toggle_switch_7 = 0             # Reseed: Run
+rotary_potentiometer_5 = 0      # Video Inject off
+toggle_switch_8 = 0             # Palette: Mono (S3 S2 = 00)
+toggle_switch_9 = 0
+toggle_switch_10 = 1            # Breathe: On
+toggle_switch_11 = 1            # Outline: On
+
+[[preset]]
+name = "Biotype"
+rotary_potentiometer_1 = 737    # Birth 72 %
+rotary_potentiometer_2 = 829    # Survival 81 %
+rotary_potentiometer_3 = 0      # Radius 2
+rotary_potentiometer_4 = 942    # Rate 92 % (dt 3/4)
+rotary_potentiometer_5 = 573    # Video Inject 56 %
+rotary_potentiometer_6 = 143    # Edge Sharpen 14 % (x1.5)
+linear_potentiometer_12 = 0     # Disturb off
+toggle_switch_7 = 0             # Reseed: Run
+toggle_switch_8 = 0             # Palette: Mono (S3 S2 = 00)
+toggle_switch_9 = 0
+toggle_switch_10 = 1            # Breathe: On
+toggle_switch_11 = 1            # Outline: On
+
+# nextpnr placement seed. The router1 assertion hits some seed/target pairs at
+# this utilisation; last build: 5 on all eight targets.
+[firmware]
+seed = 5
