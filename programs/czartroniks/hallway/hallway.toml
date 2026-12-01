@@ -7,11 +7,11 @@
 processing_delay_clks = 24
 program_id = "com.czartroniks.hallway"
 program_name = "Hallway"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Geometry", "Distortion", "Stylize"]
+categories = ["Mirror", "Warp"]
 program_type = "processing"
 description = "One to four panes of mirror folds around a sliding strip, each seen through a barrel lens with chromatic fringing."
 hardware_compatibility = ["rev_b"]

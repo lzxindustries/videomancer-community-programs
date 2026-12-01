@@ -9,11 +9,11 @@
 processing_delay_clks = 16
 program_id = "com.czartroniks.dropout"
 program_name = "Dropout"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Glitch", "Retro", "VHS"]
+categories = ["Glitch", "Analog"]
 program_type = "processing"
 description = "Hashed datamosh bars held for N frames (smear, chroma dropout) under a rolling head-switch band with skew and snow."
 hardware_compatibility = ["rev_b"]

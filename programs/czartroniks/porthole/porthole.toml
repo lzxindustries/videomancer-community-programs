@@ -4,11 +4,11 @@
 processing_delay_clks = 12
 program_id = "com.czartroniks.porthole"
 program_name = "Porthole"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Optics", "Noise", "Mask"]
+categories = ["Mix", "Warp"]
 program_type = "processing"
 description = "A round or square porthole over the picture: a lens bulges or pinches it, noise ripples it, Drift swoops it in a figure-eight."
 hardware_compatibility = ["rev_b"]

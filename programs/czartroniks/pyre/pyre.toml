@@ -1,12 +1,12 @@
 [program]
 processing_delay_clks = 12
 program_id = "com.czartroniks.pyre"
-program_version = "1.0.5"
+program_version = "1.0.6"
 abi_version = ">=1.0,<2.0"
 program_name = "Pyre"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Render", "Pattern", "Screen"]
+categories = ["Scene"]
 program_type = "processing"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"

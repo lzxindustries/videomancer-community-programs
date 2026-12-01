@@ -11,11 +11,11 @@
 processing_delay_clks = 20
 program_id = "com.czartroniks.flutter"
 program_name = "Flutter"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Distortion", "Retro", "Colorizer"]
+categories = ["Warp", "Color"]
 program_type = "processing"
 description = "Sine wobble where each posterized luma band slides with its own phase or amplitude; 2-D ripple on the slider, chroma fringes."
 hardware_compatibility = ["rev_b"]

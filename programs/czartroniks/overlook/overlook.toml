@@ -8,12 +8,12 @@
 [program]
 processing_delay_clks = 8
 program_id = "com.czartroniks.overlook"
-program_version = "1.3.3"
+program_version = "1.3.4"
 abi_version = ">=1.0,<2.0"
 program_name = "Overlook"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Pattern", "Film", "Render"]
+categories = ["Pattern", "Print"]
 program_type = "processing"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"

@@ -10,7 +10,7 @@ program_version = "1.0.0"
 abi_version = ">=1.0,<2.0"
 author = "Daniel Haugen"
 license = "GPL-3.0"
-categories = ["Organic", "Pattern", "Mask"]
+categories = ["Pattern", "Time"]
 program_type = "processing"
 description = "Wolfram elementary cellular automata as a scrolling waterfall, seeded or perturbed by the input video"
 hardware_compatibility = ["rev_b"]

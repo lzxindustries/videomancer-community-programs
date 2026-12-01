@@ -9,11 +9,11 @@
 processing_delay_clks = 32
 program_id = "com.czartroniks.stratamix"
 program_name = "Stratamix"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Distortion", "Mixer", "Stylize"]
+categories = ["Mix", "Warp"]
 program_type = "processing"
 description = "Luma is depth: the picture shifts by its own brightness and is blended with the still one; posterized strata, contours, tints."
 hardware_compatibility = ["rev_b"]

@@ -6,11 +6,11 @@
 processing_delay_clks = 36
 program_id = "com.czartroniks.cartridge"
 program_name = "Cartridge"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Computer", "Print", "Edges"]
+categories = ["Computer", "Edges", "Color"]
 program_type = "processing"
 description = "Cel shading over 8 retro palettes, Gameboy to Pico-8: ink outlines, luma bands, Bayer dither, inking slider."
 hardware_compatibility = ["rev_b"]

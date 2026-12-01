@@ -10,7 +10,7 @@ program_version = "1.0.0"
 abi_version = ">=1.0,<2.0"
 author = "Daniel Haugen"
 license = "GPL-3.0"
-categories = ["Organic", "Pattern"]
+categories = ["Pattern", "Mix"]
 program_type = "processing"
 description = "SmoothLife continuous cellular automaton, 240x135 grid, outline key, Disturb, 4 palettes, Breathe LFO"
 hardware_compatibility = ["rev_b"]

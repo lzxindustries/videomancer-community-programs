@@ -7,11 +7,11 @@
 processing_delay_clks = 16
 program_id = "com.homegrownvhs.tetris"
 program_name = "Tetris"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "Adam Pflanzer"
 license = "GPL-3.0"
-categories = ["Game"]
+categories = ["Arcade"]
 program_type = "processing"
 description = "Classic block-stacking game with analog knob controls"
 hardware_compatibility = ["rev_b"]

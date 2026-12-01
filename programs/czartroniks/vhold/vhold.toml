@@ -7,11 +7,11 @@
 processing_delay_clks = 16
 program_id = "com.czartroniks.vhold"
 program_name = "Vhold"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Glitch", "Retro", "Distortion"]
+categories = ["Analog"]
 program_type = "processing"
 description = "Rolling V-hold bar with jello; rows squeeze into tiled strips, hardest just below the bar, glowing as the beam concentrates."
 hardware_compatibility = ["rev_b"]

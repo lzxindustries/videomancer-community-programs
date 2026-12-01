@@ -4,11 +4,11 @@
 processing_delay_clks = 16
 program_id = "com.czartroniks.etchwarp"
 program_name = "Etchwarp"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Edges", "Pixel", "Noise"]
+categories = ["Edges", "Warp", "Mosaic"]
 program_type = "processing"
 description = "Edge lines over a noise-warped, pixelated picture: the noise can move the cells or the content, and the lines can trace blocks."
 hardware_compatibility = ["rev_b"]

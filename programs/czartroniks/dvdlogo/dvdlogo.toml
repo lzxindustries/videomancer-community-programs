@@ -9,11 +9,11 @@
 processing_delay_clks = 12
 program_id = "com.czartroniks.dvdlogo"
 program_name = "DVD Logo"
-program_version = "1.0.2"
+program_version = "1.0.3"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Pattern", "Game"]
+categories = ["Arcade"]
 program_type = "processing"
 description = "Bouncing DVD logo screensaver: colour changes on every bounce, corner hits set off a palette strobe"
 hardware_compatibility = ["rev_b"]

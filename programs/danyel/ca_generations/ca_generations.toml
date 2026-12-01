@@ -10,7 +10,7 @@ program_version = "1.0.0"
 abi_version = ">=1.0,<2.0"
 author = "Daniel Haugen"
 license = "GPL-3.0"
-categories = ["Organic", "Pattern", "Mask"]
+categories = ["Pattern", "Mix"]
 program_type = "processing"
 description = "Multi-state cellular automata on a 192x108 grid: Generations rules (Brian's Brain, Star Wars) and cyclic spirals"
 hardware_compatibility = ["rev_b"]

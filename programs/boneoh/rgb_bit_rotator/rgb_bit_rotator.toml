@@ -15,11 +15,12 @@
 processing_delay_clks = 20
 program_id = "com.peteappleby.rgb_bit_rotator"
 program_name = "RGB Bit Rotator"
-program_version = "1.0.2"
+program_version = "1.0.3"
 abi_version = ">=1.0,<2.0"
 author = "Pete Appleby"
 license = "GPL-3.0"
-categories = ["Color"]
+categories = ["Glitch", "Color"]
+program_type = "processing"
 description = "Per-channel RGB bit rotation with blend and lo-fi bit depth modes"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"

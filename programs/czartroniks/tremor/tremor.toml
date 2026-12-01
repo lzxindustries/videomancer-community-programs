@@ -17,11 +17,11 @@
 processing_delay_clks = 32
 program_id = "com.czartroniks.tremor"
 program_name = "Tremor"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Glitch", "Colorizer", "Distortion"]
+categories = ["Warp", "Glitch"]
 program_type = "processing"
 description = "Value-noise warp, sawtooth scanline shear and a two-tone palette: noise warps or grains, bands lean and flip tones."
 hardware_compatibility = ["rev_b"]

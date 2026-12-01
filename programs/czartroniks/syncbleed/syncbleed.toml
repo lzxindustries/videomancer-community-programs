@@ -8,11 +8,11 @@
 processing_delay_clks = 16
 program_id = "com.czartroniks.syncbleed"
 program_name = "Syncbleed"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Glitch", "Retro", "VHS"]
+categories = ["Analog"]
 program_type = "processing"
 description = "Chroma bleeds, lags and dot-crawls like a bad composite feed while rows collapse toward a seam under a rolling wave."
 hardware_compatibility = ["rev_b"]

@@ -4,11 +4,11 @@
 processing_delay_clks = 16
 program_id = "com.czartroniks.infrared"
 program_name = "Infrared"
-program_version = "1.0.1"
+program_version = "1.0.2"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Color", "Camera", "Analysis"]
+categories = ["Camera", "Color"]
 program_type = "processing"
 description = "Keystone meets thermal camera: 8 false-colour palettes with isotherms, row drift and a Heat slider that pushes or cycles."
 hardware_compatibility = ["rev_b"]

@@ -7,11 +7,11 @@
 processing_delay_clks = 60
 program_id = "com.czartroniks.teletext"
 program_name = "Teletext"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Stylize", "Glitch", "Retro"]
+categories = ["Computer", "Glitch"]
 program_type = "processing"
 description = "Video redrawn as 8x8 ASCII or block-dither glyphs per cell, with datamosh bars and per-line shear tearing the glyph raster."
 hardware_compatibility = ["rev_b"]

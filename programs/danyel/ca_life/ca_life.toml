@@ -10,7 +10,7 @@ program_version = "1.0.0"
 abi_version = ">=1.0,<2.0"
 author = "Daniel Haugen"
 license = "GPL-3.0"
-categories = ["Organic", "Pattern", "Mask"]
+categories = ["Pattern", "Mix"]
 program_type = "processing"
 description = "Life-like cellular automata on a persistent 320x180 grid: 16 rule presets, video-seeded births, matte output"
 hardware_compatibility = ["rev_b"]

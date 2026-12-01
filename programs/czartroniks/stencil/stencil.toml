@@ -4,11 +4,11 @@
 processing_delay_clks = 24
 program_id = "com.czartroniks.stencil"
 program_name = "Stencil"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Pixel", "Mask", "Grid"]
+categories = ["Mosaic", "Mix"]
 program_type = "processing"
 description = "Cell-averaged mosaic that eats into the picture by luma or saturation: soft stencil edges, grout, tint wash, negative reveal."
 hardware_compatibility = ["rev_b"]

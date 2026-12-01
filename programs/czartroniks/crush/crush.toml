@@ -8,11 +8,11 @@
 processing_delay_clks = 24
 program_id = "com.czartroniks.crush"
 program_name = "Crush"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Grid", "Glitch", "Retro"]
+categories = ["Mosaic", "Analog"]
 program_type = "processing"
 description = "Averaged mosaic squeezed toward a drifting line with sync-loss tearing; tiles stay square or squeeze with the picture."
 hardware_compatibility = ["rev_b"]

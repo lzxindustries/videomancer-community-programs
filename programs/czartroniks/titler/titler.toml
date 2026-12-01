@@ -8,11 +8,11 @@
 processing_delay_clks = 8
 program_id = "com.czartroniks.titler"
 program_name = "Titler"
-program_version = "2.2.3"
+program_version = "2.2.4"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Text"]
+categories = ["Computer", "Mix"]
 program_type = "processing"
 description = "Lo-res 80s/90s character generator: 2x16 editable text, 8 edge styles, news-ticker crawl"
 hardware_compatibility = ["rev_b"]

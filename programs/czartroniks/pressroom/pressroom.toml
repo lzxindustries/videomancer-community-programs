@@ -9,11 +9,11 @@
 processing_delay_clks = 20
 program_id = "com.czartroniks.pressroom"
 program_name = "Pressroom"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Print", "Mask", "Signal"]
+categories = ["Print", "Mix", "Analog"]
 program_type = "processing"
 description = "Halftone keyed into a colour cell mosaic by luma or saturation, torn by a noisy head-switch band that can break the screen."
 hardware_compatibility = ["rev_b"]

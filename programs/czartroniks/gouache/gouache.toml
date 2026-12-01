@@ -11,11 +11,11 @@
 processing_delay_clks = 20
 program_id = "com.czartroniks.gouache"
 program_name = "Gouache"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Color", "Material", "Print"]
+categories = ["Color", "Material"]
 program_type = "processing"
 description = "Dithered posterize with hue rotation, rainbow hue steps per luma band or hue sector, and sat crush/boost before or after."
 hardware_compatibility = ["rev_b"]

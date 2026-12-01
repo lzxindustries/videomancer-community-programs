@@ -8,11 +8,11 @@
 processing_delay_clks = 20
 program_id = "com.czartroniks.foldither"
 program_name = "Foldither"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Retro", "Stylize", "Glitch"]
+categories = ["Mirror", "Computer"]
 program_type = "processing"
 description = "Mirror / repeat folds, Bayer-dithered and quantized in source space (the pattern folds too) or in screen space."
 hardware_compatibility = ["rev_b"]

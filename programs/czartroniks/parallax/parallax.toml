@@ -8,11 +8,11 @@
 processing_delay_clks = 16
 program_id = "com.czartroniks.parallax"
 program_name = "Parallax"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Distortion", "Colorizer", "Glitch"]
+categories = ["Warp"]
 program_type = "processing"
 description = "Luma becomes depth: bright and dark shift sideways as the camera sways; chroma reads at its own offsets, channels swap."
 hardware_compatibility = ["rev_b"]

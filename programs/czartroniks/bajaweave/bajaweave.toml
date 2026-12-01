@@ -7,11 +7,11 @@
 processing_delay_clks = 0
 program_id = "com.czartroniks.bajaweave"
 program_name = "Bajaweave"
-program_version = "1.0.4"
+program_version = "1.0.5"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Synthesis", "Pattern"]
+categories = ["Pattern", "Op-Art"]
 program_type = "synthesis"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"

@@ -8,11 +8,11 @@
 processing_delay_clks = 24
 program_id = "com.czartroniks.subsample"
 program_name = "Subsample"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Signal", "Glitch", "Pixel"]
+categories = ["Analog", "Glitch"]
 program_type = "processing"
 description = "Chroma held in strips or squares, bled and dot-crawling like a bad composite feed, cut into hashed blocks that shift or hold."
 hardware_compatibility = ["rev_b"]

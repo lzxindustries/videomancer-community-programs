@@ -7,11 +7,11 @@
 processing_delay_clks = 24
 program_id = "com.czartroniks.cellcam"
 program_name = "Cellcam"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Pixel", "Edges", "Signal"]
+categories = ["Mosaic", "Edges"]
 program_type = "processing"
 description = "Live pixelation zoom: cells outlined by the luma steps around them (or raw edges), with held, live or smeared chroma."
 hardware_compatibility = ["rev_b"]

@@ -10,11 +10,11 @@
 processing_delay_clks = 20
 program_id = "com.czartroniks.lenscreen"
 program_name = "Lenscreen"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Stylize", "Glitch", "Retro"]
+categories = ["Print", "Warp"]
 program_type = "processing"
 description = "Sphere or tunnel lens under a halftone dot screen (flat or warped with the lens) with dot-crawl and rainbow-comb crosstalk."
 hardware_compatibility = ["rev_b"]

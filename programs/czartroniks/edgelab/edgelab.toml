@@ -1,12 +1,12 @@
 [program]
 processing_delay_clks = 24
 program_id = "com.czartroniks.edgelab"
-program_version = "1.3.2"
+program_version = "1.3.3"
 abi_version = ">=1.0,<2.0"
 program_name = "Edge Lab"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Edges", "Analysis"]
+categories = ["Edges"]
 program_type = "processing"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"

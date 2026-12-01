@@ -4,11 +4,11 @@
 processing_delay_clks = 16
 program_id = "com.czartroniks.reflector"
 program_name = "Reflector"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Mirror", "Optics", "Pattern"]
+categories = ["Mirror", "Camera"]
 program_type = "processing"
 description = "Two-mirror kaleidoscope meets bloom: panes multiply as the axis moves, the source slides, glow follows or ignores the folds."
 hardware_compatibility = ["rev_b"]

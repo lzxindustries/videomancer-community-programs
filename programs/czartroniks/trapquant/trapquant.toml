@@ -8,11 +8,11 @@
 processing_delay_clks = 16
 program_id = "com.czartroniks.trapquant"
 program_name = "Trapquant"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Retro", "Glitch", "Stylize"]
+categories = ["Mirror", "Computer"]
 program_type = "processing"
 description = "Straight-sided keystone (top/bottom width, slide, tilt, mirror tiles) posterized with centred dither; bands ride the trapezoid."
 hardware_compatibility = ["rev_b"]

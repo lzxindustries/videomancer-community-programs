@@ -4,11 +4,11 @@
 processing_delay_clks = 28
 program_id = "com.czartroniks.outliner"
 program_name = "Outliner"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Edges", "Mask", "Color"]
+categories = ["Edges", "Mix"]
 program_type = "processing"
 description = "Edge lines on one side of a seam or in strips, a negative or bit-plane on the other; the slider sweeps the seam."
 hardware_compatibility = ["rev_b"]

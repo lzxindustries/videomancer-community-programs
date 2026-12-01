@@ -1,12 +1,12 @@
 [program]
 processing_delay_clks = 16
 program_id = "com.czartroniks.intaglio"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 program_name = "Intaglio"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Print", "Render", "Edges"]
+categories = ["Print", "Edges"]
 core = "yuv444_30b"
 program_type = "processing"
 hardware_compatibility = ["rev_b"]

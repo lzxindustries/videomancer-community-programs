@@ -1,12 +1,12 @@
 [program]
 processing_delay_clks = 8
 program_id = "com.czartroniks.blacklodge"
-program_version = "1.0.2"
+program_version = "1.0.3"
 abi_version = ">=1.0,<2.0"
 program_name = "Blacklodge"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Render", "Pattern", "Film"]
+categories = ["Scene", "Pattern"]
 program_type = "processing"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"

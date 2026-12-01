@@ -10,11 +10,12 @@
 processing_delay_clks = 16
 program_id = "com.jacobroufa.digital_delay"
 program_name = "Digital Delay"
-program_version = "1.0.1"
+program_version = "1.0.2"
 abi_version = ">=1.0,<2.0"
 author = "Jacob Roufa"
 license = "GPL-3.0"
-category = "Video Processing"
+categories = ["Time"]
+program_type = "processing"
 description = "Multi-echo delays with threshold gating + strobe + feedback"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"

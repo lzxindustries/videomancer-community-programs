@@ -1,12 +1,12 @@
 [program]
 processing_delay_clks = 16
 program_id = "com.homegrownvhs.wrinkle"
-program_version = "2.1.0"
+program_version = "2.1.1"
 abi_version = ">=1.0,<2.0"
 program_name = "Wrinkle"
 author = "homegrownvhs"
 license = "GPL-3.0"
-categories = ["Color", "Curve", "Signal"]
+categories = ["Color"]
 program_type = "processing"
 description = "Continuous wavefolder with tri/sin/saw/square and YUV/RGB/XYZ/Y-only modes"
 hardware_compatibility = ["rev_b"]

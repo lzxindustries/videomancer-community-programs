@@ -8,11 +8,11 @@
 processing_delay_clks = 20
 program_id = "com.czartroniks.globeswap"
 program_name = "Globeswap"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Distortion", "Colorizer", "Glitch"]
+categories = ["Glitch", "Warp", "Color"]
 program_type = "processing"
 description = "Sphere or tunnel lens with Y/U/V read from split columns, channel swaps and negatives, and a Sabattier fold gated by region."
 hardware_compatibility = ["rev_b"]

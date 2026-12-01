@@ -9,12 +9,12 @@
 [program]
 processing_delay_clks = 4
 program_id = "com.czartroniks.slitscan"
-program_version = "3.0.1"
+program_version = "3.0.2"
 abi_version = ">=1.0,<2.0"
 program_name = "Slit Scan"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Temporal", "Glitch", "Warp"]
+categories = ["Time"]
 program_type = "processing"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"

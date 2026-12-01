@@ -12,11 +12,11 @@
 processing_delay_clks = 32
 program_id = "com.czartroniks.hueflutter"
 program_name = "Hueflutter"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Color", "Warp", "Pixel"]
+categories = ["Color", "Warp"]
 program_type = "processing"
 description = "Luma-band wobble of a hue-spun, saturation-scaled picture, posterized with a 2x2 dither; hue can ride the wobble phase."
 hardware_compatibility = ["rev_b"]

@@ -7,11 +7,11 @@
 processing_delay_clks = 24
 program_id = "com.czartroniks.negspin"
 program_name = "Negspin"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Color", "Glitch"]
+categories = ["Color"]
 program_type = "processing"
 description = "Spinning hue rotation with per-band spread and sat gain; a luma or sat bit-plane can flip the hue; luma and chroma negatives."
 hardware_compatibility = ["rev_b"]

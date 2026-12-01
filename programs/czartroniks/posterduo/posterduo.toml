@@ -7,11 +7,11 @@
 processing_delay_clks = 20
 program_id = "com.czartroniks.posterduo"
 program_name = "Posterduo"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Colorizer", "Stylize", "Retro"]
+categories = ["Color", "Print"]
 program_type = "processing"
 description = "Dithered posterize and a two-ink duotone: banded or smooth inks, tritone midtones, band swap, inks snapped to a 9-colour set."
 hardware_compatibility = ["rev_b"]

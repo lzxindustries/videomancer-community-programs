@@ -10,11 +10,11 @@
 processing_delay_clks = 16
 program_id = "com.czartroniks.deadchannel"
 program_name = "Dead Channel"
-program_version = "1.5.2"
+program_version = "1.5.3"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Signal", "Tube", "Glitch"]
+categories = ["Analog"]
 program_type = "processing"
 description = "Dying analog chain: tape flag, random glitch dropouts, hiss, chroma drift, beam misconvergence, CRT grille."
 hardware_compatibility = ["rev_b"]

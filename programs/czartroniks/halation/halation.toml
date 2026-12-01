@@ -4,11 +4,11 @@
 processing_delay_clks = 16
 program_id = "com.czartroniks.halation"
 program_name = "Halation"
-program_version = "1.0.2"
+program_version = "1.0.3"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Optics", "Film", "Signal"]
+categories = ["Camera", "Analog"]
 program_type = "processing"
 description = "Bloom meets magnetic wobble: a wide glow that can wobble on its own, and a red halation halo that splits into twin ghosts."
 hardware_compatibility = ["rev_b"]

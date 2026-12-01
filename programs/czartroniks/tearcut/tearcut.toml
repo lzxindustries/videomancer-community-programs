@@ -8,11 +8,11 @@
 processing_delay_clks = 20
 program_id = "com.czartroniks.tearcut"
 program_name = "Tearcut"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Glitch", "Stylize"]
+categories = ["Edges", "Glitch"]
 program_type = "processing"
 description = "Edge-detected line drawing torn per band or waved, with moshed blocks, inked over paper or the untorn picture."
 hardware_compatibility = ["rev_b"]

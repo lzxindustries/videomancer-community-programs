@@ -9,12 +9,12 @@
 [program]
 processing_delay_clks = 20
 program_id = "com.czartroniks.polka"
-program_version = "2.2.3"
+program_version = "2.2.4"
 abi_version = ">=1.0,<2.0"
 program_name = "POLKA"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Pattern", "Color"]
+categories = ["Op-Art", "Pattern"]
 program_type = "processing"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"

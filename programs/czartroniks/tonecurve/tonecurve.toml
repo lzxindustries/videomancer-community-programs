@@ -9,11 +9,11 @@
 processing_delay_clks = 20
 program_id = "com.czartroniks.tonecurve"
 program_name = "Tonecurve"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Color", "Signal", "Vision"]
+categories = ["Color", "Analog"]
 program_type = "processing"
 description = "Eight blended tone curves with overdrive, bled and lagging chroma, and a wobbling inset; route each to the main or the inset."
 hardware_compatibility = ["rev_b"]

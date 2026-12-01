@@ -7,11 +7,11 @@
 processing_delay_clks = 24
 program_id = "com.czartroniks.ridgeline"
 program_name = "Ridgeline"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Stylize", "Distortion", "Generative"]
+categories = ["Warp", "Edges"]
 program_type = "processing"
 description = "Drifting sine-noise displacement with Roberts or gradient edges inked over the warped picture or on paper; edges can push."
 hardware_compatibility = ["rev_b"]

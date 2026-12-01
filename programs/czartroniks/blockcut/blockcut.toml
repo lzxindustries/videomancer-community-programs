@@ -19,11 +19,11 @@
 processing_delay_clks = 24
 program_id = "com.czartroniks.blockcut"
 program_name = "Blockcut"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Edge", "Glitch", "Grid"]
+categories = ["Edges", "Glitch", "Mosaic"]
 program_type = "processing"
 description = "Sobel edge drawing and picture cut into hashed blocks that shift, hold, invert or borrow colour; density on the slider."
 hardware_compatibility = ["rev_b"]

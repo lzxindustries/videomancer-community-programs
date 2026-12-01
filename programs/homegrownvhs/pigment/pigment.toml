@@ -7,11 +7,11 @@
 processing_delay_clks = 12
 program_id = "com.homegrownvhs.pigment"
 program_name = "Pigment"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "Adam Pflanzer"
 license = "GPL-3.0"
-categories = ["Mask", "Color"]
+categories = ["Mix"]
 program_type = "processing"
 description = "Threshold keyer with selectable channel, soft edges, and fill color"
 hardware_compatibility = ["rev_b"]

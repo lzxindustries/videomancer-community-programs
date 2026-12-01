@@ -7,11 +7,11 @@
 processing_delay_clks = 32
 program_id = "com.czartroniks.noisetone"
 program_name = "Noisetone"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Warp", "Noise", "Curve"]
+categories = ["Warp", "Color"]
 program_type = "processing"
 description = "Value-noise warp over a sweep of tone curves: the noise can also shift the exposure; Storm drives warp and contrast together."
 hardware_compatibility = ["rev_b"]

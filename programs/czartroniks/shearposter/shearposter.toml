@@ -7,11 +7,11 @@
 processing_delay_clks = 24
 program_id = "com.czartroniks.shearposter"
 program_name = "Shearposter"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Pixel", "Glitch", "Color"]
+categories = ["Mosaic", "Glitch"]
 program_type = "processing"
 description = "Posterized, dithered pixel cells torn by a rolling zigzag or random tears; cells lean or slide, colour can split away."
 hardware_compatibility = ["rev_b"]

@@ -7,11 +7,11 @@
 processing_delay_clks = 20
 program_id = "com.czartroniks.snowglobe"
 program_name = "Snowglobe"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Retro", "Distortion", "VHS"]
+categories = ["Mosaic", "Warp", "Analog"]
 program_type = "processing"
 description = "Pixelated cells (lens or screen space) through a sphere or tunnel lens, with per-cell or fine snow and lost-tracking lines."
 hardware_compatibility = ["rev_b"]

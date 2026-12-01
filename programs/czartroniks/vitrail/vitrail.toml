@@ -8,11 +8,11 @@
 processing_delay_clks = 8
 program_id = "com.czartroniks.vitrail"
 program_name = "Vitrail"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Mirror", "Colorizer", "Glitch"]
+categories = ["Mirror", "Color"]
 program_type = "processing"
 description = "A strip of the picture mirrored into a kaleidoscope, posterized into flat glass colours, with a bloom that can wash to white."
 hardware_compatibility = ["rev_b"]

@@ -7,11 +7,11 @@
 processing_delay_clks = 24
 program_id = "com.czartroniks.screenprint"
 program_name = "Screenprint"
-program_version = "1.0.0"
+program_version = "1.0.1"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
-categories = ["Stylize", "Mixer", "Retro"]
+categories = ["Print", "Mix"]
 program_type = "processing"
 description = "Halftone screens at any size and angle, inked in colour and blended into the picture. P12 grows the dots to pop art."
 hardware_compatibility = ["rev_b"]

@@ -20,11 +20,11 @@
 [program]
 program_id = "com.claytron.afterglow"
 program_name = "Afterglow"
-program_version = "1.2.1"
+program_version = "1.2.2"
 abi_version = ">=1.0,<2.0"
 author = "claytron"
 license = "GPL-3.0"
-categories = ["Distortion", "Time"]
+categories = ["Analog", "Warp"]
 program_type = "processing"
 description = "Uniform horizontal delay with wave depth, speed, noise, and VHS character."
 hardware_compatibility = ["rev_b"]
