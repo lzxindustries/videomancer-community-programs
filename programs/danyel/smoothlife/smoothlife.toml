@@ -1,12 +1,12 @@
 # Copyright (C) 2026 Daniel Haugen
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# CA SmoothLife Program Configuration
+# SmoothLife Program Configuration (v2 features on the YUV core)
 
 [program]
-program_id = "com.dnhaugen.ca_smoothlife"
-program_name = "CA SmoothLife"
-program_version = "1.0.0"
+program_id = "com.dnhaugen.smoothlife"
+program_name = "SmoothLife"
+program_version = "1.1.0"
 abi_version = ">=1.0,<2.0"
 author = "Daniel Haugen"
 license = "GPL-3.0"
@@ -14,11 +14,7 @@ categories = ["Pattern", "Mix"]
 program_type = "processing"
 description = "SmoothLife continuous cellular automaton, 240x135 grid, outline key, Disturb, 4 palettes, Breathe LFO"
 hardware_compatibility = ["rev_b"]
-core = "gbr444_30b"
-# SD only: the HD builds close at 55-60 MHz against the 74.25 MHz pixel clock
-# (2026-12-01, 92% of logic cells, 31-32 of 32 RAM blocks). Firmware refuses
-# the program in HD modes rather than running it out of timing.
-supported_timings = ["ntsc", "pal", "480p", "576p"]
+core = "yuv444_30b"
 url = "https://github.com/lzxindustries/videomancer-sdk"
 
 [[parameter]]
@@ -181,6 +177,7 @@ toggle_switch_10 = 1            # Breathe: On
 toggle_switch_11 = 1            # Outline: On
 
 # nextpnr placement seed. The router1 assertion hits some seed/target pairs at
-# this utilisation; last build: 5 on all eight targets.
+# this utilisation. 2026-12-01 sweep: 5 and 9 hang on hd_hdmi; 6, 7, 8 pass all
+# eight targets (7 has the best SD margin).
 [firmware]
-seed = 5
+seed = 7

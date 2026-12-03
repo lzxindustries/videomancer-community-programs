@@ -1,12 +1,12 @@
 # Copyright (C) 2026 Daniel Haugen
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# CA Generations Program Configuration
+# Generations Program Configuration
 
 [program]
-program_id = "com.dnhaugen.ca_generations"
-program_name = "CA Generations"
-program_version = "1.0.0"
+program_id = "com.dnhaugen.generations"
+program_name = "Generations"
+program_version = "1.1.0"
 abi_version = ">=1.0,<2.0"
 author = "Daniel Haugen"
 license = "GPL-3.0"
@@ -14,7 +14,7 @@ categories = ["Pattern", "Mix"]
 program_type = "processing"
 description = "Multi-state cellular automata on a 192x108 grid: Generations rules (Brian's Brain, Star Wars) and cyclic spirals"
 hardware_compatibility = ["rev_b"]
-core = "gbr444_30b"
+core = "yuv444_30b"
 url = "https://github.com/lzxindustries/videomancer-sdk"
 
 # Rule = P1 >> 6. Generations mode (S2 off):
@@ -116,7 +116,54 @@ name_label = "Bypass"
 value_labels = ["Off", "On"]
 initial_value_label = "Off"
 
-# Init: every control at its initial value. Firmware 1.0.x saves user
-# presets only on programs that have at least one factory preset.
+# Factory presets. Rule = raw >> 6, Cell Size and Palette = raw >> 8;
+# 1 generation every 16 - (Speed >> 6) frames.
 [[preset]]
-name = "Init"
+name = "Brain Sparks"
+rotary_potentiometer_1 = 32     # Rule 0: Brian's Brain
+rotary_potentiometer_2 = 1000   # Speed: every frame
+rotary_potentiometer_4 = 128    # Cell Size x1
+rotary_potentiometer_5 = 560    # Hue 197 deg
+rotary_potentiometer_6 = 640    # Palette: Ice
+linear_potentiometer_12 = 307   # Seed Density 30 %
+toggle_switch_8 = 0             # Mode: Generations
+
+[[preset]]
+name = "Laser Lanes"
+rotary_potentiometer_1 = 96     # Rule 1: Star Wars
+rotary_potentiometer_2 = 1000   # Speed: every frame
+rotary_potentiometer_4 = 384    # Cell Size x2
+rotary_potentiometer_5 = 0      # Hue 0 deg
+rotary_potentiometer_6 = 128    # Palette: Spectrum
+linear_potentiometer_12 = 400   # Seed Density 39 %
+toggle_switch_8 = 0             # Mode: Generations
+
+[[preset]]
+name = "Slow Lava"
+rotary_potentiometer_1 = 544    # Rule 8: Lava
+rotary_potentiometer_2 = 600    # Speed: 1 generation per 7 frames
+rotary_potentiometer_4 = 640    # Cell Size x4
+rotary_potentiometer_5 = 560    # Hue 197 deg
+rotary_potentiometer_6 = 384    # Palette: Ember
+linear_potentiometer_12 = 500   # Seed Density 49 %
+toggle_switch_8 = 0             # Mode: Generations
+
+[[preset]]
+name = "Spiral Demons"
+rotary_potentiometer_1 = 992    # Rule 15: cyclic, 16 states, T1 von Neumann
+rotary_potentiometer_2 = 1000   # Speed: every frame
+rotary_potentiometer_4 = 128    # Cell Size x1
+rotary_potentiometer_5 = 300    # Hue 105 deg
+rotary_potentiometer_6 = 128    # Palette: Spectrum
+linear_potentiometer_12 = 512   # Seed Density 50 %
+toggle_switch_8 = 1             # Mode: Cyclic
+
+[[preset]]
+name = "Cyclic Tide"
+rotary_potentiometer_1 = 32     # Rule 0: cyclic, 3 states, T3 Moore
+rotary_potentiometer_2 = 800    # Speed: 1 generation per 4 frames
+rotary_potentiometer_4 = 384    # Cell Size x2
+rotary_potentiometer_5 = 700    # Hue 246 deg
+rotary_potentiometer_6 = 640    # Palette: Ice
+linear_potentiometer_12 = 512   # Seed Density 50 %
+toggle_switch_8 = 1             # Mode: Cyclic
