@@ -25,7 +25,8 @@
 --
 -- Overview:
 --   Rafler's SmoothLife on a 240 x 135 grid of 3-bit cells (240 x 121 in
---   NTSC, which has too few lines for 135 rows at two lines each), settings tuned
+--   NTSC, which has too few lines for 135 rows at two lines each; 240 x 119
+--   on the SD HDMI, SD Dual and SD Standalone cores, see C_TRIM), settings tuned
 --   in ca_lab: box kernels, logistic sigmoid, smooth time step
 --   f += dt (s - f), 1-D error diffusion back to 3 bits, and a tent + bilinear
 --   display with an edge-sharpen curve, outline key and four palettes
@@ -68,7 +69,8 @@
 --   cell rows ahead, so it seeds two cell rows below the video.
 --
 -- Resources:
---   Frame RAM 3 x 2048 x 16, window 3 x 256 x 16, column sums 2 x 256 x 16,
+--   Frame RAM 3 x 2048 x 16 (C_TRIM: 3 x 1792 x 16, 3 block RAMs fewer),
+--   window 3 x 256 x 16, column sums 2 x 256 x 16,
 --   s(n, m) table 512 x 8, palette ROM 256 x 16 (4 x 64): 31 BRAM, plus 1 in the
 --   core's sync delay on analog / dual configs = 32. lfsr16.
 --   (The error row RAM s_err is never written; synthesis removes it.)
@@ -106,6 +108,7 @@ library work;
 use work.video_timing_pkg.all;
 use work.video_stream_pkg.all;
 use work.core_pkg.all;
+use work.core_config_pkg.all;
 use work.all;
 
 architecture smoothlife of program_top is
@@ -114,7 +117,17 @@ architecture smoothlife of program_top is
     constant C_DRY_OUT_TAP           : integer := 17;
 
     constant C_COLS : integer := 240;
-    constant C_ROWS : integer := 135;
+    -- The SD HDMI, SD Dual and SD Standalone cores use 3 or 4 block RAMs
+    -- themselves (HD and SD Analog: 1). There the grid has 119 rows instead
+    -- of 135 (121 in NTSC), which frees three: 119 x 15 words fit 7 block
+    -- RAMs per plane instead of 8.
+    constant C_TRIM : boolean := C_ENABLE_SD and not C_ENABLE_ANALOG;
+    function sel(c : boolean; a, b : integer) return integer is
+    begin
+        if c then return a; else return b; end if;
+    end function;
+    constant C_ROWS   : integer := sel(C_TRIM, 119, 135);
+    constant C_FDEPTH : integer := sel(C_TRIM, 1792, 2048);   -- frame RAM words per plane
     constant C_WPR  : integer := 15;    -- words per row per plane
     constant C_NWIN : integer := 17;    -- window rows (ra max 15 + 2; 17 x 15 words fits 256)
 
@@ -273,6 +286,7 @@ architecture smoothlife of program_top is
     -- the step must stay below half a row per line. NTSC has only 243 lines
     -- per field: it runs 121 rows (0..120) instead of 135.
     signal s_last     : unsigned(7 downto 0) := to_unsigned(C_ROWS - 1, 8);
+    signal s_ntsc     : std_logic := '0';      -- C_TRIM only: the display runs one row later
     -- Field start. The engine needs the blank lines after vsync for its
     -- set-up (column sums, rows 0 and 1). The SDK sync generator (standalone)
     -- blanks only once per frame in interlaced modes, so the second field's
@@ -287,7 +301,7 @@ architecture smoothlife of program_top is
     -- ------------------------------------------------------------------------
     -- RAMs
     -- ------------------------------------------------------------------------
-    type t_ram2k is array (0 to 2047) of std_logic_vector(15 downto 0);
+    type t_ram2k is array (0 to C_FDEPTH - 1) of std_logic_vector(15 downto 0);
     type t_ram256 is array (0 to 255) of std_logic_vector(15 downto 0);
     signal s_fr0, s_fr1, s_fr2 : t_ram2k := (others => (others => '0'));
     signal s_slot     : std_logic := '0';
@@ -696,6 +710,21 @@ begin
     begin
         if rising_edge(clk) then
             v_id := registers_in(8)(3 downto 0);
+            if C_TRIM then
+                -- 119 rows in every mode (an SD core only runs the SD modes)
+                s_last <= to_unsigned(C_ROWS - 1, 8);
+                s_step_x <= to_unsigned(21845, 16);
+                if v_id = C_NTSC then s_ntsc <= '1'; else s_ntsc <= '0'; end if;
+                if v_id = C_NTSC then
+                    s_step_y <= to_unsigned(32094, 16);   -- 119 rows / 243 lines
+                elsif v_id = C_PAL then
+                    s_step_y <= to_unsigned(27079, 16);   -- 119 / 288
+                elsif v_id = C_480P then
+                    s_step_y <= to_unsigned(16247, 16);   -- 119 / 480
+                else
+                    s_step_y <= to_unsigned(13540, 16);   -- 119 / 576
+                end if;
+            else
             if v_id = C_NTSC then s_last <= to_unsigned(120, 8); else s_last <= to_unsigned(C_ROWS - 1, 8); end if;
             if v_id = C_NTSC then
                 s_step_x <= to_unsigned(21845, 16); s_step_y <= to_unsigned(32633, 16);   -- 720 x 243, 121 rows
@@ -711,6 +740,7 @@ begin
                 s_step_x <= to_unsigned(8192, 16);  s_step_y <= to_unsigned(16384, 16);   -- 1920 x 540
             else
                 s_step_x <= to_unsigned(8192, 16);  s_step_y <= to_unsigned(8192, 16);    -- 1920 x 1080
+            end if;
             end if;
         end if;
     end process p_steps;
@@ -789,7 +819,12 @@ begin
                 -- NTSC (last row 120): the display runs one row later. At two
                 -- lines per row it would otherwise read the row pass B is
                 -- writing, and mix two generations on alternate lines.
-                v_pdy(16) := s_last(7);
+                -- (C_TRIM: NTSC still has close to two lines per row.)
+                if C_TRIM then
+                    if s_ntsc = '1' then v_pdy(16) := '0'; end if;
+                else
+                    v_pdy(16) := s_last(7);
+                end if;
                 v_ye  := (others => '0');
                 v_lic := (others => '0');
                 s_bnext <= '0';
@@ -896,14 +931,28 @@ begin
     begin
         if rising_edge(clk) then
             if s_slot = '1' then v_a := s_eng_ra; else v_a := s_dsp_ra; end if;
-            if s_f_we = '1' then
-                s_fr0(to_integer(s_f_wa)) <= s_f_wd0;
-                s_fr1(to_integer(s_f_wa)) <= s_f_wd1;
-                s_fr2(to_integer(s_f_wa)) <= s_f_wd2;
+            if C_TRIM then
+                -- 1792 words: addresses past the last row are not used
+                if s_f_we = '1' and s_f_wa(10 downto 8) /= "111" then
+                    s_fr0(to_integer(s_f_wa)) <= s_f_wd0;
+                    s_fr1(to_integer(s_f_wa)) <= s_f_wd1;
+                    s_fr2(to_integer(s_f_wa)) <= s_f_wd2;
+                end if;
+                if v_a(10 downto 8) /= "111" then
+                    s_f_rd0 <= s_fr0(to_integer(v_a));
+                    s_f_rd1 <= s_fr1(to_integer(v_a));
+                    s_f_rd2 <= s_fr2(to_integer(v_a));
+                end if;
+            else
+                if s_f_we = '1' then
+                    s_fr0(to_integer(s_f_wa)) <= s_f_wd0;
+                    s_fr1(to_integer(s_f_wa)) <= s_f_wd1;
+                    s_fr2(to_integer(s_f_wa)) <= s_f_wd2;
+                end if;
+                s_f_rd0 <= s_fr0(to_integer(v_a));
+                s_f_rd1 <= s_fr1(to_integer(v_a));
+                s_f_rd2 <= s_fr2(to_integer(v_a));
             end if;
-            s_f_rd0 <= s_fr0(to_integer(v_a));
-            s_f_rd1 <= s_fr1(to_integer(v_a));
-            s_f_rd2 <= s_fr2(to_integer(v_a));
         end if;
     end process p_fram;
 

@@ -25,7 +25,8 @@
 --
 -- Overview:
 --   Scanning-slit frame buffer with zoom feedback. A bar scans across the
---   live picture and prints the slice under it into a 128 x 96 cell buffer.
+--   live picture and prints the slice under it into a 128 x 96 cell buffer
+--   (128 x 88 on the SD HDMI, SD Dual and SD Standalone cores, see C_TRIM).
 --   Once per field the whole buffer is redrawn from itself, scaled about a
 --   centre point and faded, so older slices shrink towards the centre: the
 --   picture reads as a ribbon receding into the past. See
@@ -55,6 +56,7 @@
 --
 -- Resources:
 --   Frame RAM 3 x 4096 x 10, 3 x interpolator_u
+--   (C_TRIM: 2 x 4096 x 10 + 3072 x 10, 28 block RAMs)
 --
 -- Pipeline (C_PROCESSING_DELAY_CLKS = 8):
 --   1  : input register, beam cell / row counters
@@ -85,6 +87,7 @@ library work;
 use work.video_timing_pkg.all;
 use work.video_stream_pkg.all;
 use work.core_pkg.all;
+use work.core_config_pkg.all;
 use work.all;
 
 architecture ribbon of program_top is
@@ -92,6 +95,23 @@ architecture ribbon of program_top is
     constant C_PROCESSING_DELAY_CLKS : integer := 8;
     constant C_DRY_MIX_TAP           : integer := 2;   -- dry aligned with wet
     constant C_DRY_OUT_TAP           : integer := 6;   -- dry aligned with mix result
+
+    -- The SD HDMI, SD Dual and SD Standalone cores use 3 or 4 block RAMs
+    -- themselves (HD and SD Analog: 1). There the buffer has 88 rows instead
+    -- of 96, which frees two: the third RAM bank holds rows 64..87 only.
+    constant C_TRIM : boolean := C_ENABLE_SD and not C_ENABLE_ANALOG;
+    function sel(c : boolean; a, b : integer) return integer is
+    begin
+        if c then return a; else return b; end if;
+    end function;
+    constant C_ROWS : integer := sel(C_TRIM, 88, 96);
+    constant C_B2   : integer := (C_ROWS - 64) * 128;   -- cells in the third RAM bank
+
+    -- rows per line, x 65536, rounded
+    function ystep(lines : integer) return unsigned is
+    begin
+        return to_unsigned((C_ROWS * 65536 * 2 / lines + 1) / 2, 16);
+    end function;
 
     -- zoom dither advance per step (golden-ratio-like fractions of 4096)
     constant C_DITHER_X : unsigned(11 downto 0) := to_unsigned(2531, 12);
@@ -180,7 +200,7 @@ architecture ribbon of program_top is
     signal s_zin       : std_logic := '0';
     signal s_zfix      : unsigned(12 downto 0) := to_unsigned(4096, 13);
     signal s_cx        : unsigned(6 downto 0) := to_unsigned(64, 7);
-    signal s_cy        : unsigned(6 downto 0) := to_unsigned(48, 7);
+    signal s_cy        : unsigned(6 downto 0) := to_unsigned(C_ROWS / 2, 7);
     signal s_fade      : unsigned(9 downto 0) := (others => '0');
     signal s_bounce    : std_logic := '0';
     signal s_horiz     : std_logic := '0';
@@ -190,7 +210,7 @@ architecture ribbon of program_top is
     signal s_mix       : unsigned(9 downto 0) := (others => '1');
     signal s_interlace : std_logic := '0';
     signal s_step_x    : unsigned(15 downto 0) := to_unsigned(11651, 16);
-    signal s_step_y    : unsigned(15 downto 0) := to_unsigned(13107, 16);
+    signal s_step_y    : unsigned(15 downto 0) := ystep(480);
 
     -- ------------------------------------------------------------------------
     -- Delay line: video + sync
@@ -228,9 +248,12 @@ architecture ribbon of program_top is
 
     -- ------------------------------------------------------------------------
     -- Frame RAM: 3 banks of 32 rows. Address = row(4:0) & cell, bank = row(6:5)
+    -- (C_TRIM: the third bank has 24 rows)
     -- ------------------------------------------------------------------------
     type t_ram is array (0 to 4095) of std_logic_vector(9 downto 0);
-    signal s_ram0, s_ram1, s_ram2 : t_ram := (others => (others => '0'));
+    type t_ram_b2 is array (0 to C_B2 - 1) of std_logic_vector(9 downto 0);
+    signal s_ram0, s_ram1 : t_ram := (others => (others => '0'));
+    signal s_ram2 : t_ram_b2 := (others => (others => '0'));
     signal s_raddr  : unsigned(13 downto 0);
     signal s_rd0, s_rd1, s_rd2 : std_logic_vector(9 downto 0) := (others => '0');
     signal s_rbank  : unsigned(1 downto 0) := (others => '0');
@@ -329,6 +352,7 @@ begin
         variable v_a  : unsigned(9 downto 0);
         variable v_m  : unsigned(9 downto 0);
         variable v_c3 : unsigned(11 downto 0);
+        variable v_c11 : unsigned(13 downto 0);
     begin
         if rising_edge(clk) then
             s_speed <= unsigned(registers_in(0));
@@ -356,8 +380,14 @@ begin
             end if;
 
             s_cx <= unsigned(registers_in(3)(9 downto 3));
-            v_c3 := resize(unsigned(registers_in(4)) & '0', 12) + resize(unsigned(registers_in(4)), 12);
-            s_cy <= v_c3(11 downto 5);                        -- 0..95
+            if C_TRIM then
+                v_c11 := resize(unsigned(registers_in(4)) & "000", 14) + resize(unsigned(registers_in(4)) & '0', 14)
+                         + resize(unsigned(registers_in(4)), 14);
+                s_cy <= v_c11(13 downto 7);                   -- P * 11 / 128: 0..87
+            else
+                v_c3 := resize(unsigned(registers_in(4)) & '0', 12) + resize(unsigned(registers_in(4)), 12);
+                s_cy <= v_c3(11 downto 5);                    -- P * 3 / 32: 0..95
+            end if;
             s_fade   <= unsigned(registers_in(5));
             s_bounce <= registers_in(6)(0);
             s_horiz  <= registers_in(6)(1);
@@ -367,26 +397,26 @@ begin
             s_mix    <= unsigned(registers_in(7));
 
             -- cells per pixel and rows per line, x 65536
-            --   step_x = 128 * 65536 / width, step_y = 96 * 65536 / lines per field
+            --   step_x = 128 * 65536 / width, step_y = rows * 65536 / lines per field
             v_id := registers_in(8)(3 downto 0);
             s_interlace <= '0';
             if v_id = C_NTSC then
-                s_step_x <= to_unsigned(11651, 16); s_step_y <= to_unsigned(26214, 16);   -- 720 x 240
+                s_step_x <= to_unsigned(11651, 16); s_step_y <= ystep(240);   -- 720 x 240
                 s_interlace <= '1';
             elsif v_id = C_PAL then
-                s_step_x <= to_unsigned(11651, 16); s_step_y <= to_unsigned(21845, 16);   -- 720 x 288
+                s_step_x <= to_unsigned(11651, 16); s_step_y <= ystep(288);   -- 720 x 288
                 s_interlace <= '1';
             elsif v_id = C_480P then
-                s_step_x <= to_unsigned(11651, 16); s_step_y <= to_unsigned(13107, 16);   -- 720 x 480
+                s_step_x <= to_unsigned(11651, 16); s_step_y <= ystep(480);   -- 720 x 480
             elsif v_id = C_576P then
-                s_step_x <= to_unsigned(11651, 16); s_step_y <= to_unsigned(10923, 16);   -- 720 x 576
+                s_step_x <= to_unsigned(11651, 16); s_step_y <= ystep(576);   -- 720 x 576
             elsif v_id = C_720P60 or v_id = C_720P5994 or v_id = C_720P50 then
-                s_step_x <= to_unsigned(6554, 16);  s_step_y <= to_unsigned(8738, 16);    -- 1280 x 720
+                s_step_x <= to_unsigned(6554, 16);  s_step_y <= ystep(720);    -- 1280 x 720
             elsif v_id = C_1080I60 or v_id = C_1080I5994 or v_id = C_1080I50 then
-                s_step_x <= to_unsigned(4369, 16);  s_step_y <= to_unsigned(11651, 16);   -- 1920 x 540
+                s_step_x <= to_unsigned(4369, 16);  s_step_y <= ystep(540);   -- 1920 x 540
                 s_interlace <= '1';
             else
-                s_step_x <= to_unsigned(4369, 16);  s_step_y <= to_unsigned(5825, 16);    -- 1920 x 1080
+                s_step_x <= to_unsigned(4369, 16);  s_step_y <= ystep(1080);    -- 1920 x 1080
             end if;
         end if;
     end process p_ctrl;
@@ -412,6 +442,7 @@ begin
         variable v_px : unsigned(23 downto 0);
         variable v_py : unsigned(23 downto 0);
         variable v_vl : unsigned(5 downto 0);
+        variable v_in : boolean;
     begin
         if rising_edge(clk) then
             s1_avid   <= data_in.avid;
@@ -473,7 +504,12 @@ begin
                     else
                         v_py := ('0' & s_py) + s_step_y;
                         s1_cap <= '0';
-                        if not (v_py(23) = '1' or v_py(22 downto 21) = "11") then   -- < 96
+                        if C_TRIM then
+                            v_in := v_py(23 downto 16) < C_ROWS;
+                        else
+                            v_in := not (v_py(23) = '1' or v_py(22 downto 21) = "11");   -- < 96
+                        end if;
+                        if v_in then
                             s_py <= v_py(22 downto 0);
                             if v_py(22 downto 16) /= s_py(22 downto 16) then
                                 s1_cap <= '1';
@@ -513,7 +549,15 @@ begin
             end if;
             s_rd0   <= s_ram0(to_integer(s_raddr(11 downto 0)));
             s_rd1   <= s_ram1(to_integer(s_raddr(11 downto 0)));
-            s_rd2   <= s_ram2(to_integer(s_raddr(11 downto 0)));
+            if C_TRIM then
+                -- the redraw can ask for a source row past the last (its
+                -- data is not used): keep the address inside the bank
+                if s_raddr(11 downto 7) < C_ROWS - 64 then
+                    s_rd2 <= s_ram2(to_integer(s_raddr(11 downto 0)));
+                end if;
+            else
+                s_rd2 <= s_ram2(to_integer(s_raddr(11 downto 0)));
+            end if;
             s_rbank <= s_raddr(13 downto 12);
         end if;
     end process p_ram;
@@ -537,6 +581,7 @@ begin
         variable v_sum  : unsigned(10 downto 0);
         variable v_f    : unsigned(10 downto 0);
         variable v_b3   : unsigned(8 downto 0);
+        variable v_b11  : unsigned(10 downto 0);
         variable v_pos  : unsigned(6 downto 0);
         variable v_ctr  : unsigned(6 downto 0);
         variable v_pp   : unsigned(19 downto 0);
@@ -567,8 +612,13 @@ begin
                     s_est <= E_S2;
 
                 when E_S2 =>
-                    v_b3 := resize(s_bar & '0', 9) + resize(s_bar, 9);
-                    s_by <= v_b3(8 downto 2);                    -- bar * 3 / 4
+                    if C_TRIM then
+                        v_b11 := resize(s_bar & "000", 11) + resize(s_bar & '0', 11) + resize(s_bar, 11);
+                        s_by <= v_b11(10 downto 4);              -- bar * 11 / 16
+                    else
+                        v_b3 := resize(s_bar & '0', 9) + resize(s_bar, 9);
+                        s_by <= v_b3(8 downto 2);                -- bar * 3 / 4
+                    end if;
                     s_est <= E_S3;
 
                 when E_S3 =>
@@ -596,7 +646,7 @@ begin
                 when E_PREP =>
                     if s_n = 127 - s_ecx then s_xr <= s_ppx; end if;
                     if s_n = s_ecx       then s_xl <= s_ppx; end if;
-                    if s_n = 95 - s_ecy  then s_yd <= s_ppy; end if;
+                    if s_n = (C_ROWS - 1) - s_ecy then s_yd <= s_ppy; end if;
                     if s_n = s_ecy       then s_yu <= s_ppy; end if;
                     if s_n = s_nbar then
                         if s_ehoriz = '1' then v_pp := s_ppy; else v_pp := s_ppx; end if;
@@ -633,7 +683,7 @@ begin
                         -- outwards: centre column / row first
                         s_xa <= ('1', '0', to_unsigned(0, 7), 127 - s_ecx, resize(s_ditx, 20));
                         s_xb <= ('1', '1', to_unsigned(1, 7), s_ecx, resize(s_ditx, 20) + s_ezfix);
-                        s_ya <= ('1', '0', to_unsigned(0, 7), 95 - s_ecy, resize(s_dity, 20));
+                        s_ya <= ('1', '0', to_unsigned(0, 7), (C_ROWS - 1) - s_ecy, resize(s_dity, 20));
                         s_yb <= ('1', '1', to_unsigned(1, 7), s_ecy, resize(s_dity, 20) + s_ezfix);
                         if s_ecx = 0 then s_xb.en <= '0'; end if;
                         if s_ecy = 0 then s_yb.en <= '0'; end if;
@@ -642,7 +692,7 @@ begin
                         s_xa <= ('1', '1', s_ecx, to_unsigned(1, 7), s_xl);
                         s_xb <= ('1', '0', 127 - s_ecx, to_unsigned(0, 7), s_xr);
                         s_ya <= ('1', '1', s_ecy, to_unsigned(1, 7), s_yu);
-                        s_yb <= ('1', '0', 95 - s_ecy, to_unsigned(0, 7), s_yd);
+                        s_yb <= ('1', '0', (C_ROWS - 1) - s_ecy, to_unsigned(0, 7), s_yd);
                         if s_ecx = 0 then s_xa.en <= '0'; end if;
                         if s_ecy = 0 then s_ya.en <= '0'; end if;
                     end if;
@@ -688,7 +738,11 @@ begin
                             v_s  := signed(resize(s_ecy, 10)) + signed(resize(w_ay(19 downto 12), 10));
                         end if;
                         e1_sy <= unsigned(v_s(6 downto 0));
-                        if v_s(9 downto 7) /= "000" or v_s(6 downto 5) = "11" then   -- outside 0..95
+                        if C_TRIM then
+                            if v_s < 0 or v_s >= C_ROWS then
+                                v_ok := '0';
+                            end if;
+                        elsif v_s(9 downto 7) /= "000" or v_s(6 downto 5) = "11" then   -- outside 0..95
                             v_ok := '0';
                         end if;
                         e1_ok <= v_ok;
@@ -829,7 +883,7 @@ begin
                 if s_ebounce = '1' then
                     v_in := '0';
                 elsif s_ehoriz = '1' then
-                    v_d := v_d + 96;
+                    v_d := v_d + C_ROWS;
                 else
                     v_d := v_d + 128;
                 end if;

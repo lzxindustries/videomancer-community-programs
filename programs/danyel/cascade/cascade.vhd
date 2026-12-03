@@ -34,7 +34,8 @@
 --   elementary's Scroll, Seed, Reseed, Video Inject and interlaced field
 --   handling. That part of this file is elementary.vhd.
 --
---   Hold buffer: 26624 cells of 4 bits (26 block RAMs), one per automaton
+--   Hold buffer: 26624 cells of 4 bits (26 block RAMs; 25 on the SD HDMI,
+--   SD Dual and SD Standalone cores, see C_TRIM), one per automaton
 --   cell when the grid fits, otherwise one per k x k automaton cells (k
 --   from a table, by video mode and cell size). On the first line of each
 --   buffer row every buffer cell is decided at its first pixel:
@@ -74,6 +75,10 @@
 -- Resources:
 --   Hold RAM 26 x 1024 x 4 (26 blocks), row RAM 4096 x 4 (4 blocks),
 --   snapshot RAM 2048 x 1 (1 block)
+--   SD HDMI / SD Dual / SD Standalone (C_TRIM): hold RAM 25 blocks, row RAM
+--   2048 x 4 (2 blocks). Only PAL / 576p at Cell Size 1, 2 or 4 with Block
+--   Size at minimum has more buffer cells than that: its bottom 8 picture
+--   lines (4 per field in PAL) always show the live pattern.
 --
 -- Pipeline (C_PROCESSING_DELAY_CLKS = 8):
 --   1  : input register, cell and buffer-cell counters
@@ -107,6 +112,7 @@ library work;
 use work.video_timing_pkg.all;
 use work.video_stream_pkg.all;
 use work.core_pkg.all;
+use work.core_config_pkg.all;
 use work.all;
 
 architecture cascade of program_top is
@@ -117,7 +123,17 @@ architecture cascade of program_top is
     -- Two fields differ by half a line (>= 429 clocks); C_FLD_THR is the
     -- smallest difference that counts.
     constant C_FLD_THR               : integer := 128;
-    constant C_CHUNKS                : integer := 26;  -- hold RAM blocks of 1024 cells
+    -- The SD HDMI, SD Dual and SD Standalone cores use 3 or 4 block RAMs
+    -- themselves (HD and SD Analog: 1). There the program gives up three:
+    -- the hold buffer has 25 blocks and a row RAM bank has 1024 cells (an SD
+    -- line has at most 720). Buffer cells past the end are never held.
+    constant C_TRIM                  : boolean := C_ENABLE_SD and not C_ENABLE_ANALOG;
+    function sel(c : boolean; a, b : integer) return integer is
+    begin
+        if c then return a; else return b; end if;
+    end function;
+    constant C_CHUNKS                : integer := sel(C_TRIM, 25, 26);  -- hold RAM blocks of 1024 cells
+    constant C_ROW_AW                : integer := sel(C_TRIM, 10, 11);  -- row RAM bank address bits
     constant C_INJECT_THR            : integer := 700; -- elementary's default Inject Level
 
     -- Cell colours (Y, Cb, Cr), from cascade_model.py tables: ca_hsv2yuv at
@@ -255,12 +271,12 @@ architecture cascade of program_top is
     -- ------------------------------------------------------------------------
     -- Row RAM (bank & cell) : {alive, pattern(2:0)}
     -- ------------------------------------------------------------------------
-    type t_row_ram is array (0 to 4095) of std_logic_vector(3 downto 0);
+    type t_row_ram is array (0 to 2 ** (C_ROW_AW + 1) - 1) of std_logic_vector(3 downto 0);
     signal s_row_ram   : t_row_ram := (others => (others => '0'));
-    signal s_row_raddr : unsigned(11 downto 0) := (others => '0');
+    signal s_row_raddr : unsigned(C_ROW_AW downto 0) := (others => '0');
     signal s_row_rdata : std_logic_vector(3 downto 0) := (others => '0');
     signal s_row_we    : std_logic := '0';
-    signal s_row_waddr : unsigned(11 downto 0) := (others => '0');
+    signal s_row_waddr : unsigned(C_ROW_AW downto 0) := (others => '0');
     signal s_row_wdata : std_logic_vector(3 downto 0) := (others => '0');
 
     -- ------------------------------------------------------------------------
@@ -556,7 +572,7 @@ begin
                     s_first <= '0';
                 end if;
             elsif s_copy_run = '1' then
-                if s_copy_cnt = 2047 then
+                if s_copy_cnt = 2 ** C_ROW_AW - 1 then      -- one row RAM bank
                     s_copy_run <= '0';
                 end if;
                 s_copy_cnt <= s_copy_cnt + 1;
@@ -639,9 +655,9 @@ begin
     begin
         if rising_edge(clk) then
             if s1_avid = '1' then
-                s_row_raddr <= s_line_cur & s1_c;
+                s_row_raddr <= s_line_cur & s1_c(C_ROW_AW - 1 downto 0);
             else
-                s_row_raddr <= s_cur & s_cols_m1;
+                s_row_raddr <= s_cur & s_cols_m1(C_ROW_AW - 1 downto 0);
             end if;
             s_tick2 <= s1_tick;
             s_c2    <= s1_c;
@@ -759,7 +775,7 @@ begin
                     s_lfsr <= (s_lfsr(0) xor s_lfsr(2) xor s_lfsr(3) xor s_lfsr(5)) & s_lfsr(15 downto 1);
                 end if;
                 s_row_we    <= '1';
-                s_row_waddr <= '0' & s_copy_a2;
+                s_row_waddr <= '0' & s_copy_a2(C_ROW_AW - 1 downto 0);
                 s_row_wdata <= v_val & "010";
                 if s_copy_wsnap = '1' then
                     s_snap_we    <= '1';
@@ -768,7 +784,7 @@ begin
                 end if;
             elsif s_cmp_we = '1' then
                 s_row_we    <= '1';
-                s_row_waddr <= (not s_line_cur) & s_cmp_addr;
+                s_row_waddr <= (not s_line_cur) & s_cmp_addr(C_ROW_AW - 1 downto 0);
                 s_row_wdata <= s_cmp_data;
                 if s_cmp_snap = '1' then
                     s_snap_we    <= '1';
@@ -862,6 +878,12 @@ begin
                         v_open := '0';
                     end if;
                     v_open := not (v_open xor s_keyinv);
+                    if C_TRIM then
+                        -- past the end of the 25-block buffer: never held
+                        if to_integer(s_baddr4(14 downto 10)) >= C_CHUNKS then
+                            v_open := '1';
+                        end if;
+                    end if;
                     if v_open = '1' then
                         v_code := v_live;
                     elsif s_hit = '1' then
