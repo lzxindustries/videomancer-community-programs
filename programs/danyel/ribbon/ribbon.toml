@@ -1,0 +1,190 @@
+# Copyright (C) 2026 Daniel Haugen
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Ribbon Program Configuration
+
+[program]
+program_id = "com.dnhaugen.ribbon"
+program_name = "Ribbon"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "Daniel Haugen"
+license = "GPL-3.0"
+categories = ["Time", "Mosaic", "Warp"]
+program_type = "processing"
+description = "Scanning-slit frame buffer with zoom feedback: a bar prints slices of the picture into a ribbon that recedes into the past"
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+url = "https://github.com/lzxindustries/videomancer-sdk"
+
+# Bar travel = P1 / 128 buffer cells per field (the buffer is 128 x 96).
+# Fully CCW = bar stands still.
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Scan Speed"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 160
+suffix_label = "%"
+
+# Bar width = 1 + (P2 >> 5) cells, 1..32.
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Bar Width"
+control_mode = "linear"
+display_min_value = 1
+display_max_value = 32
+initial_value = 32
+suffix_label = ""
+
+# Centre = no zoom. Clockwise zooms out (slices shrink into the centre),
+# counter-clockwise zooms in. Fine near the centre, coarse towards the ends:
+# up to 7.4 % per field.
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Zoom"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 640
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Centre X"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Centre Y"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+suffix_label = "%"
+
+# Fade = P6 / 1024 brightness levels per field (16 levels). Fully CCW = no fade.
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Fade"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 96
+suffix_label = "%"
+
+# Bottom = live video, top = buffer.
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Mix"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+suffix_label = "%"
+
+# Loop: the bar wraps from one edge to the other. Bounce: it turns round.
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Scan"
+value_labels = ["Loop", "Bounce"]
+initial_value_label = "Loop"
+
+# Vertical bar scanning sideways, or horizontal bar scanning down.
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Bar"
+value_labels = ["Vertical", "Horizontal"]
+initial_value_label = "Vertical"
+
+# Fill: the bar also covers the cells it skipped, so the ribbon has no holes.
+# Stripe: exactly Bar Width cells per field; fast scans leave gaps.
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Slit"
+value_labels = ["Fill", "Stripe"]
+initial_value_label = "Fill"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Freeze"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Bypass"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+# Factory presets. Speed = raw / 128 cells per field, Width = 1 + (raw >> 5),
+# Zoom: 512 = none, Fade = raw / 1024 levels per field.
+[[preset]]
+name = "Ribbon"
+rotary_potentiometer_1 = 160    # Scan Speed: 1.25 cells per field
+rotary_potentiometer_2 = 32     # Bar Width 2
+rotary_potentiometer_3 = 640    # Zoom out 0.7 % per field
+rotary_potentiometer_4 = 512    # Centre X
+rotary_potentiometer_5 = 512    # Centre Y
+rotary_potentiometer_6 = 96     # Fade
+linear_potentiometer_12 = 1023  # Mix 100 %
+toggle_switch_7 = 0             # Scan: Loop
+toggle_switch_8 = 0             # Bar: Vertical
+toggle_switch_9 = 0             # Slit: Fill
+
+[[preset]]
+name = "Swing"
+rotary_potentiometer_1 = 200    # Scan Speed: 1.6 cells per field
+rotary_potentiometer_2 = 32     # Bar Width 2
+rotary_potentiometer_3 = 700    # Zoom out 1 % per field
+rotary_potentiometer_4 = 512    # Centre X
+rotary_potentiometer_5 = 512    # Centre Y
+rotary_potentiometer_6 = 120    # Fade
+linear_potentiometer_12 = 1023  # Mix 100 %
+toggle_switch_7 = 1             # Scan: Bounce
+toggle_switch_8 = 0             # Bar: Vertical
+toggle_switch_9 = 0             # Slit: Fill
+
+[[preset]]
+name = "Blinds"
+rotary_potentiometer_1 = 400    # Scan Speed: 3.1 cells per field
+rotary_potentiometer_2 = 0      # Bar Width 1
+rotary_potentiometer_3 = 660    # Zoom out 0.8 % per field
+rotary_potentiometer_4 = 512    # Centre X
+rotary_potentiometer_5 = 512    # Centre Y
+rotary_potentiometer_6 = 80     # Fade
+linear_potentiometer_12 = 1023  # Mix 100 %
+toggle_switch_7 = 0             # Scan: Loop
+toggle_switch_8 = 0             # Bar: Vertical
+toggle_switch_9 = 1             # Slit: Stripe
+
+[[preset]]
+name = "Waterfall"
+rotary_potentiometer_1 = 128    # Scan Speed: 1 cell per field
+rotary_potentiometer_2 = 0      # Bar Width 1
+rotary_potentiometer_3 = 660    # Zoom out 0.8 % per field
+rotary_potentiometer_4 = 512    # Centre X
+rotary_potentiometer_5 = 512    # Centre Y
+rotary_potentiometer_6 = 96     # Fade
+linear_potentiometer_12 = 1023  # Mix 100 %
+toggle_switch_7 = 1             # Scan: Bounce
+toggle_switch_8 = 1             # Bar: Horizontal
+toggle_switch_9 = 0             # Slit: Fill
+
+[[preset]]
+name = "Blow Up"
+rotary_potentiometer_1 = 256    # Scan Speed: 2 cells per field
+rotary_potentiometer_2 = 64     # Bar Width 3
+rotary_potentiometer_3 = 400    # Zoom in 0.6 % per field
+rotary_potentiometer_4 = 512    # Centre X
+rotary_potentiometer_5 = 512    # Centre Y
+rotary_potentiometer_6 = 200    # Fade
+linear_potentiometer_12 = 1023  # Mix 100 %
+toggle_switch_7 = 0             # Scan: Loop
+toggle_switch_8 = 0             # Bar: Vertical
+toggle_switch_9 = 0             # Slit: Fill

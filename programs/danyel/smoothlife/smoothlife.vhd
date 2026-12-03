@@ -1,6 +1,6 @@
 -- Videomancer SDK - Open source FPGA-based video effects development kit
 -- Copyright (C) 2026 Daniel Haugen
--- File: ca_smoothlife.vhd - CA SmoothLife Program for Videomancer
+-- File: smoothlife.vhd - SmoothLife Program for Videomancer
 -- License: GNU General Public License v3.0
 -- https://github.com/lzxindustries/videomancer-sdk
 --
@@ -18,31 +18,34 @@
 -- along with this program. If not, see <https://www.gnu.org/licenses/>.
 --
 -- Program Name:
---   CA SmoothLife
+--   SmoothLife
 --
 -- Author:
 --   Daniel Haugen
 --
 -- Overview:
---   Rafler's SmoothLife on a 240 x 135 grid of 3-bit cells, settings tuned
+--   Rafler's SmoothLife on a 240 x 135 grid of 3-bit cells (240 x 121 in
+--   NTSC, which has too few lines for 135 rows at two lines each), settings tuned
 --   in ca_lab: box kernels, logistic sigmoid, smooth time step
 --   f += dt (s - f), 1-D error diffusion back to 3 bits, and a tent + bilinear
 --   display with an edge-sharpen curve, outline key and four palettes
 --   (Mono / Spectrum / Fire / Ice).
 --
---   Features:
---   - Radius knob 2..15.
---   - 1-D error diffusion for smooth fields; a little bit-reversed LFSR
---     noise is kept so regions don't lock.
---   - Video Inject set by P5.
---   - Four palettes on S2 + S3.
---   - Breathe on S4: a slow LFO swings Birth / Survival so the blobs
---     swell and die back.
---   - Outline on S5: keys a contour band around level 128, so only the
---     blob edges light up; in colour each line takes the palette by the
---     direction its edge faces, so the colours ride round each blob.
---   - Disturb on the fader: random splash fields fill or clear random
---     tiles of the running state. Seed density is fixed at 25 %.
+--   v3 = v2's engine and controls on the YUV core (yuv444_30b, BT.601 full
+--   range, as ca_smoothlife_yuv): Y / Cb / Cr in and out, video inject keyed
+--   on Y, palette ROM stored as Cr5 Y6 Cb5, grey and black with mid chroma.
+--
+--   v2 over v1: Radius knob 2..15 (v1 2..10), 1-D error diffusion in
+--   place of random dither (smoother fields; a little bit-reversed LFSR
+--   noise is kept so regions don't lock), four palettes on S2 + S3 (S3 was
+--   Video Inject; inject is now set by P5 alone), Breathe on S4 (a slow LFO swings Birth / Survival so the
+--   blobs swell and die back; replaces Habitat),
+--   Outline on S5 (was Bypass): keys a contour band around level 128, so
+--   only the blob edges light up; in colour each line takes the palette
+--   by the direction its edge faces, so the colours ride round each blob.
+--   Disturb on the fader (was Seed Density,
+--   now fixed at 25 %): random splash fields fill or clear random tiles
+--   of the running state.
 --
 --   Memory: the grid is three 1-bit planes (16 cells per word, 24 BRAM).
 --   The update is in place, one cell row at a time, in step with the scan:
@@ -105,7 +108,7 @@ use work.video_stream_pkg.all;
 use work.core_pkg.all;
 use work.all;
 
-architecture ca_smoothlife of program_top is
+architecture smoothlife of program_top is
 
     constant C_PROCESSING_DELAY_CLKS : integer := 20;
     constant C_DRY_OUT_TAP           : integer := 17;
@@ -219,8 +222,7 @@ architecture ca_smoothlife of program_top is
     type t_px_arr is array (0 to C_PROCESSING_DELAY_CLKS - 1) of t_px;
     signal s_d : t_px_arr := (others => C_PX0);
 
-    -- RGB core: channel slots carry (y, u, v) = (G, B, R); luma for video
-    -- inject is G alone (~60 % of luma; saves the R + 2G + B adders)
+    -- YUV core: channel slots carry Y / Cb / Cr; luma for video inject is Y
     function lum(p : t_px) return unsigned is
     begin
         return unsigned(p.y);
@@ -267,6 +269,20 @@ architecture ca_smoothlife of program_top is
     signal s_dist_thr : unsigned(5 downto 0) := (others => '0');   -- splash tile density / 64
     signal s_first    : std_logic := '1';
     signal s_gen      : std_logic := '0';      -- writes enabled this field
+    -- Last grid row in use. A row needs two scan lines (pass A, pass B), so
+    -- the step must stay below half a row per line. NTSC has only 243 lines
+    -- per field: it runs 121 rows (0..120) instead of 135.
+    signal s_last     : unsigned(7 downto 0) := to_unsigned(C_ROWS - 1, 8);
+    -- Field start. The engine needs the blank lines after vsync for its
+    -- set-up (column sums, rows 0 and 1). The SDK sync generator (standalone)
+    -- blanks only once per frame in interlaced modes, so the second field's
+    -- vsync falls inside active video. s_hgap is the number of lines from
+    -- vsync to the first active line, measured on a field that has the gap;
+    -- a field without it skips that many lines first (s_arm = '0'), which
+    -- also puts its picture at the right height.
+    signal s_hcnt, s_hgap : unsigned(4 downto 0) := (others => '0');
+    signal s_seen     : std_logic := '0';      -- an active line has started this field
+    signal s_arm      : std_logic := '0';      -- lines count from here
 
     -- ------------------------------------------------------------------------
     -- RAMs
@@ -502,46 +518,48 @@ architecture ca_smoothlife of program_top is
         to_unsigned(63, 6), to_unsigned(58, 6), to_unsigned(52, 6), to_unsigned(46, 6),
         to_unsigned(40, 6), to_unsigned(34, 6), to_unsigned(28, 6), to_unsigned(22, 6));
     -- Palette ROM (1 BRAM): address = palette & level (4 x 64), data
-    -- R5 G6 B5; contents from gen_palette.py. Mono is d12_y.
+    -- Cr5 Y6 Cb5 (BT.601 full range); contents from gen_palette.py. Mono is d12_y.
     type t_pal is array (0 to 255) of std_logic_vector(15 downto 0);
     constant C_PALETTE : t_pal := (
-        x"0000", x"0020", x"0841", x"0861", x"1082", x"10A2", x"18C3", x"18E3",
-        x"2104", x"2124", x"2945", x"2965", x"3186", x"31A6", x"39C7", x"39E7",
-        x"4208", x"4228", x"4A49", x"4A69", x"528A", x"52AA", x"5ACB", x"5AEB",
-        x"630C", x"632C", x"6B4D", x"6B6D", x"738E", x"73AE", x"7BCF", x"7BEF",
-        x"8410", x"8430", x"8C51", x"8C71", x"9492", x"94B2", x"9CD3", x"9CF3",
-        x"A514", x"A534", x"AD55", x"AD75", x"B596", x"B5B6", x"BDD7", x"BDF7",
-        x"C618", x"C638", x"CE59", x"CE79", x"D69A", x"D6BA", x"DEDB", x"DEFB",
-        x"E71C", x"E73C", x"EF5D", x"EF7D", x"F79E", x"F7BE", x"FFDF", x"FFFF",
-        x"0000", x"0800", x"1820", x"2040", x"3080", x"38C0", x"4920", x"5180",
-        x"61E0", x"6A60", x"7B00", x"83A0", x"9440", x"9CE0", x"9540", x"95A0",
-        x"8E00", x"8660", x"7EC0", x"7720", x"6780", x"57E0", x"47E0", x"2FE0",
-        x"1FE0", x"07E0", x"07E2", x"07E4", x"07E7", x"07E9", x"07EC", x"07EE",
-        x"07F1", x"07F3", x"07F6", x"07F8", x"07FB", x"07FD", x"07DF", x"073F",
-        x"069F", x"05FF", x"055F", x"04BF", x"041F", x"037F", x"02DF", x"023F",
-        x"019F", x"00FF", x"005F", x"081F", x"201F", x"301F", x"481F", x"581F",
-        x"701F", x"801F", x"981F", x"A81F", x"C01F", x"D01F", x"E81F", x"F81F",
-        x"0000", x"0800", x"1800", x"2000", x"3000", x"3800", x"4800", x"5000",
-        x"6000", x"6800", x"7800", x"8000", x"9000", x"9800", x"A800", x"B000",
-        x"C000", x"C800", x"D800", x"E000", x"F000", x"F800", x"F840", x"F8A0",
-        x"F8E0", x"F920", x"F960", x"F9A0", x"F9E0", x"FA20", x"FA60", x"FAA0",
-        x"FAE0", x"FB20", x"FB60", x"FBA0", x"FBE0", x"FC20", x"FC60", x"FCA0",
-        x"FCE0", x"FD20", x"FD60", x"FDA0", x"FDE0", x"FE20", x"FE60", x"FEA0",
-        x"FEC0", x"FF00", x"FF22", x"FF44", x"FF46", x"FF49", x"FF6B", x"FF6D",
-        x"FF8F", x"FF92", x"FFB4", x"FFB6", x"FFD8", x"FFDB", x"FFFD", x"FFFF",
-        x"0000", x"0001", x"0022", x"0023", x"0024", x"0045", x"0046", x"0047",
-        x"0068", x"0069", x"006A", x"008B", x"008C", x"008D", x"00AE", x"00AF",
-        x"00B0", x"00D1", x"00D2", x"00D3", x"0114", x"0935", x"0976", x"0997",
-        x"09D8", x"11F9", x"123A", x"125B", x"129C", x"12BD", x"1AFE", x"1B1F",
-        x"1B5F", x"1B9F", x"23DF", x"241F", x"245F", x"249F", x"24DF", x"2D1F",
-        x"2D5F", x"2D9F", x"2DDF", x"2E1F", x"365F", x"369F", x"36DF", x"371F",
-        x"3F3F", x"4F3F", x"5F5F", x"675F", x"777F", x"7F7F", x"8F7F", x"979F",
-        x"A79F", x"B7BF", x"BFBF", x"CFBF", x"D7DF", x"E7DF", x"EFFF", x"FFFF");
+        x"8010", x"8030", x"8050", x"8070", x"8090", x"80B0", x"80D0", x"80F0",
+        x"8110", x"8130", x"8150", x"8170", x"8190", x"81B0", x"81D0", x"81F0",
+        x"8210", x"8230", x"8250", x"8270", x"8290", x"82B0", x"82D0", x"82F0",
+        x"8310", x"8330", x"8350", x"8370", x"8390", x"83B0", x"83D0", x"83F0",
+        x"8410", x"8430", x"8450", x"8470", x"8490", x"84B0", x"84D0", x"84F0",
+        x"8510", x"8530", x"8550", x"8570", x"8590", x"85B0", x"85D0", x"85F0",
+        x"8610", x"8630", x"8650", x"8670", x"8690", x"86B0", x"86D0", x"86F0",
+        x"8710", x"8730", x"8750", x"8770", x"8790", x"87B0", x"87D0", x"87F0",
+        x"8010", x"8830", x"884F", x"908F", x"90CE", x"990E", x"994D", x"99AC",
+        x"9A0B", x"9A6A", x"9AE9", x"9368", x"93E7", x"8C46", x"8C86", x"84A5",
+        x"7CE5", x"7505", x"6524", x"5D44", x"5564", x"4564", x"3D44", x"2D04",
+        x"24E5", x"1CA5", x"14A6", x"14C8", x"14E9", x"14EA", x"150B", x"0D0D",
+        x"0D2E", x"0D2F", x"0D51", x"0D72", x"0573", x"0594", x"0596", x"0D36",
+        x"14D7", x"1C78", x"2419", x"33BA", x"3B5B", x"42FB", x"4A9C", x"523D",
+        x"59DE", x"617F", x"691F", x"711F", x"795F", x"897F", x"91BE", x"99DE",
+        x"AA1E", x"B23D", x"BA7D", x"C29C", x"D2DC", x"DAFB", x"E33B", x"EB5B",
+        x"8010", x"8830", x"904F", x"906F", x"988F", x"A0AF", x"A8AE", x"A8CE",
+        x"B0EE", x"B90E", x"C12D", x"C14D", x"C96D", x"D18D", x"D9AC", x"E1CC",
+        x"E1CC", x"E9EC", x"F20B", x"FA2B", x"FA4B", x"FA6B", x"FA8A", x"FAAA",
+        x"FAE9", x"F309", x"F329", x"EB48", x"EB68", x"E3A8", x"E3C7", x"E3E7",
+        x"DC07", x"DC26", x"D466", x"D486", x"CCA5", x"CCC5", x"CCE5", x"C504",
+        x"C544", x"BD64", x"BD83", x"B5A3", x"B5C3", x"B5E2", x"AE22", x"AE42",
+        x"A661", x"A681", x"A6A2", x"9EC3", x"9EC4", x"9EE5", x"9F06", x"9727",
+        x"9748", x"974A", x"8F6B", x"8F8C", x"8FAD", x"8FAE", x"87CF", x"87F0",
+        x"8010", x"8010", x"8031", x"8031", x"7852", x"7852", x"7873", x"7873",
+        x"7874", x"7894", x"7095", x"70B5", x"70B5", x"70D6", x"70D6", x"70D7",
+        x"70F7", x"68F8", x"6918", x"6919", x"6939", x"6979", x"6199", x"61B9",
+        x"61DA", x"5A1A", x"5A3A", x"5A5A", x"5A7A", x"52BB", x"52DB", x"52FB",
+        x"4B3B", x"4B5B", x"4B7A", x"4B9A", x"43DA", x"43F9", x"4419", x"3C58",
+        x"3C78", x"3C98", x"34B7", x"34F7", x"3517", x"2D36", x"2D76", x"2D95",
+        x"2DB5", x"35D5", x"3E14", x"3E34", x"4654", x"4E73", x"4E93", x"56B3",
+        x"5EF2", x"6712", x"6732", x"6F51", x"7771", x"7FB1", x"7FD0", x"87F0");
     signal s_pal    : t_pal := C_PALETTE;
     signal s_pal_rd : std_logic_vector(15 downto 0) := (others => '0');
 
 
-    signal s_wet_y, s_wet_u, s_wet_v : unsigned(9 downto 0) := (others => '0');
+    constant C_CMID : unsigned(9 downto 0) := to_unsigned(512, 10);   -- neutral Cb / Cr
+    signal s_wet_y : unsigned(9 downto 0) := (others => '0');
+    signal s_wet_u, s_wet_v : unsigned(9 downto 0) := C_CMID;
     signal s_out1, s_out2, s_out3 : t_px := C_PX0;
 
 begin
@@ -652,7 +670,7 @@ begin
     p_delay : process(clk)
     begin
         if rising_edge(clk) then
-            s_d(0) <= (data_in.g, data_in.b, data_in.r, data_in.avid,
+            s_d(0) <= (data_in.y, data_in.u, data_in.v, data_in.avid,
                        data_in.hsync_n, data_in.vsync_n, data_in.field_n);
             for i in 1 to C_PROCESSING_DELAY_CLKS - 1 loop
                 s_d(i) <= s_d(i - 1);
@@ -670,15 +688,17 @@ begin
 
     -- ========================================================================
     -- Cells per pixel / line (16.16) from the video timing id:
-    --   step_x = 240 * 65536 / width, step_y = 135 * 65536 / lines per field
+    --   step_x = 240 * 65536 / width, step_y = rows * 65536 / lines per field
+    --   (rows = 135; NTSC 121, so that every row has at least two lines)
     -- ========================================================================
     p_steps : process(clk)
         variable v_id : std_logic_vector(3 downto 0);
     begin
         if rising_edge(clk) then
             v_id := registers_in(8)(3 downto 0);
+            if v_id = C_NTSC then s_last <= to_unsigned(120, 8); else s_last <= to_unsigned(C_ROWS - 1, 8); end if;
             if v_id = C_NTSC then
-                s_step_x <= to_unsigned(21845, 16); s_step_y <= to_unsigned(36409, 16);   -- 720 x 243
+                s_step_x <= to_unsigned(21845, 16); s_step_y <= to_unsigned(32633, 16);   -- 720 x 243, 121 rows
             elsif v_id = C_PAL then
                 s_step_x <= to_unsigned(21845, 16); s_step_y <= to_unsigned(30720, 16);   -- 720 x 288
             elsif v_id = C_480P then
@@ -733,9 +753,9 @@ begin
 
     -- ========================================================================
     -- Line / field scheduling
-    --   engine row ye = floor(line * 135 / H); pass A on a row's first line,
+    --   engine row ye = floor(line * rows / H); pass A on a row's first line,
     --   pass B on its second line.
-    --   display row: pos = (line + 0.5) * 135 / H - 0.5 -> rd, fy.
+    --   display row: pos = (line + 0.5) * rows / H - 0.5 -> rd, fy.
     -- ========================================================================
     p_line : process(clk)
         variable v_pey : unsigned(23 downto 0);
@@ -756,7 +776,7 @@ begin
                 v_rd := s_pdy(25 downto 16);
                 for k in 0 to 3 loop
                     v_r := v_rd - 1 + k;
-                    if v_r < 0 then v_r := (others => '0'); elsif v_r > C_ROWS - 1 then v_r := to_signed(C_ROWS - 1, 10); end if;
+                    if v_r < 0 then v_r := (others => '0'); elsif v_r > signed(resize(s_last, 10)) then v_r := signed(resize(s_last, 10)); end if;
                     s_drow_next(k) <= unsigned(v_r(7 downto 0));
                 end loop;
                 s_fy_next <= unsigned(s_pdy(15 downto 8));
@@ -766,15 +786,23 @@ begin
             if s_vs_prev = '0' and data_in.vsync_n = '1' then
                 v_pey := (others => '0');
                 v_pdy := signed(resize(shift_right(s_step_y, 1), 26)) - 32768;
+                -- NTSC (last row 120): the display runs one row later. At two
+                -- lines per row it would otherwise read the row pass B is
+                -- writing, and mix two generations on alternate lines.
+                v_pdy(16) := s_last(7);
                 v_ye  := (others => '0');
                 v_lic := (others => '0');
                 s_bnext <= '0';
+                s_bline <= '0';
+                s_hcnt  <= (others => '0');
+                s_seen  <= '0';
+                s_arm   <= '0';
                 -- this field: reseed? writes enabled?
-                if s_reseed = '1' or s_first = '1' then s_rs <= '1'; else s_rs <= '0'; end if;
+                s_rs  <= s_reseed or s_first;
                 -- Disturb: splash with chance fader / 1024, over 1..16 / 64 of tiles
                 if s_dist_amt /= 0 and unsigned(s_lfsr(15 downto 6)) < s_dist_amt then s_dist <= '1'; else s_dist <= '0'; end if;
                 s_dist_thr <= resize(s_dist_amt(9 downto 6), 6) + 1;
-                if s_reseed = '1' or s_first = '1' or s_run = '1' then s_gen <= '1'; else s_gen <= '0'; end if;
+                s_gen <= s_reseed or s_first or s_run;
                 s_first <= '0';
                 s_ra <= s_ra_live;
                 s_ri <= to_unsigned(C_RI(to_integer(s_ra_live)), 4);
@@ -786,36 +814,59 @@ begin
                 -- display rows for line 0
                 s_drow_go <= '1';                      -- rows computed next clock
             elsif s1_avid = '1' and data_in.avid = '0' then
-                -- end of an active line: describe the next line
-                v_pey := s_pey + s_step_y;
-                v_pdy := s_pdy + signed(resize(s_step_y, 26));
-                if v_pey(23 downto 16) /= s_ye then
-                    v_ye  := v_pey(23 downto 16);
-                    v_lic := (others => '0');
-                else
-                    v_ye := s_ye;
-                    if s_lic /= 3 then v_lic := s_lic + 1; else v_lic := s_lic; end if;
-                end if;
-                s_pey <= v_pey; s_pdy <= v_pdy; s_ye <= v_ye; s_lic <= v_lic;
-                -- the engine works two cell rows ahead of the display, so the
-                -- display only ever reads finished rows (rows 0..2 start in
-                -- vertical blanking)
-                v_er := v_ye + 2;
-                if v_er <= C_ROWS - 1 then
-                    if v_lic = 0 then
-                        s_a_start <= '1';
-                        s_a_ynext <= v_er;
-                        s_bnext   <= '0';
-                    elsif v_lic = 1 then
-                        s_bnext   <= '1';
-                        s_by_next <= v_er;
+                -- end of an active line: describe the next line (lines
+                -- skipped at a field start only fetch the display rows again)
+                if s_arm = '1' then
+                    v_pey := s_pey + s_step_y;
+                    v_pdy := s_pdy + signed(resize(s_step_y, 26));
+                    if v_pey(23 downto 16) /= s_ye then
+                        v_ye  := v_pey(23 downto 16);
+                        v_lic := (others => '0');
                     else
-                        s_bnext   <= '0';
+                        v_ye := s_ye;
+                        if s_lic /= 3 then v_lic := s_lic + 1; else v_lic := s_lic; end if;
                     end if;
-                else
-                    s_bnext <= '0';
+                    s_pey <= v_pey; s_pdy <= v_pdy; s_ye <= v_ye; s_lic <= v_lic;
+                    -- the engine works two cell rows ahead of the display, so the
+                    -- display only ever reads finished rows (rows 0..2 start in
+                    -- vertical blanking)
+                    v_er := v_ye + 2;
+                    if v_er <= s_last then
+                        if v_lic = 0 then
+                            s_a_start <= '1';
+                            s_a_ynext <= v_er;
+                            s_bnext   <= '0';
+                        elsif v_lic = 1 then
+                            s_bnext   <= '1';
+                            s_by_next <= v_er;
+                        else
+                            s_bnext   <= '0';
+                        end if;
+                    else
+                        s_bnext <= '0';
+                    end if;
                 end if;
                 s_drow_go <= '1';                      -- rows computed next clock
+            end if;
+
+            if s_vs_prev = '0' and data_in.vsync_n = '1' then
+                null;
+            elsif s1_avid = '0' and data_in.avid = '1' then
+                -- lines since vsync: two or more before the first active
+                -- line is a normal blanking gap (remember it); otherwise
+                -- skip as many lines as the last gap had
+                if s_arm = '0' then
+                    if s_seen = '0' and s_hcnt(4 downto 1) /= 0 then
+                        s_hgap <= s_hcnt; s_arm <= '1';
+                    elsif s_seen = '0' then
+                        s_hcnt <= (others => '0');
+                    elsif s_hcnt = s_hgap then
+                        s_arm <= '1';
+                    end if;
+                end if;
+                s_seen <= '1';
+            elsif s_d(0).hs = '1' and data_in.hsync_n = '0' and s_hcnt /= 31 then
+                s_hcnt <= s_hcnt + 1;
             end if;
 
             if s1_avid = '0' and data_in.avid = '1' then
@@ -964,8 +1015,9 @@ begin
                     elsif s_a_prep(1 downto 0) = "01" then
                         if s_pi < 0 then
                             s_pm <= -s_pi - 1;
-                        elsif s_pi > C_ROWS - 1 then
-                            s_pm <= to_signed(2 * C_ROWS - 1, 10) - s_pi;
+                        elsif s_pi > signed(resize(s_last, 10)) then
+                            -- 2 * rows - 1 - pi
+                            s_pm <= signed(resize(s_last & '1', 10)) - s_pi;
                         else
                             s_pm <= s_pi;
                         end if;
@@ -1168,7 +1220,7 @@ begin
 
             -- ---------------- pass B: preroll (hblank or internal) ----------
             s_pre_v1 <= '0';
-            if (s1_avid = '1' and data_in.avid = '0') or v_sbgo then
+            if (s1_avid = '1' and data_in.avid = '0' and s_arm = '1') or v_sbgo then
                 s_pre_k <= (others => '0');
                 s_ho <= (others => '0');
                 s_hi <= (others => '0');
@@ -1716,21 +1768,22 @@ begin
 
             d12_y <= shift_left(resize(f3_u, 10), 2) + resize(shift_right(f3_u, 6), 10);
 
-            -- D13: wet; channel slots (y, u, v) = (G, B, R).
-            -- ROM colour widens R5 G6 B5 to 10 bits by repeating the top bits;
+            -- D13: wet; channel slots (y, u, v) = Y / Cb / Cr.
+            -- ROM colour: Y6 widens to 10 bits by repeating the top bits,
+            -- Cb5 / Cr5 by appending zeros (16 = neutral 512);
             -- with Outline, pixels off the line are black.
             if s_pal_sel = "00" then
                 s_wet_y <= d12_y;
-                s_wet_u <= d12_y;                  -- grey: R = G = B
-                s_wet_v <= d12_y;
+                s_wet_u <= C_CMID;                 -- grey: Cb = Cr = mid
+                s_wet_v <= C_CMID;
             elsif s_outline = '1' and d12_k = '0' then
                 s_wet_y <= (others => '0');
-                s_wet_u <= (others => '0');
-                s_wet_v <= (others => '0');
+                s_wet_u <= C_CMID;
+                s_wet_v <= C_CMID;
             else
                 s_wet_y <= unsigned(std_logic_vector'(s_pal_rd(10 downto 5) & s_pal_rd(10 downto 7)));
-                s_wet_u <= unsigned(std_logic_vector'(s_pal_rd(4 downto 0) & s_pal_rd(4 downto 0)));
-                s_wet_v <= unsigned(std_logic_vector'(s_pal_rd(15 downto 11) & s_pal_rd(15 downto 11)));
+                s_wet_u <= unsigned(std_logic_vector'(s_pal_rd(4 downto 0) & "00000"));
+                s_wet_v <= unsigned(std_logic_vector'(s_pal_rd(15 downto 11) & "00000"));
             end if;
         end if;
     end process p_disp;
@@ -1745,7 +1798,7 @@ begin
 
     -- ========================================================================
     -- Output, padding (one register to make the total 20). Always wet: the
-    -- core's gbr444_30b_blanking zeroes video outside avid, so the dry
+    -- core's yuv444_30b_blanking blanks video outside avid, so the dry
     -- video is never delayed (synthesis drops s_d(1..).y/u/v, ~570 FFs).
     -- ========================================================================
     p_out : process(clk)
@@ -1759,12 +1812,12 @@ begin
         end if;
     end process p_out;
 
-    data_out.g       <= s_out2.y;
-    data_out.b       <= s_out2.u;
-    data_out.r       <= s_out2.v;
+    data_out.y       <= s_out2.y;
+    data_out.u       <= s_out2.u;
+    data_out.v       <= s_out2.v;
     data_out.avid    <= s_d(C_PROCESSING_DELAY_CLKS - 1).avid;
     data_out.hsync_n <= s_d(C_PROCESSING_DELAY_CLKS - 1).hs;
     data_out.vsync_n <= s_d(C_PROCESSING_DELAY_CLKS - 1).vs;
     data_out.field_n <= s_d(C_PROCESSING_DELAY_CLKS - 1).fld;
 
-end architecture ca_smoothlife;
+end architecture smoothlife;

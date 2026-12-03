@@ -1,0 +1,220 @@
+# Copyright (C) 2026 Daniel Haugen
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Cascade Program Configuration
+
+[program]
+program_id = "com.dnhaugen.cascade"
+program_name = "Cascade"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "Daniel Haugen"
+license = "GPL-3.0"
+categories = ["Pattern", "Time", "Mix"]
+program_type = "processing"
+description = "Elementary cellular automata waterfall; the keyed parts of the video hold their cells in place as bigger blocks that fade"
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+url = "https://github.com/lzxindustries/videomancer-sdk"
+
+# Knobs 1-4, Reseed, Video Inject and Bypass are elementary's.
+
+# Rule = P1 >> 2 (0..255). Rule 30 = 120..123, 90 = 360..363, 110 = 440..443.
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Rule"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 255
+initial_value = 122
+suffix_label = ""
+
+# Cell size = 1 + (P2 >> 6) px, 1..16. Interlaced modes use at least 2.
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Cell Size"
+control_mode = "linear"
+display_min_value = 1
+display_max_value = 16
+initial_value = 192
+suffix_label = "px"
+
+# Scroll = P3 >> 5 quarter rows per frame. Fully CCW = static picture.
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Scroll"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 128
+suffix_label = "%"
+
+# Fully CCW = single centre cell, otherwise random seed density.
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Seed"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 50
+initial_value = 0
+suffix_label = "%"
+
+# Held cells fade: fully CCW = never, fully CW = at once (held areas go
+# black). Chance of a fade step per frame = (P5 / 1024)^2; 4 steps to black,
+# then the cell takes a new one from the live picture.
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Fade"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 200
+suffix_label = "%"
+
+# Size of the held cells: 1 + (P6 >> 6) automaton cells each way, 1..16.
+# Fully CCW = same size as the live cells (where the buffer can hold that).
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Block Size"
+control_mode = "linear"
+display_min_value = 1
+display_max_value = 16
+initial_value = 192
+suffix_label = "x"
+
+# Cells are held where luma + level >= 1024. Bottom = nothing held = plain
+# elementary; up = more of the picture is held, the brightest parts first.
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Key Level"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 500
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Reseed"
+value_labels = ["Run", "Hold"]
+initial_value_label = "Run"
+
+# Luma that drives the key: the input video, or the automaton's own picture.
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Key Source"
+value_labels = ["Video", "Pattern"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Video Inject"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+# Which side of the key is held (shown as the bigger cells).
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Hold"
+value_labels = ["Bright", "Dark"]
+initial_value_label = "Bright"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Bypass"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+# Factory presets. Rule = raw >> 2, Cell Size = 1 + (raw >> 6) px,
+# Scroll = raw >> 5 quarter rows per frame, Seed < 16 = single centre cell,
+# Block Size = 1 + (raw >> 6).
+
+# bright video holds its cells as blocks of 4
+[[preset]]
+name = "Blocks"
+rotary_potentiometer_1 = 122
+rotary_potentiometer_2 = 192
+rotary_potentiometer_3 = 128
+rotary_potentiometer_4 = 1023
+rotary_potentiometer_5 = 150
+rotary_potentiometer_6 = 192
+linear_potentiometer_12 = 500
+toggle_switch_7 = 0
+toggle_switch_8 = 0
+toggle_switch_9 = 0
+toggle_switch_10 = 0
+
+# blocks of 8, slow fade, with inject
+[[preset]]
+name = "Big Blocks"
+rotary_potentiometer_1 = 362
+rotary_potentiometer_2 = 192
+rotary_potentiometer_3 = 128
+rotary_potentiometer_4 = 0
+rotary_potentiometer_5 = 110
+rotary_potentiometer_6 = 448
+linear_potentiometer_12 = 520
+toggle_switch_7 = 0
+toggle_switch_8 = 0
+toggle_switch_9 = 1
+toggle_switch_10 = 0
+
+# dark video holds, blocks of 3
+[[preset]]
+name = "Shadows"
+rotary_potentiometer_1 = 122
+rotary_potentiometer_2 = 192
+rotary_potentiometer_3 = 128
+rotary_potentiometer_4 = 1023
+rotary_potentiometer_5 = 150
+rotary_potentiometer_6 = 128
+linear_potentiometer_12 = 460
+toggle_switch_7 = 0
+toggle_switch_8 = 0
+toggle_switch_9 = 0
+toggle_switch_10 = 1
+
+# pattern key: live cells paint, dead cells leave the old ones
+[[preset]]
+name = "Trails"
+rotary_potentiometer_1 = 362
+rotary_potentiometer_2 = 192
+rotary_potentiometer_3 = 160
+rotary_potentiometer_4 = 0
+rotary_potentiometer_5 = 230
+rotary_potentiometer_6 = 0
+linear_potentiometer_12 = 820
+toggle_switch_7 = 0
+toggle_switch_8 = 1
+toggle_switch_9 = 0
+toggle_switch_10 = 1
+
+# fade at once: the pattern only where the video is bright
+[[preset]]
+name = "Cutout"
+rotary_potentiometer_1 = 122
+rotary_potentiometer_2 = 192
+rotary_potentiometer_3 = 128
+rotary_potentiometer_4 = 1023
+rotary_potentiometer_5 = 1023
+rotary_potentiometer_6 = 0
+linear_potentiometer_12 = 500
+toggle_switch_7 = 0
+toggle_switch_8 = 0
+toggle_switch_9 = 0
+toggle_switch_10 = 1
+
+# no fade: held blocks stay until the key lets go
+[[preset]]
+name = "Freeze"
+rotary_potentiometer_1 = 442
+rotary_potentiometer_2 = 352
+rotary_potentiometer_3 = 96
+rotary_potentiometer_4 = 200
+rotary_potentiometer_5 = 0
+rotary_potentiometer_6 = 64
+linear_potentiometer_12 = 420
+toggle_switch_7 = 0
+toggle_switch_8 = 0
+toggle_switch_9 = 1
+toggle_switch_10 = 0

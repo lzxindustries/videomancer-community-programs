@@ -2,9 +2,12 @@
 # Copyright (C) 2026 Daniel Haugen
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# Generates the CA SmoothLife palette ROM (4 palettes x 64 levels,
-# R:G:B 5:6:5, one BRAM) as a VHDL constant body. Paste the output into
-# C_PALETTE in ca_smoothlife.vhd. Address = palette (2 bits) & level >> 2.
+# Generates the SmoothLife palette ROM (4 palettes x 64 levels,
+# Cr:Y:Cb 5:6:5, one BRAM) as a VHDL constant body. Paste the output into
+# C_PALETTE in smoothlife.vhd. Address = palette (2 bits) & level >> 2.
+# The colours are the same RGB ramps as v2, converted to BT.601 full-range
+# Y / Cb / Cr (the yuv444_30b core). Chroma is stored as round(c * 32),
+# 0..31, and widened in the VHD as c & "00000", so 16 is exactly neutral (512).
 #   0 Mono     : grey ramp (not read: Mono is computed in logic)
 #   1 Spectrum : rainbow hsv(HUE + u * SWEEP, SAT, min(1, u * RAMP)):
 #                red -> yellow -> green -> cyan -> blue -> magenta
@@ -43,7 +46,11 @@ def ramp(stops, u):
 
 def word(r, g, b):
     r, g, b = (min(1.0, max(0.0, c)) for c in (r, g, b))
-    return (round(r * 31) << 11) | (round(g * 63) << 5) | round(b * 31)
+    y = 0.299 * r + 0.587 * g + 0.114 * b
+    cb = 0.5 + (b - y) * 0.564
+    cr = 0.5 + (r - y) * 0.713
+    q = lambda c: min(31, max(0, round(c * 32)))
+    return (q(cr) << 11) | (round(y * 63) << 5) | q(cb)
 
 
 entries = []

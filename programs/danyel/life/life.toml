@@ -1,12 +1,12 @@
 # Copyright (C) 2026 Daniel Haugen
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# CA Life Program Configuration
+# Life Program Configuration
 
 [program]
-program_id = "com.dnhaugen.ca_life"
-program_name = "CA Life"
-program_version = "1.0.0"
+program_id = "com.dnhaugen.life"
+program_name = "Life"
+program_version = "1.1.0"
 abi_version = ">=1.0,<2.0"
 author = "Daniel Haugen"
 license = "GPL-3.0"
@@ -14,7 +14,7 @@ categories = ["Pattern", "Mix"]
 program_type = "processing"
 description = "Life-like cellular automata on a persistent 320x180 grid: 16 rule presets, video-seeded births, matte output"
 hardware_compatibility = ["rev_b"]
-core = "gbr444_30b"
+core = "yuv444_30b"
 url = "https://github.com/lzxindustries/videomancer-sdk"
 
 # Rule = P1 >> 6:
@@ -111,7 +111,43 @@ name_label = "Bypass"
 value_labels = ["Off", "On"]
 initial_value_label = "Off"
 
-# Init: every control at its initial value. Firmware 1.0.x saves user
-# presets only on programs that have at least one factory preset.
+# Factory presets. Rule = raw >> 6; 1 generation every 16 - (Speed >> 6) frames.
 [[preset]]
-name = "Init"
+name = "Glider Garden"
+rotary_potentiometer_1 = 32     # Rule: Life
+rotary_potentiometer_2 = 1000   # Speed: every frame
+rotary_potentiometer_4 = 90     # Noise: ~3 random births per generation
+rotary_potentiometer_5 = 300    # Hue 105 deg
+rotary_potentiometer_6 = 200    # Cell Gap: 1 px at 1080
+linear_potentiometer_12 = 307   # Seed Density 30 %
+toggle_switch_8 = 0             # Invert: Off
+
+[[preset]]
+name = "Maze Grower"
+rotary_potentiometer_1 = 352    # Rule: Maze
+rotary_potentiometer_2 = 700    # Speed: 1 generation per 6 frames
+rotary_potentiometer_4 = 0      # Noise off
+rotary_potentiometer_5 = 600    # Hue 211 deg
+rotary_potentiometer_6 = 0      # Cell Gap off
+linear_potentiometer_12 = 40    # Seed Density 4 %
+toggle_switch_8 = 0             # Invert: Off
+
+[[preset]]
+name = "Night Shift"
+rotary_potentiometer_1 = 160    # Rule: Day & Night
+rotary_potentiometer_2 = 1000   # Speed: every frame
+rotary_potentiometer_4 = 0      # Noise off
+rotary_potentiometer_5 = 800    # Hue 281 deg
+rotary_potentiometer_6 = 0      # Cell Gap off
+linear_potentiometer_12 = 512   # Seed Density 50 %
+toggle_switch_8 = 1             # Invert: On
+
+[[preset]]
+name = "Coral Dots"
+rotary_potentiometer_1 = 480    # Rule: Coral
+rotary_potentiometer_2 = 850    # Speed: 1 generation per 3 frames
+rotary_potentiometer_4 = 60     # Noise: ~1 random birth per generation
+rotary_potentiometer_5 = 30     # Hue 11 deg
+rotary_potentiometer_6 = 520    # Cell Gap: 3 px at 1080 (half the cell)
+linear_potentiometer_12 = 400   # Seed Density 39 %
+toggle_switch_8 = 0             # Invert: Off

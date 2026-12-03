@@ -1,0 +1,168 @@
+# Copyright (C) 2026 Daniel Haugen
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Elementary Program Configuration
+
+[program]
+program_id = "com.dnhaugen.elementary"
+program_name = "Elementary"
+program_version = "1.1.0"
+abi_version = ">=1.0,<2.0"
+author = "Daniel Haugen"
+license = "GPL-3.0"
+categories = ["Pattern", "Time"]
+program_type = "processing"
+description = "Wolfram elementary cellular automata as a scrolling waterfall, seeded or perturbed by the input video"
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+url = "https://github.com/lzxindustries/videomancer-sdk"
+
+# Rule = P1 >> 2 (0..255). Rule 30 = 120..123, 90 = 360..363, 110 = 440..443.
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Rule"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 255
+initial_value = 122
+suffix_label = ""
+
+# Cell size = 1 + (P2 x 25) >> 10 px, 1..25. Interlaced modes use at least 2.
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Cell Size"
+control_mode = "linear"
+display_min_value = 1
+display_max_value = 25
+initial_value = 143
+suffix_label = "px"
+
+# Scroll = P3 >> 5 quarter rows per frame. Fully CCW = static picture.
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Scroll"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 128
+suffix_label = "%"
+
+# How far the input's luma enlarges the cells: bright areas run the rule on
+# cells up to 8 times the Cell Size. Fully CCW = off.
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Inject Size"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Hue"
+control_mode = "polar_degs_360"
+initial_value = 610
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Inject Level"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 700
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Mix"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Reseed"
+value_labels = ["Run", "Hold"]
+initial_value_label = "Run"
+
+# Rain also picks the seed that Reseed (and power-up) loads:
+# Off = single centre cell, On = random row.
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Rain"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Video Inject"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Output"
+value_labels = ["Colour", "Matte"]
+initial_value_label = "Colour"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Bypass"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+# Factory presets. Rule = raw >> 2, Cell Size = 1 + (raw x 25) >> 10 px,
+# Scroll = raw >> 5 quarter rows per frame. Seed: Rain Off = single centre
+# cell, Rain On = random row.
+[[preset]]
+name = "Sierpinski"
+rotary_potentiometer_1 = 362    # Rule 90
+rotary_potentiometer_2 = 143    # Cell Size 4 px
+rotary_potentiometer_3 = 64     # Scroll: half a row per frame
+rotary_potentiometer_4 = 0      # Inject Size: off
+rotary_potentiometer_5 = 512    # Hue 180 deg
+linear_potentiometer_12 = 1023  # Mix 100 %
+toggle_switch_8 = 0             # Rain: Off (single centre cell)
+
+[[preset]]
+name = "Rule 30 Storm"
+rotary_potentiometer_1 = 122    # Rule 30
+rotary_potentiometer_2 = 61     # Cell Size 2 px
+rotary_potentiometer_3 = 640    # Scroll: 5 rows per frame
+rotary_potentiometer_4 = 0      # Inject Size: off
+rotary_potentiometer_5 = 60     # Hue 21 deg
+linear_potentiometer_12 = 1023  # Mix 100 %
+toggle_switch_8 = 1             # Rain: On (random seed)
+
+[[preset]]
+name = "Rule 110 Rain"
+rotary_potentiometer_1 = 442    # Rule 110
+rotary_potentiometer_2 = 225    # Cell Size 6 px
+rotary_potentiometer_3 = 160    # Scroll: 1.25 rows per frame
+rotary_potentiometer_4 = 0      # Inject Size: off
+rotary_potentiometer_5 = 340    # Hue 120 deg
+linear_potentiometer_12 = 1023  # Mix 100 %
+toggle_switch_8 = 1             # Rain: On
+
+[[preset]]
+name = "Big Block 150"
+rotary_potentiometer_1 = 602    # Rule 150
+rotary_potentiometer_2 = 1023   # Cell Size 25 px
+rotary_potentiometer_3 = 32     # Scroll: quarter row per frame
+rotary_potentiometer_4 = 0      # Inject Size: off
+rotary_potentiometer_5 = 860    # Hue 302 deg
+linear_potentiometer_12 = 1023  # Mix 100 %
+toggle_switch_8 = 0             # Rain: Off (single centre cell)
+
+[[preset]]
+name = "Video Grain"
+rotary_potentiometer_1 = 122    # Rule 30
+rotary_potentiometer_2 = 61     # Cell Size 2 px
+rotary_potentiometer_3 = 128    # Scroll: 1 row per frame
+rotary_potentiometer_4 = 1023   # Inject Size: full (cells 2..16 px by luma)
+rotary_potentiometer_5 = 610    # Hue 214 deg
+linear_potentiometer_12 = 1023  # Mix 100 %
+toggle_switch_8 = 1             # Rain: On (random seed)
