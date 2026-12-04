@@ -115,6 +115,9 @@ architecture ecotone of program_top is
     signal s_disp_v   : unsigned(5 downto 0);
     signal s_pre_cap  : std_logic := '0';
     signal s_mid_cap  : std_logic := '0';
+    signal s_disp_v_r : unsigned(5 downto 0) := (others => '0');
+    signal s_pre_cap2 : std_logic := '0';
+    signal s_mid_cap2 : std_logic := '0';
     signal s_pre_band : unsigned(2 downto 0) := (others => '0');
     signal s_next_band: unsigned(2 downto 0) := (others => '0');
     signal s_band     : unsigned(2 downto 0) := (others => '0');
@@ -250,11 +253,16 @@ begin
                 s_y_line <= s_y_line + 1;
             end if;
 
-            if s_pre_cap = '1' then
-                s_pre_band <= v_to_band(s_disp_v);
+            -- the read data is registered once before the band lookup (timing);
+            -- both bands are still captured long before they are used
+            s_disp_v_r <= s_disp_v;
+            s_pre_cap2 <= s_pre_cap;
+            s_mid_cap2 <= s_mid_cap;
+            if s_pre_cap2 = '1' then
+                s_pre_band <= v_to_band(s_disp_v_r);
             end if;
-            if s_mid_cap = '1' then
-                s_next_band <= v_to_band(s_disp_v);
+            if s_mid_cap2 = '1' then
+                s_next_band <= v_to_band(s_disp_v_r);
             end if;
 
             if s_timing.avid = '1' then

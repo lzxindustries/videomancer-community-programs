@@ -204,6 +204,13 @@ architecture rtl of ecotone_rd is
     signal s_drop_dy      : signed(3 downto 0) := (others => '0');
 
     signal s_rnd          : std_logic_vector(31 downto 0) := x"ACE1ACE1";
+    signal s_dist13       : unsigned(15 downto 0) := (others => '0');
+    signal s_drop_hit     : std_logic := '0';   -- the drop roll for s_rnd, made one clock early
+    -- drop geometry for s_rnd, made one clock early (equal to what ST_DROP_SETUP
+    -- would compute from s_rnd in the same clock)
+    signal s_pre_cx       : unsigned(6 downto 0) := (others => '0');
+    signal s_pre_cy       : unsigned(6 downto 0) := (others => '0');
+    signal s_pre_r2       : unsigned(4 downto 0) := (others => '0');
 
     function xorshift32(s : std_logic_vector(31 downto 0)) return std_logic_vector is
         variable x : unsigned(31 downto 0);
@@ -309,9 +316,83 @@ begin
         variable v_d2       : integer range 0 to 32;
         variable v_addr     : unsigned(12 downto 0);
         variable v_rv       : unsigned(31 downto 0);
+        variable v_rnd_next : std_logic_vector(31 downto 0);
     begin
         if rising_edge(clk) then
-            s_rnd  <= xorshift32(s_rnd);
+            v_rnd_next := xorshift32(s_rnd);
+            s_rnd  <= v_rnd_next;
+            -- drop roll, one clock ahead (timing): next clock s_rnd =
+            -- xorshift32(s_rnd), so s_drop_hit equals (s_rnd(31 downto 16) <
+            -- disturb * 13). disturb * 13 is registered, so a Disturbance change
+            -- reaches the roll two clocks later than before (registers change
+            -- once per line, so this never matters in practice).
+            s_dist13 <= resize(i_disturb * to_unsigned(13, 4), 16);
+            if unsigned(v_rnd_next(31 downto 16)) < s_dist13 then
+                s_drop_hit <= '1';
+            else
+                s_drop_hit <= '0';
+            end if;
+            v_rv := unsigned(v_rnd_next);
+            s_pre_cx <= resize(shift_right(v_rv(15 downto 0) * to_unsigned(120, 7), 16), 7);
+            s_pre_cy <= resize(shift_right(v_rv(31 downto 16) * to_unsigned(C_H, 7), 16), 7);
+            case to_integer(shift_right(v_rv(23 downto 16) * to_unsigned(3, 2), 8)) is
+                when 0      => s_pre_r2 <= to_unsigned(4, 5);
+                when 1      => s_pre_r2 <= to_unsigned(9, 5);
+                when others => s_pre_r2 <= to_unsigned(16, 5);
+            end case;
+
+            -- ---------------- compute pipeline ----------------
+            -- These stage registers load every clock (timing: no state-decoded
+            -- enables on the multipliers). Each stage is read only in the state
+            -- right after the one that used to load it, and its inputs (s_col_*
+            -- and the previous stage) do not change across ST_C0 .. ST_W0, so the
+            -- values seen there are the same as before.
+            -- ST_C0: neighbourhood sums and V^2
+            s_orth_u <= resize(s_col_0.au, 8) + resize(s_col_0.du, 8) + resize(s_col_m.bu, 8) + resize(s_col_p.bu, 8);
+            s_diag_u <= resize(s_col_m.au, 8) + resize(s_col_p.au, 8) + resize(s_col_m.du, 8) + resize(s_col_p.du, 8);
+            s_orth_v <= resize(s_col_0.av, 8) + resize(s_col_0.dv, 8) + resize(s_col_m.bv, 8) + resize(s_col_p.bv, 8);
+            s_diag_v <= resize(s_col_m.av, 8) + resize(s_col_p.av, 8) + resize(s_col_m.dv, 8) + resize(s_col_p.dv, 8);
+            s_vv     <= s_col_0.bv * s_col_0.bv;
+            -- ST_C1: Laplacians, U*V*V, feed and kill terms
+            v_lin_u := resize(s_orth_u * to_unsigned(3, 2), 10) + resize(s_diag_u, 10);
+            v_lin_v := resize(s_orth_v * to_unsigned(3, 2), 10) + resize(s_diag_v, 10);
+            s_lap_u <= signed(resize(shift_left(resize(v_lin_u, 20), 6), 20))
+                     - signed(resize(shift_left(resize(s_col_0.bu, 20), 10), 20));
+            s_lap_v <= signed(resize(shift_left(resize(v_lin_v, 20), 6), 20))
+                     - signed(resize(shift_left(resize(s_col_0.bv, 20), 10), 20));
+            s_uvv    <= resize(shift_right(s_col_0.bu * s_vv, 2), 16);
+            s_term_f <= resize(shift_right(to_unsigned(C_FQ, 6)
+                          * (to_unsigned(65535, 16) - shift_left(resize(s_col_0.bu, 16), 10)), 12), 10);
+            s_term_k <= resize(shift_right(to_unsigned(C_FKQ, 8) * s_col_0.bv, 2), 12);
+            -- ST_C2: new values with dither
+            v_u10 := signed(resize(shift_left(resize(s_col_0.bu, 21), 10), 21));
+            v_v10 := signed(resize(shift_left(resize(s_col_0.bv, 21), 10), 21));
+            if G_DITHER then
+                v_dith_u := signed(resize(unsigned(s_rnd(9 downto 0)), 21));
+                v_dith_v := signed(resize(unsigned(s_rnd(25 downto 16)), 21));
+            else
+                v_dith_u := (others => '0');
+                v_dith_v := (others => '0');
+            end if;
+            s_nu <= v_u10 + resize(s_lap_u, 21) - signed(resize(s_uvv, 21))
+                    + signed(resize(s_term_f, 21)) + v_dith_u;
+            s_nv <= v_v10 + resize(shift_right(s_lap_v, 1), 21) + signed(resize(s_uvv, 21))
+                    - signed(resize(s_term_k, 21)) + v_dith_v;
+            -- ST_C3: clamp
+            if s_nu < 0 then
+                s_new_u <= (others => '0');
+            elsif s_nu > 65535 then
+                s_new_u <= (others => '1');
+            else
+                s_new_u <= unsigned(s_nu(15 downto 10));
+            end if;
+            if s_nv < 0 then
+                s_new_v <= (others => '0');
+            elsif s_nv > 65535 then
+                s_new_v <= (others => '1');
+            else
+                s_new_v <= unsigned(s_nv(15 downto 10));
+            end if;
             s_f_we <= '0';
             s_c_we <= '0';
 
@@ -324,7 +405,7 @@ begin
                 s_speed_acc <= v_total(7 downto 0);
                 v_steps := v_steps + resize(v_total(10 downto 8), 5);
                 -- drop probability: rnd16 < disturb * 13  (0 .. ~20% per frame)
-                if unsigned(s_rnd(31 downto 16)) < resize(i_disturb * to_unsigned(13, 4), 16) then
+                if s_drop_hit = '1' then
                     v_drops := v_drops + 1;
                 end if;
             end if;
@@ -364,14 +445,9 @@ begin
 
                 -- one drop: random centre and radius 2..4, written cell by cell
                 when ST_DROP_SETUP =>
-                    v_rv := unsigned(s_rnd);
-                    s_drop_cx <= resize(shift_right(v_rv(15 downto 0) * to_unsigned(120, 7), 16), 7);
-                    s_drop_cy <= resize(shift_right(v_rv(31 downto 16) * to_unsigned(C_H, 7), 16), 7);
-                    case to_integer(shift_right(v_rv(23 downto 16) * to_unsigned(3, 2), 8)) is
-                        when 0      => s_drop_r2 <= to_unsigned(4, 5);
-                        when 1      => s_drop_r2 <= to_unsigned(9, 5);
-                        when others => s_drop_r2 <= to_unsigned(16, 5);
-                    end case;
+                    s_drop_cx <= s_pre_cx;
+                    s_drop_cy <= s_pre_cy;
+                    s_drop_r2 <= s_pre_r2;
                     s_drop_dx <= to_signed(-4, 4);
                     s_drop_dy <= to_signed(-4, 4);
                     s_state   <= ST_DROP_CELL;
@@ -493,60 +569,17 @@ begin
                         s_state    <= ST_F0;
                     end if;
 
-                -- compute: neighbourhood sums and V^2
+                -- compute (the stage registers load every clock, above)
                 when ST_C0 =>
-                    s_orth_u <= resize(s_col_0.au, 8) + resize(s_col_0.du, 8) + resize(s_col_m.bu, 8) + resize(s_col_p.bu, 8);
-                    s_diag_u <= resize(s_col_m.au, 8) + resize(s_col_p.au, 8) + resize(s_col_m.du, 8) + resize(s_col_p.du, 8);
-                    s_orth_v <= resize(s_col_0.av, 8) + resize(s_col_0.dv, 8) + resize(s_col_m.bv, 8) + resize(s_col_p.bv, 8);
-                    s_diag_v <= resize(s_col_m.av, 8) + resize(s_col_p.av, 8) + resize(s_col_m.dv, 8) + resize(s_col_p.dv, 8);
-                    s_vv     <= s_col_0.bv * s_col_0.bv;
-                    s_state  <= ST_C1;
+                    s_state <= ST_C1;
 
-                -- Laplacians, U*V*V, feed and kill terms
                 when ST_C1 =>
-                    v_lin_u := resize(s_orth_u * to_unsigned(3, 2), 10) + resize(s_diag_u, 10);
-                    v_lin_v := resize(s_orth_v * to_unsigned(3, 2), 10) + resize(s_diag_v, 10);
-                    s_lap_u <= signed(resize(shift_left(resize(v_lin_u, 20), 6), 20))
-                             - signed(resize(shift_left(resize(s_col_0.bu, 20), 10), 20));
-                    s_lap_v <= signed(resize(shift_left(resize(v_lin_v, 20), 6), 20))
-                             - signed(resize(shift_left(resize(s_col_0.bv, 20), 10), 20));
-                    s_uvv    <= resize(shift_right(s_col_0.bu * s_vv, 2), 16);
-                    s_term_f <= resize(shift_right(to_unsigned(C_FQ, 6)
-                                  * (to_unsigned(65535, 16) - shift_left(resize(s_col_0.bu, 16), 10)), 12), 10);
-                    s_term_k <= resize(shift_right(to_unsigned(C_FKQ, 8) * s_col_0.bv, 2), 12);
-                    s_state  <= ST_C2;
+                    s_state <= ST_C2;
 
                 when ST_C2 =>
-                    v_u10 := signed(resize(shift_left(resize(s_col_0.bu, 21), 10), 21));
-                    v_v10 := signed(resize(shift_left(resize(s_col_0.bv, 21), 10), 21));
-                    if G_DITHER then
-                        v_dith_u := signed(resize(unsigned(s_rnd(9 downto 0)), 21));
-                        v_dith_v := signed(resize(unsigned(s_rnd(25 downto 16)), 21));
-                    else
-                        v_dith_u := (others => '0');
-                        v_dith_v := (others => '0');
-                    end if;
-                    s_nu <= v_u10 + resize(s_lap_u, 21) - signed(resize(s_uvv, 21))
-                            + signed(resize(s_term_f, 21)) + v_dith_u;
-                    s_nv <= v_v10 + resize(shift_right(s_lap_v, 1), 21) + signed(resize(s_uvv, 21))
-                            - signed(resize(s_term_k, 21)) + v_dith_v;
                     s_state <= ST_C3;
 
                 when ST_C3 =>
-                    if s_nu < 0 then
-                        s_new_u <= (others => '0');
-                    elsif s_nu > 65535 then
-                        s_new_u <= (others => '1');
-                    else
-                        s_new_u <= unsigned(s_nu(15 downto 10));
-                    end if;
-                    if s_nv < 0 then
-                        s_new_v <= (others => '0');
-                    elsif s_nv > 65535 then
-                        s_new_v <= (others => '1');
-                    else
-                        s_new_v <= unsigned(s_nv(15 downto 10));
-                    end if;
                     s_state <= ST_W0;
 
                 -- write the new cell, and roll the cache: A[c] <= old row r
