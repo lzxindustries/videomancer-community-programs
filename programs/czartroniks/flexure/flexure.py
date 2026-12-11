@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+# Copyright (C) 2026 czartroniks
+# SPDX-License-Identifier: GPL-3.0-only
+"""
+FLEXURE v0.1.0 (Hardline) - build hook.  Writes flexure_pkg.vhd next to this file (pure python: the builder
+runs it with the system python3).  The integer model (.hardline_work/rb_flexure/imodel.py) reads the same tables.
+Package contents:
+  C_FX_EUP   256 x 16   round(32768 * 2^(i/256))           (every per-field scale is exponential)
+  C_FX_SHP  1024 x 16   eight fold-density shapes, 128 bins each (the first half of one fold period, the
+                        second half mirrors), Q10 (mean 1024), each half summing to exactly 128 * 1024:
+                        rows 0..6 = the inverse of the sheet map x(u) = integral (1 - A cos u)^p (p = 1: the
+                        sheet x = u - A sin u folded over a line; p = 2: Riley's progressive Movement in
+                        Squares) at A = 1 - 0.88 * 2^(-4.874 k / 6), p = 1 + k / 6; row 7 = a drum
+                        (u = R asin x/R)
+  C_FX_RM     16 x 5    round(512 / (16.5 + m)): pixels per cycle = rm * 2^(15 - k) for a density
+                        whose leading one is bit k of Q20 and whose next four bits are m
+  C_FX_DR    256 x 8   the density of a bin, D = q_x S: for the 4-bit mantissas of S (high nibble of the index)
+                        and q_x (low nibble), bit 5 = the mantissa product carries (>= 2), bits 4..0 = rm of it
+  C_FX_MB/TB/TF 32 x 5  mean tones (0..16) for the camera's dot screen at gap level h = i / 31: a dotted black
+                        square 16 (1 - r^2), the whole checker 16 (1 - r^2 / 2), the Fine grid; r = 1 - h
+"""
+import math
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+NB = 128
+
+
+def exp2_rom():
+    return [int(round(32768 * 2 ** (i / 256.0))) for i in range(256)]
+
+
+def a_level(k):
+    return 1.0 - 0.88 * 2 ** (-4.874 * k / 6.0)
+
+
+def fold_bins(A, p):
+    """screen-space density per bin for the sheet map x(u) = integral of (1 - A cos 2 pi u)^p (one period)"""
+    N = 65536
+    w = [(1 - A * math.cos(2 * math.pi * (i + 0.5) / N)) ** p for i in range(N)]
+    m = sum(w) / N
+    xs = [0.0]
+    acc = 0.0
+    for wi in w:
+        acc += wi / m / N
+        xs.append(acc)
+    out, j = [], 0
+    ub = []
+    for i in range(NB + 1):
+        t = i / 256.0
+        while j < N and xs[j + 1] < t:
+            j += 1
+        f = (t - xs[j]) / (xs[j + 1] - xs[j]) if xs[j + 1] > xs[j] else 0.0
+        ub.append((j + f) / N)
+    return [(ub[i + 1] - ub[i]) * 256 for i in range(NB)]
+
+
+def q10_exact(vals):
+    """round to Q10 with error diffusion so that the 128 entries sum to exactly 128 * 1024"""
+    out, err = [], 0.0
+    for v in vals:
+        x = v * 1024.0 + err
+        r = int(math.floor(x + 0.5))
+        err = x - r
+        out.append(r)
+    out[-1] += NB * 1024 - sum(out)
+    return out
+
+
+def shape_rows():
+    rows = []
+    for k in range(7):
+        rows.append(q10_exact(fold_bins(a_level(k), 1.0 + k / 6.0)))
+    # drum: edge at phi = 0, centre at phi = 1/2 (t = 1 - 2 phi); stored reversed (centre at phi = 0)
+    s = []
+    for i in range(NB):
+        thi, tlo = 1 - 2.0 * i / 256.0, 1 - 2.0 * (i + 1) / 256.0
+        s.append((2 / math.pi) * (math.asin(thi) - math.asin(tlo)) / (2 * (1.0 / 256.0)) / 2.0 * 2.0)
+    rows.append(q10_exact(s)[::-1])      # the drum's centre faces the fold position (K1): it swells where Sine folds
+    return rows
+
+
+def shape_rom():
+    out = []
+    for r in shape_rows():
+        out += r
+    return out
+
+
+def rm_rom():
+    return [int(round(512.0 / (16.5 + m))) for m in range(16)]
+
+
+def dr_rom():
+    out = []
+    for i in range(256):
+        ms, mq = i >> 4, i & 15
+        p = (1 + (ms + 0.5) / 16.0) * (1 + (mq + 0.5) / 16.0)
+        c = 1 if p >= 2 else 0
+        m = p / (1 + c)
+        rm = min(31, max(16, int(round(32.0 / m))))
+        out.append((c << 5) | rm)
+    return out
+
+
+def tone_roms():
+    mb, tb, tf = [], [], []
+    for i in range(32):
+        h = i / 31.0
+        r = 1.0 - h
+        mb.append(int(round(16 * (1 - r * r))))
+        tb.append(int(round(16 * (1 - r * r / 2))))
+        hw = max(1.0 / 24.0, h / 4.0)
+        w = min(1.0, 4 * hw)
+        tf.append(int(round(16 * (1 - (1 - w) ** 2))))
+    return mb, tb, tf
+
+
+def vhd_table(name, depth, width, vals):
+    hexw = (width + 3) // 4
+    lines = ["    type %s is array (0 to %d) of unsigned(%d downto 0);" % ("t_" + name.lower(), depth - 1, width - 1),
+             "    constant %s : %s := (" % (name, "t_" + name.lower())]
+    if width % 4 == 0:
+        items = ['x"%0*X"' % (hexw, v & ((1 << width) - 1)) for v in vals]
+    else:
+        items = ['"%s"' % format(v & ((1 << width) - 1), "0%db" % width) for v in vals]
+    for i in range(0, len(items), 16):
+        lines.append("        " + ", ".join(items[i:i + 16]) + ("," if i + 16 < len(items) else ""))
+    lines.append("    );")
+    return "\n".join(lines)
+
+
+def main():
+    mb, tb, tf = tone_roms()
+    parts = ["-- Generated by flexure.py -- DO NOT EDIT.",
+             "library ieee;", "use ieee.std_logic_1164.all;", "use ieee.numeric_std.all;", "",
+             "package flexure_pkg is",
+             vhd_table("C_FX_EUP", 256, 16, exp2_rom()),
+             vhd_table("C_FX_SHP", 1024, 16, shape_rom()),
+             vhd_table("C_FX_RM", 16, 5, rm_rom()),
+             vhd_table("C_FX_DR", 256, 8, dr_rom()),
+             vhd_table("C_FX_MB", 32, 5, mb),
+             vhd_table("C_FX_TB", 32, 5, tb),
+             vhd_table("C_FX_TF", 32, 5, tf),
+             "end package flexure_pkg;", ""]
+    with open(os.path.join(HERE, "flexure_pkg.vhd"), "w") as f:
+        f.write("\n".join(parts))
+
+
+if __name__ == "__main__":
+    main()

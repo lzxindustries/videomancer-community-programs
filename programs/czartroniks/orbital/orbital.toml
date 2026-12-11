@@ -1,0 +1,154 @@
+# Orbital - Patchbay, 2026-11-29 (v0.1.0).  Hydrogen orbitals as a patch: a polar coordinate generator drives a
+# radial function generator (a damped wavefolder) and an angular waveshaper (Legendre lobes); their product is
+# banded on log density by a staircase colouriser, the sign of psi picks warm / cool lobes, and a second angular
+# state beats in under P12; the nodes fall through to the ground (black or paper).  See orbital.vhd, orbital.py
+# and SUMMARY.md.
+
+[program]
+processing_delay_clks = 44
+program_id = "com.czartroniks.orbital"
+program_name = "Orbital"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Scene", "Color"]
+program_type = "processing"
+description = "Hydrogen orbitals: banded probability clouds, warm and cool signed lobes, black nodal lines, beating superpositions."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Orbital"
+value_labels = ["1s", "2s", "2p", "3p", "3d", "4d", "4f", "5f", "5g"]
+initial_value_label = "4d"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Zoom"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = ""
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Spin"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 620
+display_float_digits = 0
+suffix_label = ""
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Bands"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Colour"
+value_labels = ["Magenta", "Green", "Azure", "Coral", "Textbook", "Reverse", "Lime", "Orchid"]
+initial_value_label = "Textbook"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Look"
+value_labels = ["Bands", "Lines"]
+initial_value_label = "Bands"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Phase"
+value_labels = ["Sign", "Mono"]
+initial_value_label = "Sign"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Ground"
+value_labels = ["Black", "Paper"]
+initial_value_label = "Black"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Colours"
+value_labels = ["Textbook", "Neon"]
+initial_value_label = "Textbook"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Excite"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 300
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Orbital"
+
+[[preset]]
+name = "Sloshing 2p"
+rotary_potentiometer_1 = 290
+linear_potentiometer_12 = 620
+
+[[preset]]
+name = "Beat Climax"
+rotary_potentiometer_3 = 700
+linear_potentiometer_12 = 1023
+
+[[preset]]
+name = "Contour 5g"
+rotary_potentiometer_1 = 1000
+rotary_potentiometer_4 = 820
+toggle_switch_7 = 1
+
+[[preset]]
+name = "Paper Plate"
+rotary_potentiometer_1 = 750
+toggle_switch_9 = 1
+linear_potentiometer_12 = 450
+
+[[preset]]
+name = "Neon Lines"
+rotary_potentiometer_1 = 460
+toggle_switch_7 = 1
+toggle_switch_9 = 1
+toggle_switch_10 = 1
+
+[[preset]]
+name = "Big 1s"
+rotary_potentiometer_1 = 50
+rotary_potentiometer_2 = 300
+rotary_potentiometer_4 = 900
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs),
+# chosen for the HD HDMI encoder HSYNC timing.
+seed = 4

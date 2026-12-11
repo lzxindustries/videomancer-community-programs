@@ -1,0 +1,147 @@
+# Kelp v0.1.0, 2026-11-21.  A wall of swaying vertical ribbons that snake around a low-resolution copy of
+# the picture (a 64 x 64 frame store, read back smooth): the picture pushes the ribbons sideways, fattens
+# them and makes them swing further.  See kelp.vhd, kelp.py, SUMMARY.md.
+
+[program]
+processing_delay_clks = 24
+program_id = "com.czartroniks.kelp"
+program_name = "Kelp"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Pattern", "Color", "Warp"]
+program_type = "processing"
+description = "A wall of swaying colored ribbons that snake around a soft copy of the picture."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Waves"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Length"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Hue"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 0
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Speed"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 700
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Width"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 350
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Flow"
+value_labels = ["Bend", "Part"]
+initial_value_label = "Bend"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Color"
+value_labels = ["Palette", "Image"]
+initial_value_label = "Palette"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Ribbon"
+value_labels = ["Flat", "Round"]
+initial_value_label = "Round"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Fat"
+value_labels = ["Bright", "Dark"]
+initial_value_label = "Bright"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Snake"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 400
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Kelp"
+
+[[preset]]
+name = "Parting"
+toggle_switch_7 = 1
+
+[[preset]]
+name = "Picture Ribbons"
+toggle_switch_8 = 1
+rotary_potentiometer_1 = 700
+
+[[preset]]
+name = "Engraving"
+linear_potentiometer_12 = 0
+rotary_potentiometer_1 = 800
+rotary_potentiometer_5 = 150
+toggle_switch_9 = 0
+
+[[preset]]
+name = "Big Swell"
+linear_potentiometer_12 = 900
+rotary_potentiometer_2 = 200
+rotary_potentiometer_1 = 300
+
+[[preset]]
+name = "Osc Garden"
+toggle_switch_11 = 1
+linear_potentiometer_12 = 600

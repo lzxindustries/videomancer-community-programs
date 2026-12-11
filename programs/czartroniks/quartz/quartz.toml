@@ -1,0 +1,172 @@
+# Quartz - concept round 10, 2026-12-09 (v0.1.0).  Everything bright in the picture grows a crystal down the screen:
+# one stored line of heights, each scan line the best of the three heights above it less a decay, and whichever of
+# the three won is the crystal's face.  See quartz.vhd and SUMMARY.md.
+
+[program]
+processing_delay_clks = 24
+program_id = "com.czartroniks.quartz"
+program_name = "Quartz"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Material", "Pattern"]
+program_type = "processing"
+description = "Everything bright grows a crystal down the screen, with a lit face, a shaded face and the picture at its tip."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+# how fast a crystal's sides fall away: wide pyramids .. needles
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Slope"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 272
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# the lamp: lit from one side .. lit from the other
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Light"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 0
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# how bright a thing must be before it grows a crystal
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Floor"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 154
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# the two face tints, round the colour wheel (0 = gold and blue)
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Hue"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 0
+display_min_value = 0
+display_max_value = 360
+
+# the lamp swings from side to side by itself; still at 0, about once a second at the top
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Sweep"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 0
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# camera strength: how tall the picture's crystals grow
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 1023
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Tips"
+value_labels = ["Picture", "Flat"]
+initial_value_label = "Picture"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Shape"
+value_labels = ["Cone", "Extrude"]
+initial_value_label = "Cone"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Colour"
+value_labels = ["Two-tone", "White"]
+initial_value_label = "Two-tone"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Seeds"
+value_labels = ["Bright", "Dark"]
+initial_value_label = "Bright"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+# how far a crystal runs down the screen: short bevels .. to the bottom and beyond
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Length"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 700
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+
+[[preset]]
+name = "Bevel"
+linear_potentiometer_12 = 380
+rotary_potentiometer_1 = 420
+
+[[preset]]
+name = "Icicles"
+rotary_potentiometer_1 = 820
+linear_potentiometer_12 = 860
+toggle_switch_9 = 1
+
+[[preset]]
+name = "Cut Paper"
+toggle_switch_7 = 1
+rotary_potentiometer_3 = 330
+
+[[preset]]
+name = "Block Letters"
+toggle_switch_8 = 1
+toggle_switch_7 = 1
+rotary_potentiometer_3 = 330
+rotary_potentiometer_1 = 160
+
+[[preset]]
+name = "Lighthouse"
+rotary_potentiometer_5 = 420
+linear_potentiometer_12 = 900
+
+[[preset]]
+name = "Shadow Side"
+toggle_switch_10 = 1
+rotary_potentiometer_4 = 384
+
+[[preset]]
+name = "Cathedral"
+linear_potentiometer_12 = 1023
+rotary_potentiometer_1 = 60
+rotary_potentiometer_3 = 420

@@ -1,0 +1,158 @@
+# Argand - Tenbit, concept round 4, 2026-12-06 (v0.1.0).  Domain colouring of a moving rational function: log f(z)
+# worked out every 8th pixel of every 8th line (one time-shared log-polar converter, up to ten zero / pole terms),
+# filled in per pixel, and drawn as a twelve-colour conformal checker with keylines that spirals into every zero.
+# See argand.vhd, argand.py and .tenbit_work/rb_argand/SUMMARY.txt.
+
+[program]
+processing_delay_clks = 40
+program_id = "com.czartroniks.argand"
+program_name = "Argand"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Pattern", "Op-Art"]
+program_type = "processing"
+description = "A moving rational function in domain colouring: a twelve-colour conformal checker spiralling into every zero."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+# Enum knob: the firmware loads the label INDEX at program load (Roots = 0); the RTL reads an index for the first
+# fields after load, then eight zones.
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Mode"
+value_labels = ["Roots", "Dipoles", "Mobius", "Lattice", "Flower", "Blaschke", "Swarm", "Galaxy"]
+initial_value_label = "Roots"
+
+# pole weight s = k/4 + k^2/2048 (in 1/256): 0 .. 3, 1.0 at 512
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Poles"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Grid"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+# bipolar about the centre: straight rays and round rings at 0, spirals either way
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Twist"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 638
+display_float_digits = 0
+suffix_label = ""
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Zoom"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 409
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Draw"
+value_labels = ["Colour", "Ink"]
+initial_value_label = "Colour"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Grid"
+value_labels = ["Checker", "Phase"]
+initial_value_label = "Checker"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Palette"
+value_labels = ["Dusk", "Enamel"]
+initial_value_label = "Dusk"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Depth"
+value_labels = ["Flat", "Shade"]
+initial_value_label = "Flat"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Spread"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 614
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+
+[[preset]]
+name = "One Vortex"
+linear_potentiometer_12 = 0
+
+[[preset]]
+name = "Scattered"
+linear_potentiometer_12 = 1023
+
+[[preset]]
+name = "Flower"
+rotary_potentiometer_1 = 576
+linear_potentiometer_12 = 716
+
+[[preset]]
+name = "Galaxy"
+rotary_potentiometer_1 = 960
+linear_potentiometer_12 = 716
+
+[[preset]]
+name = "Enamel Lattice"
+rotary_potentiometer_1 = 448
+toggle_switch_9 = 1
+toggle_switch_10 = 1
+linear_potentiometer_12 = 818
+
+[[preset]]
+name = "Phase Eyes"
+rotary_potentiometer_1 = 320
+rotary_potentiometer_4 = 780
+toggle_switch_8 = 1
+linear_potentiometer_12 = 716
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs): seed 1 placed HD HDMI's HSYNC at
+# -0.85 ns; no seed of 1-41 reached the +1.0 window, seed 41 is the best positive one (HSYNC +0.23, data -0.75 ns).
+seed = 41

@@ -1,0 +1,161 @@
+# Chromatrope - Patchbay (v0.1.0, 2026-12-06): the Victorian magic-lantern slide of two painted glass discs that a
+# crank turns against each other.  A polar module (one shared CORDIC + log2) gives each disc its angle and radius;
+# two band shapers paint them from one colour table (Gel multiplies the paints, Glow adds them), a {class, age}
+# keyer draws even black leading along every band edge, and the camera cuts the slide like a stencil (dark = both
+# discs, mid = disc A, light = clear glass) and pushes its bands.  See chromatrope.vhd, chromatrope.py and
+# SUMMARY.txt in .patchbay_work/rb_chromatrope.
+
+[program]
+processing_delay_clks = 84
+program_id = "com.czartroniks.chromatrope"
+program_name = "Chromatrope"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Op-Art", "Pattern", "Material"]
+program_type = "processing"
+description = "Two painted glass discs turned against each other by a crank: the paints mix like stacked gels under black leading."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Disc A"
+value_labels = ["Spokes", "Petals", "Rings", "Waves", "Star", "Chequer", "Spiral", "Log Spiral"]
+initial_value_label = "Spokes"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Disc B"
+value_labels = ["Spokes", "Petals", "Rings", "Waves", "Star", "Chequer", "Spiral", "Log Spiral"]
+initial_value_label = "Petals"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Scale"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Paint"
+value_labels = ["Primary", "Victorian", "Jewel", "Sepia"]
+initial_value_label = "Primary"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Crank"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 672
+display_float_digits = 0
+suffix_label = ""
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Lines"
+value_labels = ["Fine", "Bold"]
+initial_value_label = "Fine"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Discs"
+value_labels = ["Pair", "Single"]
+initial_value_label = "Pair"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Light"
+value_labels = ["Gel", "Glow"]
+initial_value_label = "Gel"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Frame"
+value_labels = ["Full", "Lantern"]
+initial_value_label = "Full"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Twist"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+rotary_potentiometer_1 = 0
+rotary_potentiometer_2 = 192
+rotary_potentiometer_3 = 512
+rotary_potentiometer_4 = 0
+rotary_potentiometer_5 = 672
+rotary_potentiometer_6 = 1023
+toggle_switch_7 = 0
+toggle_switch_8 = 0
+toggle_switch_9 = 0
+toggle_switch_10 = 0
+toggle_switch_11 = 0
+linear_potentiometer_12 = 512
+
+[[preset]]
+name = "Vortex"
+rotary_potentiometer_2 = 192
+rotary_potentiometer_5 = 760
+linear_potentiometer_12 = 1023
+
+[[preset]]
+name = "Jewel Star"
+rotary_potentiometer_1 = 704
+rotary_potentiometer_2 = 576
+rotary_potentiometer_4 = 640
+
+[[preset]]
+name = "Lantern"
+rotary_potentiometer_2 = 192
+toggle_switch_10 = 1
+linear_potentiometer_12 = 767
+
+[[preset]]
+name = "Two Lanterns"
+rotary_potentiometer_1 = 704
+rotary_potentiometer_2 = 192
+rotary_potentiometer_4 = 640
+toggle_switch_9 = 1
+
+[[preset]]
+name = "Log Spiral"
+rotary_potentiometer_1 = 960
+rotary_potentiometer_4 = 384
+toggle_switch_8 = 1
+
+[[preset]]
+name = "Leading"
+rotary_potentiometer_1 = 320
+rotary_potentiometer_2 = 448
+rotary_potentiometer_4 = 896
+toggle_switch_7 = 1

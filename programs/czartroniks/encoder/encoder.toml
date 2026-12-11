@@ -1,0 +1,161 @@
+# Encoder - Tenbit 9, 2026-11-25 (v0.1.0).  Polar data rings: an optical encoder disc from a machine that does not
+# exist yet.  A CORDIC gives radius and angle, the radius picks a track through the Mode's width map, and each
+# track's record (count, rotation, code; rewritten every field) decodes the angle into Gray code, barcodes, verniers,
+# Morse, quadrature, radar sweeps or index marks, every track turning at its own rate.  See encoder.vhd, encoder.py
+# and SUMMARY.md.
+
+[program]
+processing_delay_clks = 64
+program_id = "com.czartroniks.encoder"
+program_name = "Encoder"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Pattern", "Computer", "Print"]
+program_type = "processing"
+description = "Polar data rings: every track an encoder register (Gray, barcode, vernier, Morse, radar) turning on its own."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+# Enum knob: the firmware loads the label index raw at program load, so the power-up Mode is the FIRST label.
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Mode"
+value_labels = ["Barcode", "Gray", "Binary", "Vernier", "Morse", "Quadrature", "Radar", "Index"]
+initial_value_label = "Barcode"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Pitch"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Twist"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Duty"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Hub"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 320
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Shape"
+value_labels = ["Circle", "Polygon"]
+initial_value_label = "Circle"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Cut"
+value_labels = ["Straight", "Slant"]
+initial_value_label = "Straight"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Marks"
+value_labels = ["Solid", "Invert"]
+initial_value_label = "Solid"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Palette"
+value_labels = ["Platter", "Print"]
+initial_value_label = "Platter"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Density"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 600
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Encoder"
+
+[[preset]]
+name = "Gray Disc"
+rotary_potentiometer_1 = 192
+linear_potentiometer_12 = 420
+
+[[preset]]
+name = "Binary Clock"
+rotary_potentiometer_1 = 320
+rotary_potentiometer_5 = 560
+toggle_switch_10 = 1
+
+[[preset]]
+name = "Vernier"
+rotary_potentiometer_1 = 448
+linear_potentiometer_12 = 760
+toggle_switch_7 = 1
+
+[[preset]]
+name = "Morse Slant"
+rotary_potentiometer_1 = 576
+toggle_switch_8 = 1
+toggle_switch_9 = 1
+
+[[preset]]
+name = "Weave"
+rotary_potentiometer_1 = 704
+rotary_potentiometer_2 = 700
+toggle_switch_8 = 1
+
+[[preset]]
+name = "Radar"
+rotary_potentiometer_1 = 832
+rotary_potentiometer_4 = 760
+linear_potentiometer_12 = 300
+
+[[preset]]
+name = "Lock Dial"
+rotary_potentiometer_1 = 960
+toggle_switch_7 = 1
+toggle_switch_10 = 1
+linear_potentiometer_12 = 520

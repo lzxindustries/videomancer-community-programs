@@ -1,0 +1,148 @@
+# Caustic - Patchbay (v0.1.1, 2026-12-06): the net of light on the floor of a swimming pool.
+# Four drifting ramp VCOs make the water; their slopes refract the same VCOs twice to find where the light lands,
+# their curvatures and a log shaper paint the bright net, and a bent ramp pair draws the grout underneath.  The
+# camera, low-passed and cut into tone levels, lifts the colourizer.  See caustic.vhd, caustic.py and SUMMARY.md.
+
+[program]
+processing_delay_clks = 48
+program_id = "com.czartroniks.caustic"
+program_name = "Caustic"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Scene", "Pattern", "Warp"]
+program_type = "processing"
+description = "The net of light on a pool floor, worked out from the water: bright lines join and fold, the tiles swim."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Wind"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 360
+initial_value = 57
+display_float_digits = 0
+suffix_label = "deg"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Chop"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 409
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Period"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Tiles"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 300
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Speed"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 620
+display_float_digits = 0
+suffix_label = ""
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Bottom"
+value_labels = ["Flat", "Sloped"]
+initial_value_label = "Flat"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Waves"
+value_labels = ["Pool", "River"]
+initial_value_label = "Pool"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Water"
+value_labels = ["Blue", "Gold"]
+initial_value_label = "Blue"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Floor"
+value_labels = ["Tiles", "Mosaic"]
+initial_value_label = "Tiles"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Depth"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 460
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+
+[[preset]]
+name = "Soft Pools"
+linear_potentiometer_12 = 0
+
+[[preset]]
+name = "Filigree"
+linear_potentiometer_12 = 1023
+
+[[preset]]
+name = "Sunset"
+toggle_switch_9 = 1
+
+[[preset]]
+name = "Mosaic"
+toggle_switch_10 = 1
+
+[[preset]]
+name = "River"
+rotary_potentiometer_1 = 939
+toggle_switch_8 = 1
+toggle_switch_9 = 1
+
+[[preset]]
+name = "Chop"
+rotary_potentiometer_2 = 1023
+rotary_potentiometer_3 = 742

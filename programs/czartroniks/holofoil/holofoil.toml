@@ -1,0 +1,168 @@
+# Holofoil - Patchbay (v0.1.0, 2026-12-06): rainbow holographic foil lit by a moving lamp.
+# A facet selector gives every facet of the foil a groove direction; a lamp vector (K1 / K2, circled by the K5
+# orbit) is compared with the grooves in the log domain to give the first-order wavelength; window comparators pick
+# the visible order and a stepped spectral colourizer paints it; a keyer cuts the facets and the camera, cut into
+# four tone levels, is stamped in as smooth plates.  See holofoil.vhd, holofoil.py and SUMMARY.md.
+
+[program]
+processing_delay_clks = 48
+program_id = "com.czartroniks.holofoil"
+program_name = "Holofoil"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Material", "Pattern", "Op-Art"]
+program_type = "processing"
+description = "Rainbow holographic foil: grooved facets split a moving lamp's light into spectra; the camera is stamped in."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Lamp X"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 327
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Lamp Y"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 341
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Pitch"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Pattern"
+value_labels = ["Pinwheel", "Sunburst", "Diamonds", "Fish Scales", "CD", "Dot Matrix", "Stars", "Brushed"]
+initial_value_label = "Pinwheel"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Orbit"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 640
+display_float_digits = 0
+suffix_label = ""
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Lamp"
+value_labels = ["Near", "Far"]
+initial_value_label = "Near"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Foil"
+value_labels = ["Silver", "Gold"]
+initial_value_label = "Silver"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Orders"
+value_labels = ["First", "All"]
+initial_value_label = "All"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Surface"
+value_labels = ["Flat", "Embossed"]
+initial_value_label = "Embossed"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Tilt"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 563
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+rotary_potentiometer_1 = 327
+rotary_potentiometer_2 = 341
+rotary_potentiometer_3 = 512
+rotary_potentiometer_4 = 0
+rotary_potentiometer_5 = 640
+rotary_potentiometer_6 = 1023
+toggle_switch_7 = 0
+toggle_switch_8 = 0
+toggle_switch_9 = 1
+toggle_switch_10 = 1
+toggle_switch_11 = 0
+linear_potentiometer_12 = 563
+
+[[preset]]
+name = "Gold Sunburst"
+rotary_potentiometer_4 = 192
+toggle_switch_8 = 1
+linear_potentiometer_12 = 716
+
+[[preset]]
+name = "Ablaze"
+rotary_potentiometer_3 = 760
+rotary_potentiometer_5 = 820
+linear_potentiometer_12 = 1023
+
+[[preset]]
+name = "Far Diamonds"
+rotary_potentiometer_4 = 320
+toggle_switch_7 = 1
+linear_potentiometer_12 = 700
+
+[[preset]]
+name = "CD Rainbow"
+rotary_potentiometer_3 = 300
+rotary_potentiometer_4 = 576
+toggle_switch_9 = 0
+linear_potentiometer_12 = 760
+
+[[preset]]
+name = "Starfield"
+rotary_potentiometer_1 = 700
+rotary_potentiometer_2 = 720
+rotary_potentiometer_4 = 832
+rotary_potentiometer_5 = 380
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs):
+# seeds 1-3 hung router1 on SD Standalone (self-add carries in the core's sync_out_gen); seed 9 had the best
+# HD HDMI pin skew of seeds 4-44 (HSYNC +0.40 ns, data -0.88 ns; no seed reached the +1.0 window).
+seed = 9

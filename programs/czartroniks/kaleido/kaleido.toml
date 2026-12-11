@@ -1,0 +1,150 @@
+# Kaleido - Straightedge (v0.1.0, 2026-11-29).  David Brewster's kaleidoscope: three families of crisp bars tumble in
+# a mirror wedge and fold into a 2 .. 16-fold mandala (Lattice: the three-mirror chamber tiles the screen).  Black,
+# white and greys.  See kaleido.vhd, kaleido.py, SUMMARY.md.
+
+[program]
+processing_delay_clks = 20
+program_id = "com.czartroniks.kaleido"
+program_name = "Kaleido"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Op-Art", "Mirror", "Pattern"]
+program_type = "processing"
+description = "A kaleidoscope: crossing bars tumble in a mirror wedge, folded into a 2-16 fold mandala or a 3-mirror tiling."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "X"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Y"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Scale"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Mirrors"
+value_labels = ["2", "4", "6", "8", "12", "16"]
+initial_value_label = "12"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Drift"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 650
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Glide"
+value_labels = ["Off", "On"]
+initial_value_label = "On"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Form"
+value_labels = ["Rosette", "Lattice"]
+initial_value_label = "Rosette"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Tone"
+value_labels = ["Grey", "Ink"]
+initial_value_label = "Grey"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Weight"
+value_labels = ["Bold", "Fine"]
+initial_value_label = "Bold"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Tumble"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Brewster"
+
+[[preset]]
+name = "Star of Bars"
+rotary_potentiometer_4 = 600
+linear_potentiometer_12 = 0
+
+[[preset]]
+name = "Crystal"
+rotary_potentiometer_3 = 600
+rotary_potentiometer_4 = 940
+linear_potentiometer_12 = 1023
+
+[[preset]]
+name = "Three Mirrors"
+rotary_potentiometer_4 = 430
+toggle_switch_8 = 1
+
+[[preset]]
+name = "Hex Ink"
+rotary_potentiometer_4 = 768
+rotary_potentiometer_5 = 600
+toggle_switch_8 = 1
+toggle_switch_9 = 1
+
+[[preset]]
+name = "Line Mandala"
+rotary_potentiometer_4 = 940
+toggle_switch_10 = 1
+linear_potentiometer_12 = 800
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs),
+# chosen for the HD HDMI encoder HSYNC timing.
+seed = 2
