@@ -1,4 +1,6 @@
 # CASCADE -- concentric circles that push each other.
+# v2.1.6 (2026-11-15): S7 Glide Off = no easing anywhere (K5 Width's ease
+# now goes off with the centre glide).
 # v2.1.5 (2026-10-17): resolution scaling -- ring spacing, SD pixel aspect,
 # interlace field order and the Video wave depth follow the screen height
 # (1080p bit-identical); 720p caps the modelled rings at 100 (line budget).
@@ -33,7 +35,7 @@
 [program]
 processing_delay_clks = 8
 program_id = "com.czartroniks.cascade"
-program_version = "2.1.6"
+program_version = "2.1.7"
 abi_version = ">=1.0,<2.0"
 program_name = "Cascade"
 author = "czartroniks"
@@ -213,3 +215,8 @@ toggle_switch_8 = 1            # Cascade
 toggle_switch_10 = 1          # Home
 toggle_switch_11 = 0
 linear_potentiometer_12 = 0
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs),
+# chosen for the HD HDMI encoder HSYNC timing.
+seed = 13

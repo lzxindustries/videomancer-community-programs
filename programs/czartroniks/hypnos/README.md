@@ -1,25 +1,25 @@
 # Hypnos
 
-Razor-sharp 1960s op-art rings (circle, square, hexagon or flower) with an off-screen centre, Vertigo spiral, warp and colour palettes, every edge anti-aliased.
+Razor-sharp op-art rings: circle/square/hex/flower, off-screen centre, Vertigo spiral, warp, palettes, bipolar speed
 
-**P12 (Speed):** Bipolar ring travel: centre stopped, push one way for rings flowing outward, the other for inward.
+**P12 (Speed):** sets the rings moving. At the centre they stand still; push up and they stream outward, pull down and they flow inward, faster towards each end, up to warp speed at the top.
 
 ## Controls
 
 | | Control | Range | What it does |
 |---|---|---|---|
-| K1 | Center X | -100–100% | Moves the rings' centre left/right, up to two screens off-frame |
-| K2 | Center Y | -100–100% | Moves the rings' centre up/down, up to two screens off-frame |
-| K3 | Period | 0–100% | Ring spacing, from fine to wide bands |
-| K4 | Warp | -100–100% | Warps the ring spacing: bunched toward the centre or toward the edges; centre = even |
-| K5 | Spiral | -8–8x | Vertigo spiral: number of spiral arms, either direction; 0 = plain rings |
-| K6 | Duty | 5–95% | Duty: how thick the ink bands are versus the gaps |
-| S7 | Form | Round / Angular | Round or angular rings (with S8: circle, square, hexagon, flower) |
-| S8 | Six-fold | Off / On | On: six-fold shapes (hexagon or flower) |
-| S9 | Ink | White / Colour | Ink: white or coloured bands |
-| S10 | Paper | Black / Colour | Paper: black or coloured background |
-| S11 | Invert | Normal / Invert | Invert: swaps ink and paper |
-| P12 | Speed | -100–100% | Bipolar ring travel: centre stopped, push to flow outward or inward |
+| K1 | Center X | -100–100% | Moves the rings' centre left and right, up to two screens off the frame. |
+| K2 | Center Y | -100–100% | Moves the rings' centre up and down, up to two screens off the frame. |
+| K3 | Period | 0–100% | Ring spacing, from wide bands to fine rings a few pixels apart. |
+| K4 | Warp | -100–100% | Bends the ring spacing: one way the rings bunch toward the centre like a tunnel, the other way toward the edges like a dome. Even spacing at the centre. |
+| K5 | Spiral | -8–8x | Turns the rings into a Vertigo spiral with up to eight arms, winding either way. Plain rings at the centre. |
+| K6 | Duty | 5–95% | Thickness of the ink bands against the gaps between them. |
+| S7 | Glide | Off / On | On eases the centre, spacing and warp smoothly to new settings and lets speed changes ease in. Off follows the knobs directly. |
+| S8 | Form | Round / Angular | Round or Angular rings. With the Six-fold switch this gives circles, squares, flowers or hexagons. |
+| S9 | Six-fold | Off / On | On makes the shapes six-fold: flowers with Round, hexagons with Angular. |
+| S10 | Ink | White / Colour | White or coloured ink bands. Coloured ink on black paper gives rainbow rings whose hue travels with them. |
+| S11 | Paper | Black / Colour | Black or coloured paper behind the rings: white ink on coloured paper gives white on blue, coloured ink on coloured paper gives red on turquoise. |
+| P12 | Speed | -100–100% | Ring travel: still at the centre, streaming outward or inward towards the ends. |
 
 ## Presets
 
@@ -28,7 +28,7 @@ Op-Art Target, Vertigo, Riley Stripes, Rainbow Tunnel, Square Spiral, Hex Hive, 
 ## Technical notes
 
 - Program type: synthesis; core `yuv444_30b`.
-- `processing_delay_clks` is declared 0 (allowed for synthesis programs); the sync latency through the program is 46 clocks.
+- Input-to-output latency: 0 clocks (`processing_delay_clks`).
 - Built and timed at the full 74.25 MHz HD pixel clock.
 
 ## License

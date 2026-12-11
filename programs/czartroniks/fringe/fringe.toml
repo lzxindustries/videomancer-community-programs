@@ -7,15 +7,16 @@
 # bloom across the frame.
 #
 # Nothing animates by itself.  Scale, X phase and the slider's Y phase are
-# smoothed by a subtle one-pole glide (~16 frames); texture select and every
-# switch snap instantly.  All motion is performed.
+# smoothed by a one-pole glide (~16 frames) with S7 Glide on; with it off they
+# follow the knobs exactly, no easing.  Texture select and every switch snap.
+# All motion is performed.
 #
 # Author: czartroniks
 
 [program]
 processing_delay_clks = 16
 program_id = "com.czartroniks.fringe"
-program_version = "1.0.5"
+program_version = "1.1.0"
 abi_version = ">=1.0,<2.0"
 program_name = "Fringe"
 author = "czartroniks"
@@ -34,14 +35,14 @@ parameter_id = "rotary_potentiometer_1"
 name_label = "Texture A"
 value_labels = ["Circles", "Squares", "Spokes", "Wavy H", "Wavy V",
                 "Diagonal", "Anti-Diag", "Grid", "Hex", "Checker"]
-initial_value_label = "Circles"
+initial_value_label = "Anti-Diag"
 
 [[parameter]]
 parameter_id = "rotary_potentiometer_2"
 control_mode = "linear"
 min_value = 0
 max_value = 1023
-initial_value = 512
+initial_value = 484
 display_min_value = 0
 display_max_value = 100
 name_label = "Scale A"
@@ -52,7 +53,7 @@ parameter_id = "rotary_potentiometer_3"
 control_mode = "linear"
 min_value = 0
 max_value = 1023
-initial_value = 538
+initial_value = 769
 display_min_value = -100
 display_max_value = 100
 name_label = "Phase A"
@@ -65,14 +66,14 @@ parameter_id = "rotary_potentiometer_4"
 name_label = "Texture B"
 value_labels = ["Circles", "Squares", "Spokes", "Wavy H", "Wavy V",
                 "Diagonal", "Anti-Diag", "Grid", "Hex", "Checker"]
-initial_value_label = "Circles"
+initial_value_label = "Spokes"
 
 [[parameter]]
 parameter_id = "rotary_potentiometer_5"
 control_mode = "linear"
 min_value = 0
 max_value = 1023
-initial_value = 440
+initial_value = 322
 display_min_value = 0
 display_max_value = 100
 name_label = "Scale B"
@@ -96,7 +97,7 @@ parameter_id = "linear_potentiometer_12"
 control_mode = "linear"
 min_value = 0
 max_value = 1023
-initial_value = 322
+initial_value = 697
 display_min_value = -100
 display_max_value = 100
 name_label = "Sweep"
@@ -104,61 +105,53 @@ suffix_label = "%"
 
 # --- Switches --------------------------------------------------------------
 
-# S7 + S8 together select the blend of the two layer masks:
-#   S7 off, S8 off  Over    A or B        union
-#   S7 on,  S8 off  Meet    A and B       intersection
-#   S7 off, S8 on   Fringe  A xor B       pure interference
-#   S7 on,  S8 on   Cut     A and not B   A carved by B
-
 [[parameter]]
 parameter_id = "toggle_switch_7"
+name_label = "Glide"
+value_labels = ["Off", "On"]
+initial_value_label = "On"
+
+# S8 + S9 together select the blend of the two layer masks:
+#   S8 off, S9 off  Over    A or B        union
+#   S8 on,  S9 off  Meet    A and B       intersection
+#   S8 off, S9 on   Fringe  A xor B       pure interference
+#   S8 on,  S9 on   Cut     A and not B   A carved by B
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
 name_label = "Meet"
 value_labels = ["Over", "Meet"]
 initial_value_label = "Over"
 
 [[parameter]]
-parameter_id = "toggle_switch_8"
+parameter_id = "toggle_switch_9"
 name_label = "Fringe"
 value_labels = ["Solid", "Fringe"]
 initial_value_label = "Fringe"
 
 [[parameter]]
-parameter_id = "toggle_switch_9"
+parameter_id = "toggle_switch_10"
 name_label = "Weight"
 value_labels = ["Bold", "Fine"]
 initial_value_label = "Bold"
 
 [[parameter]]
-parameter_id = "toggle_switch_10"
+parameter_id = "toggle_switch_11"
 name_label = "Ground"
 value_labels = ["Black", "White"]
 initial_value_label = "Black"
 
-[[parameter]]
-parameter_id = "toggle_switch_11"
-name_label = "Colour"
-value_labels = ["Mono", "Colour"]
-initial_value_label = "Mono"
-
-# ---------------------------------------------------------------------------
-# PRESETS
-# ---------------------------------------------------------------------------
-
-# Init: the initial values above. A factory preset lets firmware 1.0.1 and
-# 1.0.2 start a new user preset (long press on Init); without one the STATE
-# long press only offers OVERWRITE?/DELETE? (CRS #1891, #1909).
-
 [[preset]]
-name = "Init"
-rotary_potentiometer_1 = 0
-rotary_potentiometer_2 = 512
-rotary_potentiometer_3 = 538
-rotary_potentiometer_4 = 0
-rotary_potentiometer_5 = 440
+name = "Default"
+rotary_potentiometer_1 = 682
+rotary_potentiometer_2 = 484
+rotary_potentiometer_3 = 769
+rotary_potentiometer_4 = 217
+rotary_potentiometer_5 = 322
 rotary_potentiometer_6 = 543
-toggle_switch_7 = 0
-toggle_switch_8 = 1
-toggle_switch_9 = 0
+linear_potentiometer_12 = 697
+toggle_switch_7 = 1
+toggle_switch_8 = 0
+toggle_switch_9 = 1
 toggle_switch_10 = 0
 toggle_switch_11 = 0
-linear_potentiometer_12 = 322

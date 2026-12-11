@@ -10,7 +10,7 @@
 [program]
 processing_delay_clks = 20
 program_id = "com.czartroniks.grist"
-program_version = "1.0.1"
+program_version = "1.0.2"
 abi_version = ">=1.0,<2.0"
 program_name = "Grist"
 author = "czartroniks"
@@ -226,3 +226,8 @@ toggle_switch_9 = 0
 toggle_switch_10 = 1              # posterize plates + boiling contours
 toggle_switch_11 = 0
 linear_potentiometer_12 = 500
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs),
+# chosen for the HD HDMI encoder HSYNC timing.
+seed = 61
