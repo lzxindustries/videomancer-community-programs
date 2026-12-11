@@ -1,0 +1,164 @@
+# Latent - concept round 9, 2026-12-09 (v0.1.0).  A picture that is in no frame: every frame is plain static, and
+# the camera picture is only in how the static moves.  Each grey level (or hue) of the picture is a rigid sheet of
+# static sliding at its own speed; stop the motion and all the sheets are the same static again.
+# See latent.vhd.
+
+[program]
+processing_delay_clks = 36
+program_id = "com.czartroniks.latent"
+program_name = "Latent"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Analog", "Op-Art", "Pattern"]
+program_type = "processing"
+description = "Every frame is plain static. The camera picture is only in how the static moves: freeze it and it is gone."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+# dash size: 2 .. 24 pixels wide at 1080p, half as high (default about 6)
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Grain"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 464
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# what in the picture sets the motion
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Code"
+value_labels = ["Depth", "Compass", "Hue", "Streams"]
+initial_value_label = "Depth"
+
+# how many sheets: 2 .. 16 (Hue: 4, 8 or 16 directions)
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Levels"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 307
+display_min_value = 2
+display_max_value = 16
+
+# direction of travel, the full circle
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Angle"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 0
+display_min_value = 0
+display_max_value = 360
+
+# speed, either way; still at the centre, 240 pixels a second (1080p) at the ends (default about 145)
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Speed"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 829
+display_min_value = -100
+display_max_value = 100
+suffix_label = "%"
+
+# camera strength: how far the picture pulls the sheets apart
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Depth"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 1023
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Motion"
+value_labels = ["Drift", "Rock"]
+initial_value_label = "Drift"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Dots"
+value_labels = ["Static", "Stars"]
+initial_value_label = "Static"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Colour"
+value_labels = ["Blind", "Tinted"]
+initial_value_label = "Blind"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Way"
+value_labels = ["Fore", "Back"]
+initial_value_label = "Fore"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+# how much of the picture is taken out of the frame: camera under a grain .. nothing but static
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Vanish"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 1023
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+
+[[preset]]
+name = "Ghost"
+linear_potentiometer_12 = 716
+
+[[preset]]
+name = "Stencil"
+rotary_potentiometer_3 = 0
+rotary_potentiometer_1 = 300
+
+[[preset]]
+name = "Terraces"
+rotary_potentiometer_3 = 1023
+rotary_potentiometer_1 = 200
+toggle_switch_7 = 1
+
+[[preset]]
+name = "Compass"
+rotary_potentiometer_2 = 384
+
+[[preset]]
+name = "Colour Wheel"
+rotary_potentiometer_2 = 640
+rotary_potentiometer_3 = 600
+toggle_switch_9 = 1
+
+[[preset]]
+name = "Boil"
+rotary_potentiometer_2 = 896
+rotary_potentiometer_4 = 256
+
+[[preset]]
+name = "Star Relief"
+toggle_switch_8 = 1
+toggle_switch_7 = 1
+rotary_potentiometer_1 = 560

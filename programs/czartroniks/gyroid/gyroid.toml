@@ -1,0 +1,160 @@
+# Gyroid - Tenbit, 2026-12-04 (v0.1.0).  Crystal lattices cut on four planes and stacked like sheets of cut paper:
+# eight triply periodic surfaces (sums of six sines), two interlocking networks, contact shadows, contour bands and a
+# slope light; the slice drifts through the crystal.  The camera raises the fill.  See gyroid.vhd and gyroid.py.
+
+[program]
+processing_delay_clks = 44
+program_id = "com.czartroniks.gyroid"
+program_name = "Gyroid"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Pattern", "Scene"]
+program_type = "processing"
+description = "Crystal lattices cut on four planes like stacked paper: 8 surfaces, two interlocking networks, shadows, bands."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+# Enum knob: the firmware loads the label INDEX at program load, so the default Mode is the first label.
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Mode"
+value_labels = ["Gyroid", "Primitive", "Diamond", "I-WP", "Pinwheel", "Hex", "Checker", "Quasi"]
+initial_value_label = "Gyroid"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Scale"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 815
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Axis"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 630
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Turn"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 360
+initial_value = 57
+display_float_digits = 0
+suffix_label = "deg"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Light"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 200
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Network"
+value_labels = ["Double", "Single"]
+initial_value_label = "Double"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Bands"
+value_labels = ["On", "Off"]
+initial_value_label = "On"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Wave"
+value_labels = ["Sine", "Facet"]
+initial_value_label = "Sine"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Palette"
+value_labels = ["Ember+Ice", "Rose+Moss"]
+initial_value_label = "Ember+Ice"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Fill"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Gyroid"
+
+[[preset]]
+name = "Schwarz P"
+rotary_potentiometer_1 = 192
+rotary_potentiometer_3 = 120
+rotary_potentiometer_4 = 0
+linear_potentiometer_12 = 420
+
+[[preset]]
+name = "Diamond Facet"
+rotary_potentiometer_1 = 320
+toggle_switch_9 = 1
+toggle_switch_10 = 1
+
+[[preset]]
+name = "Halftone"
+rotary_potentiometer_1 = 704
+rotary_potentiometer_2 = 90
+linear_potentiometer_12 = 380
+
+[[preset]]
+name = "Quasi Rose"
+rotary_potentiometer_1 = 960
+rotary_potentiometer_3 = 90
+toggle_switch_10 = 1
+
+[[preset]]
+name = "Pinwheel Plain"
+rotary_potentiometer_1 = 576
+rotary_potentiometer_2 = 900
+toggle_switch_8 = 1
+
+[[preset]]
+name = "Wells"
+rotary_potentiometer_1 = 448
+linear_potentiometer_12 = 960
+
+[[preset]]
+name = "Lit Checker"
+rotary_potentiometer_1 = 832
+rotary_potentiometer_5 = 1023
+toggle_switch_7 = 1
+linear_potentiometer_12 = 330

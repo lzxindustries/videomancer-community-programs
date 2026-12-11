@@ -1,7 +1,11 @@
+# SUGARCOAT v2.1 -- video re-rendered as candy: clean matte regions filled from a bank of drawn
+# confections.  See sugarcoat.vhd.  v2.1.0 = Sugarcoat Diag3's matte front end (tone
+# filter + capped Adaptive placement), S10 Angle restored, defaults captured on hardware.
+
 [program]
-processing_delay_clks = 32
+processing_delay_clks = 84
 program_id = "com.czartroniks.sugarcoat"
-program_version = "1.2.3"
+program_version = "2.1.0"
 abi_version = ">=1.0,<2.0"
 program_name = "Sugarcoat"
 author = "czartroniks"
@@ -10,83 +14,79 @@ categories = ["Material", "Color"]
 program_type = "processing"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"
-description = "1:1 color-to-candy map: 16 candy textures - chocolate, cookie, cane, mint, icing, taffy, allsorts, beans, waffle. Gloss, lines"
+description = "Video re-rendered as candy: clean, steady layers filled with drawn chocolate, cookies, frosting, jellies and sweets."
 
 # --- Rotary Potentiometers (Knobs 1-6) ---
 
 [[parameter]]
 parameter_id = "rotary_potentiometer_1"
-control_mode = "linear"
-min_value = 0
-max_value = 1023
-initial_value = 109
-display_min_value = 0
-display_max_value = 63
 name_label = "Theme"
+value_labels = ["Candy Shop", "Bakery", "Chocolate", "Frosting", "Liquorice", "Pastel", "Gummy", "Peppermint"]
+initial_value_label = "Candy Shop"
 
 [[parameter]]
 parameter_id = "rotary_potentiometer_2"
+name_label = "Sprinkles"
 control_mode = "linear"
-min_value = 0
-max_value = 1023
-initial_value = 554
 display_min_value = 0
 display_max_value = 100
-name_label = "Clean"
+initial_value = 0
+display_float_digits = 0
 suffix_label = "%"
 
 [[parameter]]
 parameter_id = "rotary_potentiometer_3"
 name_label = "Scale"
-value_labels = ["8 px", "16 px", "32 px", "64 px"]
-initial_value_label = "8 px"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 256
+display_float_digits = 0
+suffix_label = "%"
 
 [[parameter]]
 parameter_id = "rotary_potentiometer_4"
+name_label = "Shade"
 control_mode = "linear"
-min_value = 0
-max_value = 1023
-initial_value = 624
 display_min_value = 0
 display_max_value = 100
-name_label = "Contrast"
+initial_value = 1023
+display_float_digits = 0
 suffix_label = "%"
 
 [[parameter]]
 parameter_id = "rotary_potentiometer_5"
+name_label = "Level"
 control_mode = "linear"
-min_value = 0
-max_value = 1023
-initial_value = 782
 display_min_value = -100
 display_max_value = 100
-name_label = "Level"
+initial_value = 459
+display_float_digits = 0
 suffix_label = "%"
 
 [[parameter]]
 parameter_id = "rotary_potentiometer_6"
+name_label = "Gloss"
 control_mode = "linear"
-min_value = 0
-max_value = 1023
-initial_value = 652
 display_min_value = 0
 display_max_value = 100
-name_label = "Gloss"
+initial_value = 600
+display_float_digits = 0
 suffix_label = "%"
 
 # --- Toggle Switches (7-11) ---
 
 [[parameter]]
 parameter_id = "toggle_switch_7"
-name_label = "Outline"
+name_label = "Lines"
 value_labels = ["Off", "On"]
-initial_value_label = "Off"
+initial_value_label = "On"
 
 [[parameter]]
 parameter_id = "toggle_switch_8"
-name_label = "Shade"
-value_labels = ["Flat", "Shaded"]
-initial_value_label = "Shaded"
+name_label = "Split"
+value_labels = ["Fixed", "Adaptive"]
+initial_value_label = "Adaptive"
 
 [[parameter]]
 parameter_id = "toggle_switch_9"
@@ -96,103 +96,123 @@ initial_value_label = "A"
 
 [[parameter]]
 parameter_id = "toggle_switch_10"
-name_label = "Sprinkles"
-value_labels = ["Off", "On"]
-initial_value_label = "Off"
+name_label = "Angle"
+value_labels = ["Straight", "Bias"]
+initial_value_label = "Straight"
 
 [[parameter]]
 parameter_id = "toggle_switch_11"
 name_label = "Map"
 value_labels = ["Chroma", "Luma"]
-initial_value_label = "Chroma"
+initial_value_label = "Luma"
 
 # --- Linear Potentiometer (Slider) ---
 
 [[parameter]]
 parameter_id = "linear_potentiometer_12"
+name_label = "Variety"
 control_mode = "linear"
-min_value = 0
-max_value = 1023
-initial_value = 824
-display_min_value = 0
-display_max_value = 100
-name_label = "Strength"
-suffix_label = "%"
+display_min_value = 2
+display_max_value = 8
+initial_value = 569
+display_float_digits = 0
+suffix_label = ""
 
 # --- Presets ---
-# Placeholder values pending hardware capture (./capture_preset.sh).
+# Candy Shop = the hardware-captured defaults (2026-12-05); the rest are hand-written starting points
+# (Map Luma since v2.1.0); capture real ones with ./capture_preset.sh.
 
 [[preset]]
 name = "Candy Shop"
-rotary_potentiometer_1 = 0
-rotary_potentiometer_2 = 256
-rotary_potentiometer_3 = 320
-rotary_potentiometer_4 = 512
-rotary_potentiometer_5 = 512
-rotary_potentiometer_6 = 640
-toggle_switch_7 = 0
-toggle_switch_8 = 0
-toggle_switch_9 = 0
-toggle_switch_10 = 1
-toggle_switch_11 = 0
-linear_potentiometer_12 = 768
-
-[[preset]]
-name = "Sweet Shelf"
-rotary_potentiometer_1 = 384
-rotary_potentiometer_2 = 256
-rotary_potentiometer_3 = 320
-rotary_potentiometer_4 = 512
-rotary_potentiometer_5 = 512
-rotary_potentiometer_6 = 640
-toggle_switch_7 = 0
-toggle_switch_8 = 0
-toggle_switch_9 = 1
-toggle_switch_10 = 1
-toggle_switch_11 = 0
-linear_potentiometer_12 = 768
-
-[[preset]]
-name = "Big Bites"
-rotary_potentiometer_1 = 600
-rotary_potentiometer_2 = 512
-rotary_potentiometer_3 = 900
-rotary_potentiometer_4 = 640
-rotary_potentiometer_5 = 512
-rotary_potentiometer_6 = 720
-toggle_switch_7 = 1
-toggle_switch_8 = 0
-toggle_switch_9 = 0
-toggle_switch_10 = 1
-toggle_switch_11 = 0
-linear_potentiometer_12 = 1023
-
-[[preset]]
-name = "Bakeshop"
-rotary_potentiometer_1 = 300
-rotary_potentiometer_2 = 400
-rotary_potentiometer_3 = 320
-rotary_potentiometer_4 = 512
-rotary_potentiometer_5 = 512
-rotary_potentiometer_6 = 480
-toggle_switch_7 = 0
-toggle_switch_8 = 1
-toggle_switch_9 = 1
-toggle_switch_10 = 1
-toggle_switch_11 = 1
-linear_potentiometer_12 = 820
-
-[[preset]]
-name = "Cel Candy"
-rotary_potentiometer_1 = 0
-rotary_potentiometer_2 = 512
-rotary_potentiometer_3 = 320
-rotary_potentiometer_4 = 640
-rotary_potentiometer_5 = 512
-rotary_potentiometer_6 = 300
+rotary_potentiometer_1 = 64
+rotary_potentiometer_2 = 0
+rotary_potentiometer_3 = 256
+rotary_potentiometer_4 = 1023
+rotary_potentiometer_5 = 459
+rotary_potentiometer_6 = 600
 toggle_switch_7 = 1
 toggle_switch_8 = 1
 toggle_switch_9 = 0
 toggle_switch_10 = 0
-toggle_switch_11 = 0
-linear_potentiometer_12 = 900
+toggle_switch_11 = 1
+linear_potentiometer_12 = 569
+
+[[preset]]
+name = "Bakery Case"
+rotary_potentiometer_1 = 192
+rotary_potentiometer_2 = 0
+rotary_potentiometer_3 = 450
+rotary_potentiometer_4 = 448
+rotary_potentiometer_5 = 512
+rotary_potentiometer_6 = 700
+toggle_switch_7 = 0
+toggle_switch_8 = 1
+toggle_switch_9 = 0
+toggle_switch_10 = 0
+toggle_switch_11 = 1
+linear_potentiometer_12 = 804
+
+[[preset]]
+name = "Chocolate Box"
+rotary_potentiometer_1 = 320
+rotary_potentiometer_2 = 0
+rotary_potentiometer_3 = 384
+rotary_potentiometer_4 = 320
+rotary_potentiometer_5 = 512
+rotary_potentiometer_6 = 800
+toggle_switch_7 = 1
+toggle_switch_8 = 1
+toggle_switch_9 = 0
+toggle_switch_10 = 0
+toggle_switch_11 = 1
+linear_potentiometer_12 = 658
+
+[[preset]]
+name = "Birthday Cake"
+rotary_potentiometer_1 = 448
+rotary_potentiometer_2 = 600
+rotary_potentiometer_3 = 384
+rotary_potentiometer_4 = 448
+rotary_potentiometer_5 = 512
+rotary_potentiometer_6 = 640
+toggle_switch_7 = 0
+toggle_switch_8 = 1
+toggle_switch_9 = 0
+toggle_switch_10 = 0
+toggle_switch_11 = 1
+linear_potentiometer_12 = 512
+
+[[preset]]
+name = "Gummy Bias"
+rotary_potentiometer_1 = 832
+rotary_potentiometer_2 = 0
+rotary_potentiometer_3 = 500
+rotary_potentiometer_4 = 448
+rotary_potentiometer_5 = 512
+rotary_potentiometer_6 = 900
+toggle_switch_7 = 1
+toggle_switch_8 = 1
+toggle_switch_9 = 0
+toggle_switch_10 = 1
+toggle_switch_11 = 1
+linear_potentiometer_12 = 950
+
+[[preset]]
+name = "Cut Paper"
+rotary_potentiometer_1 = 704
+rotary_potentiometer_2 = 0
+rotary_potentiometer_3 = 384
+rotary_potentiometer_4 = 448
+rotary_potentiometer_5 = 512
+rotary_potentiometer_6 = 0
+toggle_switch_7 = 1
+toggle_switch_8 = 1
+toggle_switch_9 = 1
+toggle_switch_10 = 0
+toggle_switch_11 = 1
+linear_potentiometer_12 = 365
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs),
+# chosen for the HD HDMI encoder HSYNC timing.
+seed = 14

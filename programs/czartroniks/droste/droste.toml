@@ -1,0 +1,151 @@
+# Droste - Hardline set (v0.1.0, 2026-11-29).  After M. C. Escher's "Print Gallery" (1956) as de Smit
+# and Lenstra untwisted it: a target of square frames that contains a smaller copy of itself, wound into
+# a spiral so that one turn round the centre lands exactly on the next copy, zooming in forever.  The
+# slider is the Twist (the copy ratio S, 1.4 .. 32).  The camera never shows; its luma bends the frames.
+# See droste.vhd.
+
+[program]
+processing_delay_clks = 44
+program_id = "com.czartroniks.droste"
+program_name = "Droste"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Op-Art", "Pattern"]
+program_type = "processing"
+description = "Escher's Print Gallery: square frames holding a copy of themselves, wound into an endless zooming spiral."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "X"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 540
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Y"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 534
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Period"
+value_labels = ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"]
+initial_value_label = "6"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Arms"
+value_labels = ["1", "2", "3", "4", "6"]
+initial_value_label = "1"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Drift"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 680
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Glide"
+value_labels = ["Off", "On"]
+initial_value_label = "On"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Motif"
+value_labels = ["Frames", "Checker"]
+initial_value_label = "Frames"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Frame"
+value_labels = ["Square", "Round"]
+initial_value_label = "Square"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Weight"
+value_labels = ["Bold", "Fine"]
+initial_value_label = "Bold"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Twist"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Droste"
+
+[[preset]]
+name = "Print Gallery"
+rotary_potentiometer_3 = 352
+linear_potentiometer_12 = 900
+
+[[preset]]
+name = "Path of Life"
+rotary_potentiometer_4 = 512
+toggle_switch_8 = 1
+linear_potentiometer_12 = 620
+
+[[preset]]
+name = "Round Whirl"
+rotary_potentiometer_3 = 160
+rotary_potentiometer_4 = 307
+rotary_potentiometer_5 = 760
+toggle_switch_9 = 1
+linear_potentiometer_12 = 720
+
+[[preset]]
+name = "Tight Frames"
+rotary_potentiometer_3 = 96
+rotary_potentiometer_5 = 600
+toggle_switch_10 = 1
+linear_potentiometer_12 = 120
+
+[[preset]]
+name = "Six Arms"
+rotary_potentiometer_3 = 480
+rotary_potentiometer_4 = 921
+linear_potentiometer_12 = 820
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs),
+# chosen for the HD HDMI encoder HSYNC timing.
+seed = 44

@@ -11,7 +11,7 @@
 [program]
 processing_delay_clks = 20
 program_id = "com.czartroniks.mondrian"
-program_version = "1.0.3"
+program_version = "1.0.4"
 abi_version = ">=1.0,<2.0"
 program_name = "Mondrian"
 author = "czartroniks"
@@ -205,3 +205,8 @@ toggle_switch_9 = 0
 toggle_switch_10 = 1               # video fill on
 toggle_switch_11 = 0
 linear_potentiometer_12 = 520
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs).
+# v1.0.4: seed 5 closes every HD config at 74.25 MHz (seed 1 left HD HDMI at 73.5 MHz).
+seed = 5

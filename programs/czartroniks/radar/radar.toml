@@ -1,0 +1,158 @@
+# Radar - Patchbay, 2026-11-29 (v0.1.0).  A PPI scope: H and V ramps through a rectangular-to-polar converter, a
+# sawtooth-LFO antenna, window comparators for the sweep line, range rings and bearing lines, an exponential-decay
+# waveshaper for the phosphor afterglow, sea clutter from a noise S&H, drifting target blips and the camera keyed as
+# echoes, all summed into a P7 phosphor colouriser.  See radar.vhd and radar.py.
+
+[program]
+processing_delay_clks = 40
+program_id = "com.czartroniks.radar"
+program_name = "Radar"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Scene", "Time"]
+program_type = "processing"
+description = "PPI radar scope: a rotating sweep with a P7 phosphor afterglow, range rings, sea clutter, blips and camera echoes."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Range"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 300
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Gain"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Sweep"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 750
+display_float_digits = 0
+suffix_label = ""
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Persistence"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 720
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Colour"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 640
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Display"
+value_labels = ["Centred", "Offset"]
+initial_value_label = "Centred"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Grid"
+value_labels = ["Off", "On"]
+initial_value_label = "On"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Clutter"
+value_labels = ["Sea", "Clear"]
+initial_value_label = "Sea"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Antenna"
+value_labels = ["Single", "Twin"]
+initial_value_label = "Single"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Power"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "PPI Scope"
+
+[[preset]]
+name = "Weather Front"
+rotary_potentiometer_1 = 220
+rotary_potentiometer_4 = 820
+toggle_switch_11 = 1
+linear_potentiometer_12 = 600
+
+[[preset]]
+name = "Sea Clutter"
+rotary_potentiometer_2 = 950
+rotary_potentiometer_4 = 760
+linear_potentiometer_12 = 700
+
+[[preset]]
+name = "Twin Amber"
+rotary_potentiometer_3 = 880
+rotary_potentiometer_4 = 520
+rotary_potentiometer_5 = 0
+toggle_switch_10 = 1
+
+[[preset]]
+name = "Offset Range"
+rotary_potentiometer_1 = 600
+rotary_potentiometer_4 = 700
+toggle_switch_7 = 1
+
+[[preset]]
+name = "Full Power"
+rotary_potentiometer_3 = 820
+rotary_potentiometer_4 = 900
+linear_potentiometer_12 = 1023
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs),
+# chosen for the HD HDMI encoder HSYNC timing.
+seed = 4

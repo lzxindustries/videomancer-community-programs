@@ -1,0 +1,156 @@
+# Dichroic - Acetate #4, concept round 7, 2026-12-08 (v0.1.0).  Rows of dichroic-glass slats on a light table turn in
+# a wave; the glass's colour IS its angle (Magenta / Green: magenta face on, salmon, gold and yellow as it tilts, pale
+# near edge-on), two overlapping slats multiply, the eye's slant colours even a rigid slat, and Twist turns every
+# slat into a rainbow helix.  The approved Fan of vanes round a hub did not fit the HX4K: this is the spec's stated
+# fallback, Louver alone, with S8 turning the rows into columns.
+# See dichroic.vhd and dichroic.py.
+
+[program]
+processing_delay_clks = 40
+program_id = "com.czartroniks.dichroic"
+program_name = "Dichroic"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Pattern", "Op-Art"]
+program_type = "processing"
+description = "Slats of dichroic glass turning in a wave on a light table: the colour is the angle, overlaps multiply, Twist makes helices."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+# how far the wave turns the slats, 22 .. 172 deg: a gentle rock between magenta and salmon .. slats rolling right
+# over through every colour
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Angle"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 460
+display_float_digits = 0
+suffix_label = "%"
+
+# how many waves run across the rows at once, 0.2 .. 2.5: one slow sweep .. slats rippling against their neighbours
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Waves"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 358
+display_float_digits = 0
+suffix_label = "%"
+
+# 8 .. 42 slats, exponential
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Slats"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 358
+display_float_digits = 0
+suffix_label = "%"
+
+# Enum knob: the firmware loads the label INDEX at program load (Magenta / Green = 0); four zones after that, ends
+# included.  The colour passed face on / the colour reflected.
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Coating"
+value_labels = ["Magenta/Green", "Cyan/Red", "Gold/Blue", "Rainbow"]
+initial_value_label = "Magenta/Green"
+
+# bipolar speed and direction of the wave: still in the centre deadband, a cycle every 1.8 s at either end; the
+# default is a slow wave of about 13 s a cycle
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Wave"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 675
+display_float_digits = 0
+suffix_label = "%"
+
+# how far the picture turns the slats (0 = the wave alone = the black-input picture)
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Glide"
+value_labels = ["Off", "On"]
+initial_value_label = "On"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Shape"
+value_labels = ["Rows", "Columns"]
+initial_value_label = "Rows"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Light"
+value_labels = ["Transmit", "Reflect"]
+initial_value_label = "Transmit"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Edge"
+value_labels = ["Clean", "Leaded"]
+initial_value_label = "Clean"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+# rigid slats (one angle along each, coloured only by the eye's slant) .. every slat a rainbow helix
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Twist"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 409
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+
+[[preset]]
+name = "Rigid Glass"
+linear_potentiometer_12 = 0
+
+[[preset]]
+name = "Helix"
+linear_potentiometer_12 = 1023
+
+[[preset]]
+name = "Columns"
+toggle_switch_8 = 1
+
+[[preset]]
+name = "Rainbow Reflect"
+rotary_potentiometer_4 = 896
+toggle_switch_9 = 1
+
+[[preset]]
+name = "Leaded Gold"
+rotary_potentiometer_4 = 640
+toggle_switch_10 = 1
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs): seed 3 gives the best HD HDMI HSYNC
+# skew of seeds 1-5 (+0.89 ns, data -2.37..-1.09, 84.2 MHz); seed 1 read -0.43 ns.
+seed = 3

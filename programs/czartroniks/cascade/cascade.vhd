@@ -9,6 +9,12 @@
 -- cascade.vhd  (v2.1.2 -- 126/48 coupled discs, line-buffer mark render;
 --   finalized 2026-10-10; developed + HW-verified in a diagnostic copy)
 --
+-- v2.1.6 (2026-11-15): S7 GLIDE OFF = NO EASING ANYWHERE.  Off already
+--   snapped the centre; K5 Width's always-on 1/8 ease now goes off with it
+--   too, so knobs and modulators act the same frame.  (The ring chain's
+--   push / Catch-Up settle is the cascade itself, not parameter smoothing,
+--   and is unchanged.)
+--
 -- v2.1.5 (2026-10-17): RESOLUTION SCALING.  The rings keep their size relative
 --   to the screen HEIGHT in every mode (virtual 1080-line canvas; SD is a
 --   1440-wide 4:3 window of it).  The engine stays in REAL pixels on x; per
@@ -78,7 +84,7 @@
 -- v2.1 (2026-10-09, diag): S9 MOIRE -- the rings XOR a half-phase copy of
 --   themselves around the outer centre (doubles the rings at rest; moire
 --   flares while the cascade has them offset).  K4 setting 2 = 4 steps
---   (v2.0.3).  Built with ROUTER1 (router2 can't close this netlist).
+--   (v2.0.3).
 --
 -- v2.0 (2026-10-09, diag -- LEAN PASS; brief: keep the look, cascade,
 --   catch-up and gradients; Zoom/Video droppable; S9 free):
@@ -91,8 +97,7 @@
 --     vblank sequencer issues one product at a time and stalls on busy.
 --     Bit-exact vs v1.9 in four 720p sims.  LINE BUDGET 15*(nreff+2)+89:
 --     HD 2009/2200, SD 839/858.  E_LINE no longer fits the image-tester's
---     fake 64-clk hblank -- sim with a 280-clk hblank copy of the tool
---     (.cascade_diag_work/vit_hb).
+--     fake 64-clk hblank -- sim with a 280-clk hblank copy of the tool.
 --   * K5 WIDTH: band balance, exact circles (every even disc's radius moves
 --     by delta = f*s; slack from the narrowest band; outer field per-parity
 --     thresholds).  Eased, deadbanded at the centre, off in Video mode.
@@ -110,7 +115,7 @@
 --   * P12 in RINGS mode = ZOOM: up to 3 octaves (x8) subtracted from K3's
 --     log-spacing -> the rings expand from the centre (clamped at 2048 px).
 --     (An exact band-WIDTH control was built first and did not fit at
---     ~101% LC; shelved in .cascade_diag_work/v18_width_shelved/.)
+--     ~101% LC.)
 --   * P12 in VIDEO mode = wave depth, 8 levels, up to 53 px (was 4 zones,
 --     18 px); delay line 32 -> 64 taps (same 2 EBR).
 --
@@ -1232,11 +1237,16 @@ begin
                         v_lz := s_lfb - signed(resize(s_zm, 16));
                         if s_k3l < resize(s_zm, 10) then v_lz := s_lfmin; end if;  -- spacing <= 2048 (1080p)
                         s_lf <= v_lz;
-                        -- K5 ease (pot noise would shimmer the ring edges)
-                        v_pe   := signed(resize(s_k5f, 14)) + shift_right(
-                                  signed(shift_left(resize(s_k5, 14), 3))
-                                  - signed(resize(s_k5f, 14)), 3);
-                        s_k5f  <= unsigned(v_pe(12 downto 0));
+                        -- K5 ease (pot noise would shimmer the ring edges);
+                        -- v2.1.6: S7 Glide off takes K5 straight (Q3)
+                        if s_glx = '1' then
+                            v_pe   := signed(resize(s_k5f, 14)) + shift_right(
+                                      signed(shift_left(resize(s_k5, 14), 3))
+                                      - signed(resize(s_k5f, 14)), 3);
+                            s_k5f  <= unsigned(v_pe(12 downto 0));
+                        else
+                            s_k5f  <= shift_left(resize(s_k5, 13), 3);
+                        end if;
                       end if;
                     -- the decode is pipelined one step per slot (a single-slot
                     -- negate+ROM+barrel cone was hd_hdmi's critical path)

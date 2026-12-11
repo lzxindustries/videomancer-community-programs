@@ -1,34 +1,34 @@
 # Sugarcoat
 
-Video re-made as candy: every pixel is classed by brightness or hue and redrawn in one of 16 candy textures (chocolate, cookies & cream, choc-chip cookie, cane, mint, icing, taffy, Battenberg, allsorts, waffle, jelly beans, gingerbread, liquorice, nonpareils and more), with gloss, outlines and shading. 64 themed maps put dark textures in shadows and hue-matched candies on colours.
+Video re-rendered as candy: clean, steady layers filled with drawn chocolate, cookies, frosting, jellies and sweets.
 
-**P12 (Strength):** How much variety the map uses: in Luma mode it opens up from 2 to 4 to 8 textures across the brightness range; in Chroma mode it sweeps the saturation floor, so more of the picture turns into hue-matched candy.
+**P12 (Variety):** how many different candies fill the picture: at the bottom the picture splits into two big candy regions, and sliding up adds levels until, at the top, all 8 brightness levels are out (with Map on Chroma, up to 16 candies).
 
 ## Controls
 
 | | Control | Range | What it does |
 |---|---|---|---|
-| K1 | Theme | 0–63 | Which candy goes where: 8 themes (Classic, Bakery, Liquorice...) with swap and tone variants |
-| K2 | Clean | 0–100% | Removes specks so candy areas form clean patches |
-| K3 | Scale | 8 px / 16 px / 32 px / 64 px | Texture size |
-| K4 | Contrast | 0–100% | Contrast of the picture before it is sorted into candies (50% = unchanged) |
-| K5 | Level | -100–100% | Brightness offset before sorting; centre = unchanged |
-| K6 | Gloss | 0–100% | Shiny highlights from the picture's shape |
-| S7 | Outline | Off / On | Dark outlines between candy areas |
-| S8 | Shade | Flat / Shaded | Flat candy, or shaded by the picture's brightness |
-| S9 | Bank | A / B | Second set of 8 themes |
-| S10 | Sprinkles | Off / On | Adds sprinkles |
-| S11 | Map | Chroma / Luma | Choose candies by colour or by brightness |
-| P12 | Strength | 0–100% | How much variety: more textures (Luma) or more colour candies (Chroma) |
+| K1 | Theme | Candy Shop / Bakery / Chocolate / Frosting / Liquorice / Pastel / Gummy / Peppermint | Which candies are in the case: Candy Shop, Bakery, Chocolate, Frosting, Liquorice, Pastel, Gummy or Peppermint, each with its own set of drawn sweets from dark to light. |
+| K2 | Sprinkles | 0–100% | Scatters sprinkles over everything, from a few at 0% to a full dusting at 100%. |
+| K3 | Scale | 0–100% | Size of every candy, zooming smoothly from 1x to 16x. |
+| K4 | Shade | 0–100% | How much of the picture's light and dark the candy keeps. At 0% every candy shows in its own colours. |
+| K5 | Level | -100–100% | Shifts the picture's brightness before it is sorted into candies: left gives more of the dark candies, right more of the light ones. The centre leaves it unchanged. |
+| K6 | Gloss | 0–100% | Strength of the shading, highlights and embossed edges. At 0% the candy is flat, like cut paper. |
+| S7 | Lines | Off / On | On draws a thin black line where one candy meets the next; Off shows just the filled regions. |
+| S8 | Split | Fixed / Adaptive | Fixed splits the picture into equal brightness steps; Adaptive sets the steps so each candy covers about the same area of the picture. |
+| S9 | Bank | A / B | Switches to a second helping of each theme: the same idea with different candies. |
+| S10 | Angle | Straight / Bias | Bias turns every candy 45 degrees; Straight keeps them upright. |
+| S11 | Map | Chroma / Luma | Chroma gives coloured areas a candy of their own hue and grey areas one by brightness; Luma picks candies by brightness only, keeping all the picture's light and dark. |
+| P12 | Variety | 2–8 | How many different candies fill the picture, from 2 to 8 brightness levels. |
 
 ## Presets
 
-Candy Shop, Sweet Shelf, Big Bites, Bakeshop, Cel Candy.
+Candy Shop, Bakery Case, Chocolate Box, Birthday Cake, Gummy Bias, Cut Paper.
 
 ## Technical notes
 
 - Program type: processing; core `yuv444_30b`.
-- Input-to-output latency: 32 clocks (`processing_delay_clks`).
+- Input-to-output latency: 84 clocks (`processing_delay_clks`).
 - Built and timed at the full 74.25 MHz HD pixel clock.
 
 ## License

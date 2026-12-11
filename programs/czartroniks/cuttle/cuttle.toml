@@ -1,0 +1,162 @@
+# Cuttle - Patchbay (v0.1.0, 2026-12-07): the camera on cuttlefish skin.
+# Three jittered-grid dot generators are the chromatophores (small yellow sacs over orange-red over big dark
+# brown); each sac opens from a speck to a disc by its activation (a value-noise body mottle, the passing-cloud wave
+# VCO as bands or a spiral of rings, the flash wave, the aperture-corrected camera).  Pigment is a dye in the log
+# domain over a skin of thin-film iridophores and white leucophore spots.  See cuttle.vhd and cuttle.py.
+
+[program]
+processing_delay_clks = 64
+program_id = "com.czartroniks.cuttle"
+program_name = "Cuttle"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Material", "Print", "Pattern"]
+program_type = "processing"
+description = "Cuttlefish skin: three layers of pigment sacs open over iridescent cells as dark clouds pass; the camera opens the sacs."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Clouds"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 307
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Layers"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Cell Size"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Skin"
+value_labels = ["Cuttlefish", "Octopus", "Squid", "Reef"]
+initial_value_label = "Cuttlefish"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Wave"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 767
+display_float_digits = 0
+suffix_label = ""
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Clouds"
+value_labels = ["Bands", "Rings"]
+initial_value_label = "Bands"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Leucophores"
+value_labels = ["Off", "On"]
+initial_value_label = "On"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Light"
+value_labels = ["Reflected", "Backlit"]
+initial_value_label = "Reflected"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Edge"
+value_labels = ["Soft", "Keyed"]
+initial_value_label = "Soft"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Display"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 563
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+rotary_potentiometer_1 = 307
+rotary_potentiometer_2 = 512
+rotary_potentiometer_3 = 512
+rotary_potentiometer_4 = 0
+rotary_potentiometer_5 = 767
+rotary_potentiometer_6 = 1023
+toggle_switch_7 = 0
+toggle_switch_8 = 1
+toggle_switch_9 = 0
+toggle_switch_10 = 0
+toggle_switch_11 = 0
+linear_potentiometer_12 = 563
+
+[[preset]]
+name = "Hunting"
+rotary_potentiometer_5 = 960
+linear_potentiometer_12 = 1023
+
+[[preset]]
+name = "Octopus Rings"
+rotary_potentiometer_4 = 384
+toggle_switch_7 = 1
+linear_potentiometer_12 = 716
+
+[[preset]]
+name = "Squid Glass"
+rotary_potentiometer_4 = 640
+toggle_switch_9 = 1
+linear_potentiometer_12 = 460
+
+[[preset]]
+name = "Reef Rings"
+rotary_potentiometer_4 = 896
+linear_potentiometer_12 = 620
+
+[[preset]]
+name = "Keyed Discs"
+toggle_switch_8 = 0
+toggle_switch_10 = 1
+
+[[preset]]
+name = "Relaxed"
+rotary_potentiometer_5 = 600
+linear_potentiometer_12 = 0

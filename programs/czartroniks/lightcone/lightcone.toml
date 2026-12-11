@@ -1,0 +1,174 @@
+# Lightcone - concept round 10, 2026-12-09 (v0.1.0).  The screen is a spacetime diagram: one stored line is a
+# vibrating string and every scan line is its next instant, so light plucked at the top edge weaves a diamond
+# lattice of 45-degree rays, and the camera picture is the medium (bright = heavy, where the string rings).
+# See lightcone.vhd.
+
+[program]
+processing_delay_clks = 36
+program_id = "com.czartroniks.lightcone"
+program_name = "Lightcone"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Pattern", "Op-Art", "Material"]
+program_type = "processing"
+description = "A string plucked at the top of the screen, each scan line its next instant. The picture is its mass."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+# how many plucks across the top: about 6 .. 64 (default about 20)
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Pluck"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 256
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# how hard the picture's edges pluck the string as the scan passes them
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Edges"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 0
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# pluck height: a faint weave .. gold, black and blue diamonds
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Lattice"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 224
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# mass everywhere, picture or not: the whole lattice rings
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Vacuum"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 0
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# the plucks slide sideways, either way; still at the centre
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Drift"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 512
+display_min_value = -100
+display_max_value = 100
+suffix_label = "%"
+
+# camera strength: scales what the picture does to the string (Mass and Edges)
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 1023
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Look"
+value_labels = ["Glow", "Ink"]
+initial_value_label = "Glow"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Walls"
+value_labels = ["Soft", "Mirror"]
+initial_value_label = "Soft"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Colour"
+value_labels = ["Warm-Cool", "White"]
+initial_value_label = "Warm-Cool"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Heavy"
+value_labels = ["Bright", "Dark"]
+initial_value_label = "Bright"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+# how heavy the picture makes the string: a perfect lattice .. the subject rings in tight bands
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Mass"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 614
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+
+[[preset]]
+name = "Perfect Lattice"
+linear_potentiometer_12 = 0
+rotary_potentiometer_3 = 520
+
+[[preset]]
+name = "Argyle Drift"
+linear_potentiometer_12 = 200
+rotary_potentiometer_3 = 1023
+rotary_potentiometer_5 = 700
+rotary_potentiometer_1 = 120
+
+[[preset]]
+name = "Tight Bands"
+linear_potentiometer_12 = 1023
+
+[[preset]]
+name = "Mirrors"
+toggle_switch_8 = 1
+linear_potentiometer_12 = 700
+
+[[preset]]
+name = "Edge Song"
+rotary_potentiometer_2 = 620
+linear_potentiometer_12 = 420
+rotary_potentiometer_4 = 200
+
+[[preset]]
+name = "Woodcut"
+toggle_switch_7 = 1
+toggle_switch_9 = 1
+rotary_potentiometer_4 = 420
+
+[[preset]]
+name = "Topography"
+rotary_potentiometer_4 = 800
+rotary_potentiometer_3 = 60
+linear_potentiometer_12 = 800
