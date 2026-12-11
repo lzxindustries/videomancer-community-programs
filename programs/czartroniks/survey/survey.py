@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 SURVEY v0.1.0 (Patchbay) - build hook.  Writes survey_pkg.vhd next to this file (pure python: the builder runs it
-with the system python3).  The integer model (.patchbay_work/rb_survey/imodel.py) imports this file and runs the
+with the system python3).  The integer model imports this file and runs the
 same microprogram through emulate(), so the per-field arithmetic has one source.
 
 Package contents:
@@ -50,7 +50,7 @@ def pal_word(rgb):
     return (y << 20) | (u << 10) | v
 
 
-# the prototype's map styles (.ideas_work/src/survey.py STYLES), land stops over height above sea, sea stops over
+# the prototype's map styles, land stops over height above sea, sea stops over
 # depth
 MAPS = [
     dict(name="Atlas",

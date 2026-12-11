@@ -35,7 +35,7 @@
 -- per line and become the DDAs' start values, so the pixel path has no multiplier at all: Fold * wave comes
 -- from a table refilled every field, and so does the weight curve.
 --
--- The chassis, in sections (the integer model .kinetic_work/rb_riley/imodel.py mirrors each one):
+-- The chassis, in sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         glides, switches, rate deadband, palette hysteresis
 --   [C] WAVE ENGINE                      per-field sequencer (one serial multiplier), per-line engine (one
@@ -56,7 +56,7 @@
 -- Colours in the hardware convention (u = Cr, v = Cb).
 
 -- K6 camera pass 2026-11-15: K6 = Camera (camera strength, new); K2 = Colour (was K6); K2 Chirp fixed at 760 (C_KFIX_2).
--- 2026-11-15: K6 camera top +25 % (Ron)
+-- 2026-11-15: K6 camera top +25 %
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

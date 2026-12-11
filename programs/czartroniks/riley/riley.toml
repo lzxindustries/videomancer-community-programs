@@ -1,6 +1,6 @@
 # Riley - Kinetic pilot (v0.1.0, 2026-11-14).  After Bridget Riley's wave paintings: parallel bands of even
 # weight displaced by a shared, chirped wave; the picture's luma sets the band weight (an engraving).
-# See riley.vhd, riley.py and SUMMARY.md.
+# See riley.vhd and riley.py.
 
 [program]
 processing_delay_clks = 36

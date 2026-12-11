@@ -1,7 +1,7 @@
 [program]
 processing_delay_clks = 16
 program_id = "com.czartroniks.pulp"
-program_version = "1.0.4"
+program_version = "1.0.5"
 abi_version = ">=1.0,<2.0"
 program_name = "Pulp"
 author = "czartroniks"
@@ -217,9 +217,7 @@ toggle_switch_11 = 0
 linear_potentiometer_12 = 252
 
 [firmware]
-# nextpnr placement seed for the stock LZX build (one seed, all 8 configs):
-# seeds 1-6 each hung nextpnr's router1 (a rip-up livelock) in at least one
-# config, or (seed 3) missed own HD timing on HD HDMI; seed 7 builds all 8.
-# v1.0.3 (resolution scaling): seed 7 still builds all 8, own HD timing
-# 78.1/84.0/81.6 MHz Analog/HDMI/Dual.
-seed = 7
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs).
+# v1.0.5: seed 4 closes every HD config at 74.25 MHz on the current core
+# (seed 7 left HD Standalone at 71.5 MHz).
+seed = 4

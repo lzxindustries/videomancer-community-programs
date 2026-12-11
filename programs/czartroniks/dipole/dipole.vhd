@@ -55,6 +55,29 @@ use work.video_stream_pkg.all;
 use work.dipole_pkg.all;
 
 architecture dipole of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl10(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 10 then
+            case to_integer(v(3 downto 0)) is
+                when 0  => return to_unsigned(51, 10);
+                when 1  => return to_unsigned(153, 10);
+                when 2  => return to_unsigned(256, 10);
+                when 3  => return to_unsigned(358, 10);
+                when 4  => return to_unsigned(460, 10);
+                when 5  => return to_unsigned(563, 10);
+                when 6  => return to_unsigned(665, 10);
+                when 7  => return to_unsigned(768, 10);
+                when 8  => return to_unsigned(870, 10);
+                when others => return to_unsigned(972, 10);
+            end case;
+        end if;
+        return v;
+    end function;
+    signal s_lbl2 : unsigned(9 downto 0) := (others => '0');   -- K3, label number -> zone middle
     constant C_PROCESSING_DELAY_CLKS : integer := 40;      -- = processing_delay_clks in the TOML
 
     constant C_MID   : unsigned(9 downto 0) := to_unsigned(512, 10);
@@ -411,6 +434,13 @@ architecture dipole of program_top is
 
 begin
 
+    p_lbl : process(clk)
+    begin
+        if rising_edge(clk) then
+            s_lbl2 <= f_lbl10(unsigned(registers_in(2)));
+        end if;
+    end process;
+
     ------------------------------------------------------------------------
     -- raster measurement + GENERATED AVID (hypnos / cubist v0.3.3): start 2 or 3 clocks after the
     -- source's first avid rise, whichever keeps the hsync -> start parity, fixed field-latched width.
@@ -593,7 +623,7 @@ begin
 
                 -- K3 Period: ten steps (K3 * 10 >> 10); a new step is taken about 8 counts inside it, or at
                 -- either end of the knob
-                v_r := unsigned(registers_in(2));
+                v_r := s_lbl2;
                 v_z := shift_left(resize(v_r, 14), 3) + shift_left(resize(v_r, 14), 1);
                 if s_init = '1' or (v_z(9 downto 0) >= 80 and v_z(9 downto 0) <= 943)
                    or (v_r(9 downto 3) = "0000000") or (v_r(9 downto 3) = "1111111") then

@@ -29,7 +29,7 @@
 --               90 g(P) degrees behind the one inside it, g = min(2P, |2P - 1|): the plate, the complementary
 --               figure at 50 %, the inverted centre ringed by the other three figures at 100 %
 --
--- Sections (the integer model .straightedge_work/rb_truchet/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         +-1 hold, shared glide (S7), switches, Plate zones and change, Drift
 --   [C] FIELD SEQUENCER                  one serial multiplier: T / 3, the centre's local coordinates, the

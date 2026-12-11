@@ -26,7 +26,7 @@
 --   P12 GROWTH   waves present: 0 % one (straight stripes), 25 % two, 50 % three (hexagons), 100 % eight
 --                                                                                         (glided)
 --
--- Sections (the integer model .hardline_work/rb_labyrinth/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         +-1 hold, shared glide (7 channels), switches
 --   [C] FIELD SEQUENCER                  one serial multiplier; preamble + 8 wave slots -> register file;

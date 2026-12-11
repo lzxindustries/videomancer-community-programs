@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 PENTAGRID v0.1.0 (Straightedge) - build hook.  Writes pentagrid_pkg.vhd next to this file (pure python: the
-builder runs it with the system python3).  The integer model (.straightedge_work/rb_pentagrid/imodel.py) reads
+builder runs it with the system python3).  The integer model reads
 the same tables.
 
 Package contents:

@@ -24,7 +24,7 @@
 --   K5 Drift     bipolar speed of the cycle  K6 Camera                     S7 Glide   S8 Form   S9 Tone
 --   S10 Weight   S11 Source                  P12 SCATTER: 0 = the figure, 100 % = a composed scatter
 --
--- Sections (the integer model .straightedge_work/rb_tans/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [C] PER-FIELD ENGINE                 microcoded (tans.py), sine unit, edge-table writes
 --   [D] SOURCE FIELD                     Osc lattice, box, vertical one-pole in a line store, block grid

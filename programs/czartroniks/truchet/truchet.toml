@@ -1,6 +1,6 @@
 # Truchet - Straightedge (v0.1.0, 2026-11-29).  Sebastien Truchet's split-square tiles (1704) laid out by his
 # plates: nested diamonds, zigzags, chains, stars, pinwheels.  Waves of tiles turn and the figure re-forms; the
-# slider turns every tile, ring by ring from the centre.  See truchet.vhd, truchet.py and SUMMARY.md.
+# slider turns every tile, ring by ring from the centre.  See truchet.vhd and truchet.py.
 
 [program]
 processing_delay_clks = 28

@@ -1,6 +1,6 @@
 # Carousel - Vellum (v0.1.0, 2026-11-29).  Concentric rings of translucent discs on a conformal log-polar
 # lattice: every ring a scaled copy of the last, alternate rings turning against each other, the lattice
-# zooming outward forever.  See carousel.vhd, carousel.py and SUMMARY.md.
+# zooming outward forever.  See carousel.vhd and carousel.py.
 
 [program]
 processing_delay_clks = 40

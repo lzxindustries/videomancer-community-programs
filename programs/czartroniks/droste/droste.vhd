@@ -45,6 +45,35 @@ use work.video_stream_pkg.all;
 use work.droste_pkg.all;
 
 architecture droste of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl16(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 16 then
+            case to_integer(v(3 downto 0)) is
+                when 0  => return to_unsigned(32, 10);
+                when 1  => return to_unsigned(96, 10);
+                when 2  => return to_unsigned(160, 10);
+                when 3  => return to_unsigned(224, 10);
+                when 4  => return to_unsigned(288, 10);
+                when 5  => return to_unsigned(352, 10);
+                when 6  => return to_unsigned(416, 10);
+                when 7  => return to_unsigned(480, 10);
+                when 8  => return to_unsigned(544, 10);
+                when 9  => return to_unsigned(608, 10);
+                when 10 => return to_unsigned(672, 10);
+                when 11 => return to_unsigned(736, 10);
+                when 12 => return to_unsigned(800, 10);
+                when 13 => return to_unsigned(864, 10);
+                when 14 => return to_unsigned(928, 10);
+                when others => return to_unsigned(992, 10);
+            end case;
+        end if;
+        return v;
+    end function;
+    signal s_lbl2 : unsigned(9 downto 0) := (others => '0');   -- K3, label number -> zone middle
     -- IO-align pad: 3 register stages after the program's own output so the
     -- data_in -> data_out latency (41 + 3 = 44 clocks) is a multiple of 4,
     -- as the SDK requires; must match processing_delay_clks in the TOML.
@@ -382,6 +411,13 @@ architecture droste of program_top is
 
 begin
 
+    p_lbl : process(clk)
+    begin
+        if rising_edge(clk) then
+            s_lbl2 <= f_lbl16(unsigned(registers_in(2)));
+        end if;
+    end process;
+
     ------------------------------------------------------------------------
     -- raster measurement + GENERATED AVID (Hypnos / cubist v0.3.3): start 2 or 3 clocks after the
     -- source's first avid rise, whichever keeps the hsync->start parity at the source's usual value,
@@ -595,8 +631,8 @@ begin
                         when 32 =>
                             -- PERIOD (K3): 16 steps, N = 3 .. 18; ARMS (K4): 5 steps, k = 1 2 3 4 6.
                             -- Hysteresis with the two end exceptions; the first field latches unconditionally.
-                            v_z := unsigned(registers_in(2)(9 downto 6));
-                            v_s := unsigned(registers_in(2)(5 downto 0));
+                            v_z := s_lbl2(9 downto 6);
+                            v_s := s_lbl2(5 downto 0);
                             if s_first = '1' or (v_z /= s_ni and ((v_s >= 8 and v_s <= 55) or (v_z = 0 and v_s < 8) or (v_z = 15 and v_s > 55))) then
                                 s_ni <= v_z;
                             end if;

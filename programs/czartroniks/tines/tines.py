@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 TINES v0.1.1 (Straightedge) - build hook.  Writes tines_pkg.vhd next to this file (pure python: the builder runs
-it with the system python3).  The integer model (.straightedge_work/rb_tines/imodel.py) imports this file and
+it with the system python3).  The integer model imports this file and
 executes the same microcode, so the per-field constants of model and RTL are identical by construction.
 
 Package contents:

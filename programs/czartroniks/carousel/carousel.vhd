@@ -46,6 +46,25 @@ use work.video_stream_pkg.all;
 use work.carousel_pkg.all;
 
 architecture carousel of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl6(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 6 then
+            case to_integer(v(2 downto 0)) is
+                when 0  => return to_unsigned(85, 10);
+                when 1  => return to_unsigned(256, 10);
+                when 2  => return to_unsigned(426, 10);
+                when 3  => return to_unsigned(597, 10);
+                when 4  => return to_unsigned(768, 10);
+                when others => return to_unsigned(938, 10);
+            end case;
+        end if;
+        return v;
+    end function;
+    signal s_lbl3 : unsigned(9 downto 0) := (others => '0');   -- K4, label number -> zone middle
     constant C_PROCESSING_DELAY_CLKS : integer := 40;      -- = processing_delay_clks in the TOML
 
     constant C_MID   : unsigned(9 downto 0) := to_unsigned(512, 10);
@@ -396,6 +415,13 @@ architecture carousel of program_top is
 
 begin
 
+    p_lbl : process(clk)
+    begin
+        if rising_edge(clk) then
+            s_lbl3 <= f_lbl6(unsigned(registers_in(3)));
+        end if;
+    end process;
+
     ------------------------------------------------------------------------
     -- raster measurement, vblank zone (no avid for 1024 clocks), field tick (the first vsync EDGE after
     -- active video), GENERATED AVID (hypnos / cubist v0.3.3)
@@ -520,6 +546,7 @@ begin
         resize(e_cnt, 16)           when x"C",
         resize(s_mc, 16)            when x"D",
         (others => '0')             when x"E" | x"F",
+        resize(s_lbl3, 16)          when x"3",
         resize(unsigned(registers_in(to_integer(unsigned(e_irf(2 downto 0))))), 16) when others;
 
     e_out <= '1' when e_run = '1' and e_ph = "10" and x_out = '1' else '0';

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 PULSAR v0.1.0 - build hook.  Writes pulsar_pkg.vhd next to this file (pure python: the builder runs it with
-the system python3).  The same tables are read by the integer model (.patchbay_work/rb_pulsar/imodel.py).
+the system python3).  The same tables are read by the integer model.
 
 Package contents:
   C_PU_EXP2  256 x 16  round(32768 * 2^(i/256))                  the exponential unit (all gains are octaves)

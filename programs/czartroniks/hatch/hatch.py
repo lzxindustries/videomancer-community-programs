@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 HATCH v0.1.0 (Straightedge) - build hook.  Writes hatch_pkg.vhd next to this file (pure python: the builder runs
-it with the system python3).  The integer model (.straightedge_work/rb_hatch/imodel.py) reads the same tables.
+it with the system python3).  The integer model reads the same tables.
 
 Families: 0 V (vertical lines), 1 H (horizontal lines), 2 D1 (lines x + y = k P, "/"), 3 D2 (x - y = k P, "\").
 

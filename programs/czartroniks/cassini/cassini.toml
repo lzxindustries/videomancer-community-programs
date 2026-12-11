@@ -1,6 +1,6 @@
 # Cassini - Vellum (v0.1.0, 2026-11-16).  Cassini ovals about two foci: rings round each focus, the
 # lemniscate, peanuts, ovals, near-circles far out; or two translucent log-spaced ring targets (their XOR is
-# the bipolar checkerboard).  Black, white and greys.  See cassini.vhd, cassini.py and SUMMARY.md.
+# the bipolar checkerboard).  Black, white and greys.  See cassini.vhd and cassini.py.
 
 [program]
 processing_delay_clks = 28

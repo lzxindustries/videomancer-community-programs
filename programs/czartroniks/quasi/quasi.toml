@@ -1,6 +1,6 @@
 # Quasi - Kinetic (v0.1.0, 2026-11-14).  Quasicrystal interference: the contour bands of a sum of up to eight
 # plane waves at the angles j * pi / N; the waves' phase offsets breathe (phason motion), so the tiles flip and
-# rearrange in place.  See quasi.vhd, quasi.py and SUMMARY.md.
+# rearrange in place.  See quasi.vhd and quasi.py.
 
 [program]
 processing_delay_clks = 36

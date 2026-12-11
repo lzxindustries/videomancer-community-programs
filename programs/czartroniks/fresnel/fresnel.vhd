@@ -26,7 +26,7 @@
 --                outward, plate b's inward (opposite phases, so the beat stripes march); Pair halves the
 --                step so the beat moves at the decoded speed.  Glide eases the speed (1/8), never the phase.
 --
--- v0.2.0 (2026-11-16, Ron): P12 Pump -> Speed (self-motion; the old pump's -+25 % plate-scale split is gone).
+-- v0.2.0 (2026-11-16): P12 Pump -> Speed (self-motion; the old pump's -+25 % plate-scale split is gone).
 --
 -- Each plate is an exact quadratic field run by second differences: per pixel  S += Dx; Dx += DDx  (and the
 -- vertical gradient Gy += GXY), per line  S0 += E; E += EE; Dx0 += GXY; Gy0 += EE.  The seeds of both
@@ -37,7 +37,7 @@
 -- a shift (edges 1 .. 2 pixels); past 1/4 cycle per pixel the band fades to flat grey by 1/2 cycle per
 -- pixel, and where BOTH plates have faded the beat PHI_b - PHI_a is drawn in their place as crisp stripes.
 --
--- Sections (the integer model .hardline_work/rb_fresnel/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         +-1 hold, shared glide (7 channels), switches
 --   [C] FIELD ENGINE                     microcoded machine (per field, per line), beam DDAs

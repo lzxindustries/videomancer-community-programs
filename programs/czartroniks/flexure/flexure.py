@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 FLEXURE v0.1.0 (Hardline) - build hook.  Writes flexure_pkg.vhd next to this file (pure python: the builder
-runs it with the system python3).  The integer model (.hardline_work/rb_flexure/imodel.py) reads the same tables.
+runs it with the system python3).  The integer model reads the same tables.
 Package contents:
   C_FX_EUP   256 x 16   round(32768 * 2^(i/256))           (every per-field scale is exponential)
   C_FX_SHP  1024 x 16   eight fold-density shapes, 128 bins each (the first half of one fold period, the

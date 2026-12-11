@@ -3,7 +3,7 @@
 # near edge-on), two overlapping slats multiply, the eye's slant colours even a rigid slat, and Twist turns every
 # slat into a rainbow helix.  The approved Fan of vanes round a hub did not fit the HX4K: this is the spec's stated
 # fallback, Louver alone, with S8 turning the rows into columns.
-# See dichroic.vhd, dichroic.py and .acetate_work/rb_dichroic/SUMMARY.txt.
+# See dichroic.vhd and dichroic.py.
 
 [program]
 processing_delay_clks = 40

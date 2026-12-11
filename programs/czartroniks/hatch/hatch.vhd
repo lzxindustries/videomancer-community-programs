@@ -29,7 +29,7 @@
 --   S11 Source   Video / Osc
 --   P12 LAYERS   0 % = one direction per panel, 50 % = LeWitt's set, 100 % = all four everywhere   (glided)
 --
--- Sections (the integer model .straightedge_work/rb_hatch/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         +-1 hold, shared glide, switches
 --   [C] FIELD SEQUENCER                  pitch, half widths, cell size, grid origin, drift, seeds, line steps

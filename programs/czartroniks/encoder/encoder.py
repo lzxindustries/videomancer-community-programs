@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 ENCODER v0.1.0 - build hook.  Writes encoder_pkg.vhd next to this file (pure python: the builder runs it with the
-system python3).  The integer model (.tenbit_work/rb_encoder/imodel.py) imports the same tables.
+system python3).  The integer model imports the same tables.
 
 Package contents:
   C_EN_PAL   512 x 32   palettes {Y, U, V, 00}: palette (0 Platter, 1 Print) x 256 + ink (0..15, 15 = white /

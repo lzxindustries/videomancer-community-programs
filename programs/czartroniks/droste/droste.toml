@@ -2,7 +2,7 @@
 # and Lenstra untwisted it: a target of square frames that contains a smaller copy of itself, wound into
 # a spiral so that one turn round the centre lands exactly on the next copy, zooming in forever.  The
 # slider is the Twist (the copy ratio S, 1.4 .. 32).  The camera never shows; its luma bends the frames.
-# See droste.vhd and SUMMARY.md.
+# See droste.vhd.
 
 [program]
 processing_delay_clks = 44

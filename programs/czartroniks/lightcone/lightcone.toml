@@ -1,7 +1,7 @@
 # Lightcone - concept round 10, 2026-12-09 (v0.1.0).  The screen is a spacetime diagram: one stored line is a
 # vibrating string and every scan line is its next instant, so light plucked at the top edge weaves a diamond
 # lattice of 45-degree rays, and the camera picture is the medium (bright = heavy, where the string rings).
-# See lightcone.vhd and SUMMARY.md.
+# See lightcone.vhd.
 
 [program]
 processing_delay_clks = 36

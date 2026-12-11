@@ -13,14 +13,13 @@
 -- turn, dome and tube shading with a specular highlight, an embossed edge
 -- with a drop shadow, crumb / sugar grain and a sprinkle overlay.
 --
--- This file is a fork of programs/ron/applique/applique.vhd (2026-11-14,
--- .sugarcoat_work/fork.py).  The matte code is kept line for line so that
+-- This file is a fork of applique.vhd (2026-11-14).
+-- The matte code is kept line for line so that
 -- fixes VENEER / APPLIQUE get on hardware can be ported; the cloth pattern
--- generator is replaced by the candy generator.  Read DESIGN.md first.
+-- generator is replaced by the candy generator.
 --
 -- v2.1.0 (2026-12-05): the matte front end of Sugarcoat Diag3, merged after
--- Ron's hardware approval (programs/ron/sugarcoat_diag, _diag2, _diag3 keep
--- the steps and their SUMMARY.md files).  Changes against v2.0.0, marked
+-- hardware approval.  Changes against v2.0.0, marked
 -- `DIAG`, `DIAG2` and `DIAG3` in the code after the copy each came from:
 --   * DIAG: the TONE FILTER (kikuchi's "filter, then quantise", as built on
 --     veneer_ink_diag) feeds the matte quantiser and the Adaptive histogram:
@@ -235,8 +234,8 @@ architecture sugarcoat of program_top is
         if x(4) = '1' then return not x(3 downto 0); else return x(3 downto 0); end if;
     end function;
     -- 16-bit hash: 4 rounds of (xor constant, 4-bit S-boxes, bit permutation).
-    -- No carry chains: four LUT levels.  Checked numerically (model.py /
-    -- .sugarcoat_work/spntest.py): every output bit balanced, neighbour
+    -- No carry chains: four LUT levels.  Checked numerically:
+    -- every output bit balanced, neighbour
     -- correlations at the level of a random table.
     function f_sbox(x : std_logic_vector(3 downto 0)) return std_logic_vector is
     begin
@@ -318,7 +317,7 @@ architecture sugarcoat of program_top is
     constant C_FACET : t_facet := (13, 11, 10, 8, 7, 5, 4, 2);
 
     ------------------------------------------------------------------------
-    -- ROM contents (generated: programs/ron/sugarcoat/tables.py rewrites this block)
+    -- ROM contents (generated tables)
     ------------------------------------------------------------------------
     -- TABLES BEGIN
     type t_rom16 is array (0 to 255) of std_logic_vector(15 downto 0);

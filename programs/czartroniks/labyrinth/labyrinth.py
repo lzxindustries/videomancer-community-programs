@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 LABYRINTH v0.1.0 (Hardline) - build hook.  Writes labyrinth_pkg.vhd next to this file (pure python: the builder
-runs it with the system python3).  The integer model (.hardline_work/rb_labyrinth/imodel.py) reads the same tables.
+runs it with the system python3).  The integer model reads the same tables.
 
 Package contents:
   C_LB_TAB   512 x 16    0 .. 255   round(32768 * 2^(i/256))            (period and drift speed are exponential)

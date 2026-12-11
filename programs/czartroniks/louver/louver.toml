@@ -1,6 +1,6 @@
 # Louver - Kinetic #6 (pilot), 2026-11-14.
 # Rows of two-sided slats turning about their long axes in a travelling wave; Twist turns them into ribbons.
-# See louver.vhd, louver.py and SUMMARY.md.
+# See louver.vhd and louver.py.
 
 [program]
 processing_delay_clks = 36

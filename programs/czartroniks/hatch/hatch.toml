@@ -1,6 +1,6 @@
 # Hatch - Straightedge (v0.1.0, 2026-11-22).  Sol LeWitt's lines in four directions: square panels, each a window
 # on four continuous families of parallel lines (vertical, horizontal, both diagonals) showing one of the 15
-# combinations; the tone is how many families are on.  Black and white.  See hatch.vhd, hatch.py, SUMMARY.md.
+# combinations; the tone is how many families are on.  Black and white.  See hatch.vhd and hatch.py.
 
 [program]
 processing_delay_clks = 24

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 RILEY v0.1.0 (Kinetic) - build hook.  Writes riley_pkg.vhd next to this file (pure python: the builder
-runs it with the system python3).  The integer model (.kinetic_work/rb_riley/imodel.py) reads the same tables.
+runs it with the system python3).  The integer model reads the same tables.
 
 Package contents:
   C_RL_TAB   512 x 16    0 .. 255: round(32768 * 2^(i/256))       (pitch, wavelength and rate are exponential)
@@ -16,7 +16,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# The 16 shared Kinetic palettes (copied from .kinetic_work/tools/kpalette.py so this folder is self-contained)
+# The 16 shared Kinetic palettes (copied here so this folder is self-contained)
 PALETTES = [
     # label        ground     A          B          accent
     ("Ink",        "#0E0E10", "#F2EFE6", "#8C8C8C", "#E23B2E"),

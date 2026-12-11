@@ -1,6 +1,6 @@
 # Flute - Hardline (v0.1.0, 2026-11-15).  Reeded (fluted) glass in front of a ringed or striped scene: every
 # flute is a lens that shows a squeezed, flat or flipped slice of the scene behind it.  Black and white.
-# See flute.vhd, flute.py and SUMMARY.md.
+# See flute.vhd and flute.py.
 
 [program]
 processing_delay_clks = 44

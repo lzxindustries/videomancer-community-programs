@@ -36,7 +36,7 @@
 -- output is drawn from the store only (last field), so no live video is
 -- carried through the pipe.
 --
--- Author: bluecondition
+-- Author: czartroniks
 
 library ieee;
 use ieee.std_logic_1164.all;

@@ -35,7 +35,7 @@
 --   P12 TUMBLE   0 % one family, 25 % two, 50 % three (default); 50 .. 100 % families 1 and 2 squeeze to
 --                0.45 / 0.35 of their pitch (Lattice: the chamber shrinks to half): small crystalline facets
 --
--- Sections (the integer model .straightedge_work/rb_kaleido/imodel.py mirrors each one; the per-field
+-- Sections (the integer model mirrors each one; the per-field
 -- arithmetic is kaleido.py's microprogram, emulated by the model):
 --   [A] TIMING            timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS          switches, the Mirrors steps (hysteresis)
@@ -63,6 +63,25 @@ use work.kaleido_pkg.all;
 use work.all;
 
 architecture kaleido of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl6(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 6 then
+            case to_integer(v(2 downto 0)) is
+                when 0  => return to_unsigned(85, 10);
+                when 1  => return to_unsigned(256, 10);
+                when 2  => return to_unsigned(426, 10);
+                when 3  => return to_unsigned(597, 10);
+                when 4  => return to_unsigned(768, 10);
+                when others => return to_unsigned(938, 10);
+            end case;
+        end if;
+        return v;
+    end function;
+    signal s_lbl3 : unsigned(9 downto 0) := (others => '0');   -- K4, label number -> zone middle
     constant C_LAT  : integer := 20;   -- = processing_delay_clks
     constant C_NEXT : integer := 8;    -- DDA steps per line = width + C_NEXT (kaleido.py NEXTRA)
     constant C_LEAD : integer := 5;    -- the bank's window starts this many clocks before the families'
@@ -371,6 +390,13 @@ architecture kaleido of program_top is
 
 begin
 
+    p_lbl : process(clk)
+    begin
+        if rising_edge(clk) then
+            s_lbl3 <= f_lbl6(unsigned(registers_in(3)));
+        end if;
+    end process;
+
     ---------------------------------------------------------------------------
     -- ROMs and RAMs (one write statement each; registered reads)
     ---------------------------------------------------------------------------
@@ -459,7 +485,7 @@ begin
             -- [B] Mirrors: 6 steps; a step is left only 8 counts past its edge (the outer steps are entered from
             -- inside, so a knob resting at either end reaches them).  The comparison runs free; the latch is
             -- per field.
-            v_k := unsigned(registers_in(3));
+            v_k := s_lbl3;
             z_v6 <= (v_k & "000") - resize(v_k & '0', 13);
             v_lo := resize(s_zn & "0000000000", 14);
             v_hi := v_lo + 1072;

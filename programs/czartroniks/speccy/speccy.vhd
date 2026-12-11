@@ -48,7 +48,7 @@
 -- Latency: 11 clocks in every mode, + 1 IO-align register = 12.
 --
 -- License: GPL-3.0
--- Author: Claude (Anthropic)
+-- Author: czartroniks
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -99,7 +99,7 @@ architecture speccy of program_top is
                                  15,  7, 13,  5);
 
   -- Resolution scaling: per-mode steps from the video timing ID
-  -- (registers_in(8)); see TECHNIQUES "Virtual 1080-line coordinates".
+  -- (registers_in(8)).
   function f_vstep_x(t : std_logic_vector(3 downto 0)) return unsigned is
   begin
     case to_integer(unsigned(t)) is

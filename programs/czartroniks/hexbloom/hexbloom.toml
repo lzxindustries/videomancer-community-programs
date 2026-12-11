@@ -1,6 +1,6 @@
 # Hexbloom - Kinetic (v0.1.0, 2026-11-14).  Honeycomb op-art: every hexagonal cell holds a nest of concentric
 # hexagons (hexagrams, triangles) pumping on a travelling wave; the picture's luma, held per cell, shifts the nests.
-# See hexbloom.vhd, hexbloom.py and SUMMARY.md.
+# See hexbloom.vhd and hexbloom.py.
 
 [program]
 processing_delay_clks = 40

@@ -1,7 +1,7 @@
 # Cartouche - Vellum (v0.1.0, 2026-11-16).  Bands of constant distance from a core rectangle: sharp nested
 # rectangles inside, rounded rectangles outward, near circles far out.  Grey steps or black and white; the
 # slider rounds the corners, Drift streams the bands, the camera bends them.
-# See cartouche.vhd, cartouche.py and SUMMARY.md.
+# See cartouche.vhd and cartouche.py.
 
 [program]
 processing_delay_clks = 40

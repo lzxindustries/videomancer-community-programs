@@ -1,7 +1,7 @@
 # Labyrinth - Hardline (v0.1.0, 2026-11-29).  Turing patterns: the labyrinth stripes of a zebra, a fingerprint,
 # brain coral, and their spotted cousins, from eight plane waves cut at a threshold.  Black and white; the
 # camera moves the threshold (a Turing-pattern halftone) and is never shown.
-# See labyrinth.vhd, labyrinth.py and SUMMARY.md.
+# See labyrinth.vhd and labyrinth.py.
 
 [program]
 processing_delay_clks = 28

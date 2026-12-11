@@ -1,6 +1,6 @@
 # Girih - Kinetic, 2026-11-14.
 # Islamic star patterns by Hankin's polygons-in-contact method; each tile's contact angle rides a travelling wave.
-# See girih.vhd, girih.py and SUMMARY.md.
+# See girih.vhd and girih.py.
 
 [program]
 processing_delay_clks = 36

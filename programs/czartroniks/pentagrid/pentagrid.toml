@@ -1,6 +1,6 @@
 # Pentagrid - Straightedge (v0.1.0, 2026-11-17).  De Bruijn's pentagrid: three to eight families of crisp parallel
 # bands fanned through a half turn; the tone is the number of bands over the pixel, so five-fold stars, decagons
-# and pointed rhombi appear and never repeat.  Black, white and greys.  See pentagrid.vhd, pentagrid.py, SUMMARY.md.
+# and pointed rhombi appear and never repeat.  Black, white and greys.  See pentagrid.vhd and pentagrid.py.
 
 [program]
 processing_delay_clks = 20

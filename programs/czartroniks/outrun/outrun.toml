@@ -1,6 +1,6 @@
 # Outrun - Kinetic (v0.1.0, 2026-11-14).  The neon perspective grid: a glowing grid floor running to a horizon,
 # a banded sun, optionally a mirrored ceiling; a travelling wave rolls hills through the grid.
-# See outrun.vhd, outrun.py and SUMMARY.md.
+# See outrun.vhd and outrun.py.
 
 [program]
 processing_delay_clks = 36

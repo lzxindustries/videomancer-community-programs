@@ -1,4 +1,4 @@
-# WAKE -- motion-keyed effects (see wake.vhd / motion_key.vhd / PROGRESS.md)
+# WAKE -- motion-keyed effects (see wake.vhd / motion_key.vhd)
 # Knob mappings match model/wake_model.py, the golden model.
 
 [program]
@@ -14,7 +14,7 @@ program_type = "processing"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"
 description = "Motion key: effects land only where the picture moves, not where it is bright. Wake trails, presence mode, held keys."
-url = "https://github.com/bluecondition/videomancer-dev"
+url = "https://github.com/lzxindustries/videomancer-community-programs"
 
 # --- Rotary Potentiometers (Knobs 1-6) ---
 

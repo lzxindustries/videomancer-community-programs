@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 CARTOUCHE v0.1.0 (Vellum) - build hook.  Writes cartouche_pkg.vhd next to this file (pure python: the builder
-runs it with the system python3).  The integer model (.vellum_work/rb_cartouche/imodel.py) reads the same table.
+runs it with the system python3).  The integer model reads the same table.
 
 Package contents:
   C_CT_EXP   256 x 16   round(32768 * 2^(i/256))   (the band period and the Drift speed are exponential)

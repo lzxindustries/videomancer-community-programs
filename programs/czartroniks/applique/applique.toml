@@ -1,4 +1,4 @@
-# APPLIQUE -- flat matte regions cut from geometric patterned cloth.  See applique.vhd, DESIGN.md.
+# APPLIQUE -- flat matte regions cut from geometric patterned cloth.  See applique.vhd.
 # The geometric sibling of VENEER (same matte pipeline, organic textures there).
 
 [program]

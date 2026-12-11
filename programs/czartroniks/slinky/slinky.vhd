@@ -50,7 +50,7 @@
 -- One latency (C_LAT = 16) in every mode.  Colours in the hardware convention (u = Cr, v = Cb).
 
 -- K6 camera pass 2026-11-15: K6 = Camera (camera strength, new); K2 = Colour (was K6); K2 Shape fixed at 380 (C_KFIX_2).
--- 2026-11-15: K6 camera top +25 % (Ron)
+-- 2026-11-15: K6 camera top +25 %
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

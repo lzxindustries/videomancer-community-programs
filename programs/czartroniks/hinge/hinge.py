@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 HINGE v0.1.0 (Straightedge) - build hook.  Writes hinge_pkg.vhd next to this file (pure python: the builder
-runs it with the system python3).  The integer model (.straightedge_work/rb_hinge/imodel.py) reads the same
+runs it with the system python3).  The integer model reads the same
 table.
 
 Package contents:

@@ -1,7 +1,7 @@
 # Radar - Patchbay, 2026-11-29 (v0.1.0).  A PPI scope: H and V ramps through a rectangular-to-polar converter, a
 # sawtooth-LFO antenna, window comparators for the sweep line, range rings and bearing lines, an exponential-decay
 # waveshaper for the phosphor afterglow, sea clutter from a noise S&H, drifting target blips and the camera keyed as
-# echoes, all summed into a P7 phosphor colouriser.  See radar.vhd, radar.py and SUMMARY.md.
+# echoes, all summed into a P7 phosphor colouriser.  See radar.vhd and radar.py.
 
 [program]
 processing_delay_clks = 40

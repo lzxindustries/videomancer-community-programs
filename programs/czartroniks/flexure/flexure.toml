@@ -1,7 +1,7 @@
 # Flexure - Hardline (v0.1.0, 2026-11-29).  Bridget Riley's Movement in Squares: a black and white checkerboard
 # whose columns narrow to slivers along a fold and widen again, so the plane bends over an edge and rolls.
 # The camera breaks bright areas' black squares into a dot screen; it is never shown.
-# See flexure.vhd, flexure.py and SUMMARY.md.
+# See flexure.vhd and flexure.py.
 
 [program]
 processing_delay_clks = 28

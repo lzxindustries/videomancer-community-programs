@@ -1,6 +1,6 @@
 # Trine - Vellum (v0.1.0, 2026-11-16).  Triangles within triangles: a triangular lattice of nested triangles
 # (Islamic tilings, Vasarely's "Tridim"), or an endless zoom into the Sierpinski triangle.  Luma only.
-# See trine.vhd, trine.py and SUMMARY.md.
+# See trine.vhd and trine.py.
 
 [program]
 processing_delay_clks = 40

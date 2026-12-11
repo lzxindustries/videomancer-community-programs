@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 GYROID v0.1.0 - build hook.  Writes gyroid_pkg.vhd next to this file (pure python: the builder runs it with the
-system python3).  The integer model (.tenbit_work/rb_gyroid/imodel.py) imports the same tables, the field-engine
+system python3).  The integer model imports the same tables, the field-engine
 program and its emulator.
 
 Package contents:
@@ -54,7 +54,7 @@ SURF = {   # K1 Mode: (wave vector h, phase flag, amplitude) ; amplitudes relati
 }
 MODES = ["gyroid", "primitive", "diamond", "iwp", "pinwheel", "hex", "checker", "quasi"]
 NT = 6
-# (mode, facet) -> (full gain, small gain) and the quantile table (computed by .tenbit_work/rb_gyroid/mkconst.py
+# (mode, facet) -> (full gain, small gain) and the quantile table (computed offline
 # from the integer tables: every mode's field spans about 1,020 units)
 GAINS = {   # table gains, 0 .. 64 (value = (quarter sine >> 8) x gain >> 6)
     ('gyroid', 0): (43, 43),

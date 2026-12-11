@@ -19,7 +19,7 @@
 --   K6 Camera    luma added to the band phase              S7 Glide   S8 Family   S9 Tone   S10 Weight   S11 Source
 --   P12 Spread   the foci separation: one point .. 536 virtual px (default) .. near the screen edges
 --
--- Sections (the integer model .vellum_work/rb_cassini/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] SWITCHES                         latched at the zone start
 --   [C] PER-FIELD ENGINE                 microcoded (cassini.py PROGRAM: knob holds + glides, Drift, scale,

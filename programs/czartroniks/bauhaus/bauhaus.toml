@@ -1,6 +1,6 @@
 # Bauhaus - Kinetic, 2026-11-14.
 # A grid of shape tiles that re-roll in travelling waves: shrink, swap, grow.
-# See bauhaus.vhd, bauhaus.py and SUMMARY.md.
+# See bauhaus.vhd and bauhaus.py.
 
 [program]
 processing_delay_clks = 44

@@ -1,7 +1,7 @@
 # Argand - Tenbit, concept round 4, 2026-12-06 (v0.1.0).  Domain colouring of a moving rational function: log f(z)
 # worked out every 8th pixel of every 8th line (one time-shared log-polar converter, up to ten zero / pole terms),
 # filled in per pixel, and drawn as a twelve-colour conformal checker with keylines that spirals into every zero.
-# See argand.vhd, argand.py and .tenbit_work/rb_argand/SUMMARY.txt.
+# See argand.vhd and argand.py.
 
 [program]
 processing_delay_clks = 40

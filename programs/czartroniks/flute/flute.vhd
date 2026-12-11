@@ -20,7 +20,7 @@
 --   S10 Weight   Bold / Fine (Shade on: 4 steps / smooth)                 S11 Source  Video / Osc
 --   P12 POWER    bipolar: centre = flat glass, up to x4.9, down through 0 to x-3.9
 --
--- Engine (the integer model .hardline_work/rb_flute/imodel.py mirrors it):
+-- Engine (the integer model mirrors it):
 --   per field  a small microcoded engine started at the vblank zone (flute.py holds the microprogram and its
 --              emulator): 37-bit accumulator, 64 x 32-bit register file in block RAM, one adder, a serial
 --              18 x 18 multiplier and a serial right shift.  It does the knob holds and glides, the sine / exp

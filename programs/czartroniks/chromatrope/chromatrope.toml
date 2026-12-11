@@ -2,8 +2,7 @@
 # crank turns against each other.  A polar module (one shared CORDIC + log2) gives each disc its angle and radius;
 # two band shapers paint them from one colour table (Gel multiplies the paints, Glow adds them), a {class, age}
 # keyer draws even black leading along every band edge, and the camera cuts the slide like a stencil (dark = both
-# discs, mid = disc A, light = clear glass) and pushes its bands.  See chromatrope.vhd, chromatrope.py and
-# SUMMARY.txt in .patchbay_work/rb_chromatrope.
+# discs, mid = disc A, light = clear glass) and pushes its bands.  See chromatrope.vhd and chromatrope.py.
 
 [program]
 processing_delay_clks = 84

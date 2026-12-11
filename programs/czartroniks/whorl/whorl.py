@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 czartroniks
+# SPDX-License-Identifier: GPL-3.0-only
 """whorl.py: build hook.  Writes whorl_pkg.vhd with the polygon table.
 
 The polygon's log polar factor  P_N(v) = log2 cos(pi/N) - log2 cos(v pi/N)  (<= 0), v = |2u - 1| in [0, 1]

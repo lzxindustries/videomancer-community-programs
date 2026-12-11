@@ -1,7 +1,6 @@
 # Corolla - Vellum (v0.1.0, 2026-11-22).  The overlapping-circles grid (Flower of Life, Japanese shippo):
 # translucent discs on every point of a triangular or square lattice, the overlaps building petals in four
-# stepped greys; the lattice glides and turns slowly; the camera swells the discs.  See corolla.vhd, corolla.py
-# and SUMMARY.md.
+# stepped greys; the lattice glides and turns slowly; the camera swells the discs.  See corolla.vhd and corolla.py.
 
 [program]
 processing_delay_clks = 32

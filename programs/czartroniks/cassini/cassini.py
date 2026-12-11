@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 CASSINI v0.1.0 (Vellum) - build hook.  Writes cassini_pkg.vhd next to this file (pure python: the builder runs
-it with the system python3).  The integer model (.vellum_work/rb_cassini/imodel.py) imports this file and runs
+it with the system python3).  The integer model imports this file and runs
 the same per-field microprogram through emulate(), so that arithmetic has one source.
 
 Package contents (block-RAM ROMs):

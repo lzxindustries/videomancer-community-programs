@@ -1,5 +1,5 @@
 # Koch - Straightedge (v0.1.0, 2026-11-17).  Helge von Koch's snowflake as nested polygonal bands, or an endless
-# zoom into its point.  Luma only; every edge is a straight line.  See koch.vhd, koch.py and SUMMARY.md.
+# zoom into its point.  Luma only; every edge is a straight line.  See koch.vhd and koch.py.
 
 [program]
 processing_delay_clks = 48

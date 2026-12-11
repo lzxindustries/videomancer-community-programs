@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 TOMOGRAM v0.1.0 - build hook.  Writes tomogram_pkg.vhd next to this file (pure python: the builder runs it with
-the system python3).  The integer model (.tenbit_work/rb_tomogram/imodel.py) imports the same tables.
+the system python3).  The integer model imports the same tables.
 
 Package contents:
   C_TG_PAL   1024 x 32  the palette ROM {Y, U, V, 00}, hardware convention (U register = Cr, V register = Cb),

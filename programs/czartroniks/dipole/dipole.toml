@@ -1,6 +1,6 @@
 # Dipole - Hardline (v0.1.0, 2026-11-22).  Lines of force between two charges and the bipolar checkerboard:
 # circles through both poles crossed at right angles by circles round each pole, crisp black and white.
-# See dipole.vhd, dipole.py and SUMMARY.md.
+# See dipole.vhd and dipole.py.
 
 [program]
 processing_delay_clks = 40
@@ -210,5 +210,6 @@ linear_potentiometer_12 = 700
 
 [firmware]
 # nextpnr placement seed for the stock LZX build (one seed, all 8 configs),
-# chosen for the HD HDMI encoder HSYNC timing.
-seed = 9
+# chosen so every HD config closes timing at 74.25 MHz (seeds 1-20 swept;
+# 10 is the only one that closes all four).
+seed = 10

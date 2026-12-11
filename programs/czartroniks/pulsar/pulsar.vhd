@@ -39,7 +39,7 @@
 -- the hardware convention (u = Cr, v = Cb).
 
 -- K6 camera pass 2026-11-15: K6 = Camera (camera strength, new); K2 = Colour (was K6); K2 Height fixed at 880 (C_KFIX_2).
--- 2026-11-15: K6 camera top +25 % (Ron): the video octave constant CV lowered by 330 (x1.25, every K6 >= 8; < 8 still off).
+-- 2026-11-15: K6 camera top +25 %: the video octave constant CV lowered by 330 (x1.25, every K6 >= 8; < 8 still off).
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

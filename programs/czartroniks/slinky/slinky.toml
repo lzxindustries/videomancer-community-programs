@@ -1,6 +1,6 @@
 # Slinky - Kinetic, 2026-11-14.
 # One outline shape followed by a train of graded copies along a swinging path: an extruded, coiling tube.
-# See slinky.vhd, slinky.py and SUMMARY.md.
+# See slinky.vhd and slinky.py.
 
 [program]
 processing_delay_clks = 16

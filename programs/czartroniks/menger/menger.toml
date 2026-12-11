@@ -1,6 +1,6 @@
 # Menger - Straightedge (v0.1.0, 2026-11-29).  An endless zoom into the Sierpinski carpet: every square split 3 x 3,
 # the rule's subcells removed, recursively; holes in depth greys, the zoom wrapping exactly once per generation.
-# Rules: Carpet, Vicsek, Cross, Dust.  Black and white.  See menger.vhd, menger.py, SUMMARY.md.
+# Rules: Carpet, Vicsek, Cross, Dust.  Black and white.  See menger.vhd and menger.py.
 
 [program]
 processing_delay_clks = 20

@@ -1,7 +1,7 @@
 # Latent - concept round 9, 2026-12-09 (v0.1.0).  A picture that is in no frame: every frame is plain static, and
 # the camera picture is only in how the static moves.  Each grey level (or hue) of the picture is a rigid sheet of
 # static sliding at its own speed; stop the motion and all the sheets are the same static again.
-# See latent.vhd and SUMMARY.md.
+# See latent.vhd.
 
 [program]
 processing_delay_clks = 36

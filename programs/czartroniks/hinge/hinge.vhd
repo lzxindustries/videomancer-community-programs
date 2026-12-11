@@ -35,7 +35,7 @@
 -- engine keeps ly cos t and ly sin t the same way.  The camera dots need only the pixel's phase in its block.
 -- All coefficients come once per field from one serial multiplier and a sin / cos table.
 --
--- Sections (the integer model .straightedge_work/rb_hinge/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         +-1 hold, shared glide (S7), switches, Nest zones, Drift speed glide
 --   [C] FIELD SEQUENCER                  one serial multiplier: size, angle, pitch, start values, band and

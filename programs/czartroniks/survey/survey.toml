@@ -3,7 +3,7 @@
 # into a height map, cut into bands by a comparator ladder and painted in layer tints, shaded by a swinging sun and
 # ringed with keyed contour lines (every fifth bold, the coast boldest).  P12 raises the sea from dry land to a few
 # islands; K5 runs the tide and the waterlines; S10 draws the graticule and the piano-key border.
-# See survey.vhd, survey.py and SUMMARY.txt.
+# See survey.vhd and survey.py.
 
 [program]
 processing_delay_clks = 44

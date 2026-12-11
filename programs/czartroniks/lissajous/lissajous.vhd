@@ -40,7 +40,7 @@
 -- convention (u = Cr, v = Cb).
 
 -- K6 camera pass 2026-11-15: K6 = Camera (camera strength, new); K5 = Colour (was K6); K5 Line fixed at 520 (C_KFIX_5).
--- 2026-11-15: K6 camera top +25 % (Ron): the camera gain step code tops out at x5 (was x4), x4.5 on the step below.
+-- 2026-11-15: K6 camera top +25 %: the camera gain step code tops out at x5 (was x4), x4.5 on the step below.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

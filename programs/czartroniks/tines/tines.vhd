@@ -41,7 +41,7 @@
 --   P12 Reach   0 % short teeth at the edges .. 50 % the tips meet along the middle .. 100 % every needle
 --               reaches the opposite edge
 --
--- Sections (the integer model .straightedge_work/rb_tines/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [C] FIELD ENGINE                     a microcoded accumulator machine (tines.py holds its program): the
 --                                        knob hold and glide, the Drift phases, every per-field constant

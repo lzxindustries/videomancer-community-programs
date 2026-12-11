@@ -1,7 +1,7 @@
 # Phasor - concept round 8, 2026-12-09 (v0.1.0).  Motion without movement: the picture's detail is split into
 # quadrature pairs at three horizontal scales and one vertical, and turned in phase.  Edges become lines, then
 # reversed edges, then lines again, so everything appears to flow while nothing travels.
-# See phasor.vhd and SUMMARY.md.
+# See phasor.vhd.
 
 [program]
 processing_delay_clks = 112

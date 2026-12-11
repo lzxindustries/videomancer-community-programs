@@ -20,7 +20,7 @@
 --   S10 Palette  Ember and Ice / Rose and Moss        S11 Source  Video / Osc
 --   P12 FILL     the solid fraction, 10 % .. 94 %, through each surface's quantile table
 --
--- Engine (see SUMMARY.md):
+-- Engine:
 --   per field   the field engine (a 32-bit accumulator machine, gyroid.py) computes the view frame, scale, turn,
 --               drift and thresholds and, for every term, the per-pixel / per-line / layer increments and the line-0
 --               seed (dot products with the term's h) into the free bank of the register file; at the zone start

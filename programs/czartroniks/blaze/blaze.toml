@@ -2,7 +2,7 @@
 # sunburst whose rays zigzag from ring to ring, self-similar to the centre.  The slider is the Twist:
 # straight rays at its centre, a deeper zigzag either way.  K5 Speed streams the rings out of (or into) the
 # centre (v0.2.0; it replaced Skew).  The camera never shows; its luma bends the rays.
-# See blaze.vhd and SUMMARY.md.
+# See blaze.vhd.
 
 [program]
 processing_delay_clks = 40

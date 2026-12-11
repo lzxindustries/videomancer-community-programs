@@ -30,7 +30,7 @@
 -- square root from a 512-point ROM with 6-bit interpolation, and both coverage divisions are shifts: the
 -- divisor is rounded up to 2^k or 2^k * 32/23, so every edge is 1 .. 1.45 pixels wide.
 --
--- Sections (the integer model .hardline_work/rb_scallop/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         glides (S7), switches, the Rings steps
 --   [C] FIELD SEQUENCER                  one serial multiplier: exponentials from a 2^(i/256) ROM, the start
@@ -59,6 +59,27 @@ use work.scallop_pkg.all;
 use work.all;
 
 architecture scallop of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl8(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 8 then
+            case to_integer(v(2 downto 0)) is
+                when 0  => return to_unsigned(64, 10);
+                when 1  => return to_unsigned(192, 10);
+                when 2  => return to_unsigned(320, 10);
+                when 3  => return to_unsigned(448, 10);
+                when 4  => return to_unsigned(576, 10);
+                when 5  => return to_unsigned(704, 10);
+                when 6  => return to_unsigned(832, 10);
+                when others => return to_unsigned(960, 10);
+            end case;
+        end if;
+        return v;
+    end function;
+    signal s_lbl3 : unsigned(9 downto 0) := (others => '0');   -- K4, label number -> zone middle
     constant C_LAT : integer := 32;   -- = processing_delay_clks
 
     -- TOML defaults: the glides start there
@@ -334,6 +355,13 @@ architecture scallop of program_top is
 
 begin
 
+    p_lbl : process(clk)
+    begin
+        if rising_edge(clk) then
+            s_lbl3 <= f_lbl8(unsigned(registers_in(3)));
+        end if;
+    end process;
+
     ---------------------------------------------------------------------------
     -- ROMs and RAMs (one write statement each; registered reads)
     ---------------------------------------------------------------------------
@@ -435,7 +463,7 @@ begin
                 elsif s_ys >= 960 then s_ish <= to_unsigned(3, 3);
                 else s_ish <= to_unsigned(4, 3); end if;
                 -- rings: 8 steps with hysteresis (leave a step only 8 past its edge)
-                v_k := unsigned(registers_in(3));
+                v_k := s_lbl3;
                 v_c := signed(resize(v_k, 11)) - signed(resize(s_n0 & "1000000", 11));
                 if v_c > 72 or v_c < -72 then s_n0 <= v_k(9 downto 7); end if;
             end if;

@@ -1,7 +1,7 @@
 # Tines - Straightedge (v0.1.1, 2026-11-17).  Rows of long needle triangles from the top and the bottom edge,
 # interleaving like backgammon points; Cross adds rows from the left and right.  Grey films or black and white;
 # the slider is the reach, Drift slides the rows against each other, the camera fattens the teeth block by block.
-# See tines.vhd, tines.py and SUMMARY.md.
+# See tines.vhd and tines.py.
 
 [program]
 processing_delay_clks = 16

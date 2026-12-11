@@ -46,7 +46,7 @@
 --          palette by motion strength, ignores KEY Invert
 --   others interp(dry, wet, key)
 --
--- Resources: engine 9 EBR; see PROGRESS.md for measured LC/Fmax.
+-- Resources: engine 9 EBR.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

@@ -3,8 +3,8 @@
 # distance transform in each vertical blank; its distance and slope steer violet streamers (eight orientations,
 # hashed reach / brightness / wander / forks / tip sparks, re-dealt by the crackle) off the outline into the light,
 # with root fur, a white-hot root line, a glow, a dark gap where two parts face each other, and horizontal arcs
-# across the gaps above 65 % voltage. The reduced plan Ron approved on 2026-12-08 (no coins: a drifting oscillator
-# fills the frame with no signal). See kirlian.vhd, kirlian.py and .patchbay_work/rb_kirlian/SUMMARY.txt.
+# across the gaps above 65 % voltage. The reduced plan approved on 2026-12-08 (no coins: a drifting oscillator
+# fills the frame with no signal). See kirlian.vhd and kirlian.py.
 
 [program]
 processing_delay_clks = 36

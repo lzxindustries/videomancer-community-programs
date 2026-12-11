@@ -28,7 +28,7 @@
 -- IN THE BACKGROUND for the next field (two banks), stalled while the line unit owns the register file.
 -- Coverage: a fixed window of F (the engine normalises every ellipse), no per-pixel shifter.
 --
--- Sections (the integer model .vellum_work/rb_astroid/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing ID, vblank zone, width, generated avid, sync delay
 --   [B] SWITCHES AND BANKS               per-field latches, bank swap
 --   [C] FIELD ENGINE                     the microcoded machine (knob holds / glides, count, drift, seeds)

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 CAUSTIC v0.1.1 (Patchbay) - build hook.  Writes caustic_pkg.vhd next to this file (pure python: the builder runs
-it with the system python3).  The integer model (.patchbay_work/rb_caustic/imodel.py) imports this file and runs
+it with the system python3).  The integer model imports this file and runs
 the same microprogram through Engine, so the per-field and per-line arithmetic has one source.
 
 Package contents:

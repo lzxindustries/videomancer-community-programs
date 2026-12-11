@@ -43,6 +43,45 @@ use work.orbital_pkg.all;
 use work.all;
 
 architecture orbital of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl8(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 8 then
+            case to_integer(v(2 downto 0)) is
+                when 0  => return to_unsigned(64, 10);
+                when 1  => return to_unsigned(192, 10);
+                when 2  => return to_unsigned(320, 10);
+                when 3  => return to_unsigned(448, 10);
+                when 4  => return to_unsigned(576, 10);
+                when 5  => return to_unsigned(704, 10);
+                when 6  => return to_unsigned(832, 10);
+                when others => return to_unsigned(960, 10);
+            end case;
+        end if;
+        return v;
+    end function;
+    function f_lbl9(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 9 then
+            case to_integer(v(3 downto 0)) is
+                when 0  => return to_unsigned(56, 10);
+                when 1  => return to_unsigned(170, 10);
+                when 2  => return to_unsigned(284, 10);
+                when 3  => return to_unsigned(398, 10);
+                when 4  => return to_unsigned(512, 10);
+                when 5  => return to_unsigned(625, 10);
+                when 6  => return to_unsigned(739, 10);
+                when 7  => return to_unsigned(853, 10);
+                when others => return to_unsigned(967, 10);
+            end case;
+        end if;
+        return v;
+    end function;
+    signal s_lbl0 : unsigned(9 downto 0) := (others => '0');   -- K1, label number -> zone middle
+    signal s_lbl4 : unsigned(9 downto 0) := (others => '0');   -- K5, label number -> zone middle
     constant C_LAT : integer := 44;   -- = processing_delay_clks
 
     function f_vstep_y(t : std_logic_vector(3 downto 0)) return unsigned is
@@ -406,6 +445,14 @@ architecture orbital of program_top is
 
 begin
 
+    p_lbl : process(clk)
+    begin
+        if rising_edge(clk) then
+            s_lbl0 <= f_lbl9(unsigned(registers_in(0)));
+            s_lbl4 <= f_lbl8(unsigned(registers_in(4)));
+        end if;
+    end process;
+
     ---------------------------------------------------------------------------
     -- Memories
     ---------------------------------------------------------------------------
@@ -571,7 +618,7 @@ begin
                 case to_integer(s_zc) is
                     when 32 =>
                         -- Orbital: nine zones of k x 9 / 1024, latched 8 codes inside a zone; both ends always reachable
-                        v_k := unsigned(registers_in(0));
+                        v_k := s_lbl0;
                         v_9 := shift_left(resize(v_k, 14), 3) + resize(v_k, 14);
                         if v_k < 8 then z_rk <= to_unsigned(0, 4);
                         elsif v_k > 1015 then z_rk <= to_unsigned(8, 4);
@@ -584,7 +631,7 @@ begin
                         z_neg <= not registers_in(2)(9);
                         kt_a <= '0' & s_g(1)(12 downto 5);
                         -- Colour: 8 zones of 128 codes, latched 8 codes inside a zone, the ends always selected
-                        v_k := unsigned(registers_in(4));
+                        v_k := s_lbl4;
                         if v_k < 8 then z_k5z <= "100";
                         elsif v_k > 1015 then z_k5z <= "011";
                         elsif v_k(6 downto 3) /= "0000" and v_k(6 downto 3) /= "1111" then

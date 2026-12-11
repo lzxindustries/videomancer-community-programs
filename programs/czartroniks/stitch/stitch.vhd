@@ -27,7 +27,7 @@
 --   P12 SPAN     Corners: the pin span L = 5.5 H .. 2 H .. 0.73 H (a small star in big checks .. the classic ..
 --                a wide clear centre);  Cross: Hc = 0.5 .. 0 .. -1.25 sqrt(k)                 (glided)
 --
--- Sections (the integer model .straightedge_work/rb_stitch/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING            timing-ID steps, vblank zone, width, line count, generated avid, sync delay
 --   [B] CONTROLS          switches, Pins hysteresis
 --   [C] FIELD ENGINE      Hardline flute's microcoded engine (stitch.py): holds, glides, drift, sin / cos, every
@@ -55,6 +55,22 @@ use work.stitch_pkg.all;
 use work.all;
 
 architecture stitch of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl4(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 4 then
+            case to_integer(v(1 downto 0)) is
+                when 0  => return to_unsigned(128, 10);
+                when 1  => return to_unsigned(384, 10);
+                when 2  => return to_unsigned(640, 10);
+                when others => return to_unsigned(896, 10);
+            end case;
+        end if;
+        return v;
+    end function;
     constant C_LAT  : integer := 20;   -- = processing_delay_clks
     constant C_NEXT : integer := 6;    -- DDA steps per line = width + C_NEXT (stitch.py NEXTRA)
     constant C_NL   : integer := 24;   -- lines (stitch.py NL)
@@ -375,7 +391,7 @@ begin
             -- [B] Pins: 4 steps of 256; a step is left only 8 counts past its edge (the outer steps are entered
             -- from inside, so a knob resting at either end reaches them).  The comparison runs free; the latch
             -- is per field.
-            s_k4 <= unsigned(registers_in(3));
+            s_k4 <= f_lbl4(unsigned(registers_in(3)));
             v_lo := '0' & s_zn & "00000000";
             if s_zn = 3 then v_hi := to_unsigned(2047, 11); else v_hi := v_lo + 264; end if;
             if resize(s_k4, 11) >= v_hi then z_up <= '1'; else z_up <= '0'; end if;

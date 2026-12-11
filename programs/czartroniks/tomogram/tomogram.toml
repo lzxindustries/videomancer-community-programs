@@ -1,6 +1,6 @@
 # Tomogram - Tenbit, 2026-11-25 (v0.1.0).  A moving plane cut through a three-dimensional fold fractal (the Menger
 # sponge family), as a CT scan: a "digit sponge" (s = 3h or 2h per level, a class mask per level), eight levels per
-# pixel, a microcoded field engine for the plane.  See tomogram.vhd, tomogram.py and SUMMARY.md.
+# pixel, a microcoded field engine for the plane.  See tomogram.vhd and tomogram.py.
 
 [program]
 processing_delay_clks = 24

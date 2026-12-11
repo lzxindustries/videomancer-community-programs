@@ -38,8 +38,7 @@
 -- differences (previous pixel, line above from a half-resolution line store), coverage, colour table.
 --
 -- Chassis sections as in riley.vhd: [A] timing and virtual coordinates, [B] controls, [C] wave engine,
--- [D] source field, [E] coverage + colour table, [F] output conditioning.  The integer model
--- .kinetic_work/rb_quasi/imodel.py mirrors each one.
+-- [D] source field, [E] coverage + colour table, [F] output conditioning.  The integer model mirrors each one.
 --
 -- Stage numbering: stage 1 is the generated avid's own clock; a register "at stage S" holds pixel n at
 -- T + S + n (T = the g_start clock).  Pixels 0 .. W + 7 are rendered and output column j is the 9-tap filter
@@ -47,7 +46,7 @@
 -- One latency (36) in every mode.  Colours in the hardware convention (u = Cr, v = Cb).
 
 -- K6 camera pass 2026-11-15: K6 = Camera (camera strength, new); K5 = Colour (was K6); K5 Spread fixed at 300 (C_KFIX_5).
--- 2026-11-15: K6 camera top +25 % (Ron)
+-- 2026-11-15: K6 camera top +25 %
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

@@ -1,6 +1,6 @@
 # Scallop - Hardline (v0.1.0, 2026-11-15).  Seigaiha: rows of overlapping concentric-arc scales in black and
 # white; the slider opens the fan, the camera bends the arcs inside each scale.
-# See scallop.vhd, scallop.py and SUMMARY.md.
+# See scallop.vhd and scallop.py.
 
 [program]
 processing_delay_clks = 32

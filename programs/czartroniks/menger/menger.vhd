@@ -30,7 +30,7 @@
 --   S11 Source   Video / Osc
 --   P12 DEPTH    the generations drawn: 0 % = one, 100 % = five (base 5: three), down to ~2 px      (glided)
 --
--- Sections (the integer model .straightedge_work/rb_menger/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         +-1 hold, shared glide, switches
 --   [C] FIELD SEQUENCER                  rule, zoom, cell sizes, zoom point, depth, greys, camera tables, drift

@@ -1,6 +1,6 @@
 # Agate - Patchbay: marbling by cascaded cross-modulation of the H and V ramps (v0.1.0, 2026-11-14).
 # Four stages of X += A w(Y f + p), Y += A w(X f + p'), f an octave up per stage, into a wavefolder and a
-# banded colouriser.  See agate.vhd, agate.py and SUMMARY.md.
+# banded colouriser.  See agate.vhd and agate.py.
 
 [program]
 processing_delay_clks = 40

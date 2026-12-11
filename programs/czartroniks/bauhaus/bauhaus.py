@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 BAUHAUS v0.1.0 - build hook.  Writes bauhaus_pkg.vhd next to this file (pure python: the builder runs it with the
-system python3).  The integer model (.kinetic_work/rb_bauhaus/imodel.py) imports the same table functions.
+system python3).  The integer model imports the same table functions.
 
 Package contents:
   C_BH_EXP2  256 x 16   round(32768 * 2^(i/256))                      (pitch, 1 / pitch, rate)
@@ -18,7 +18,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# The 16 shared Kinetic palettes (.kinetic_work/tools/kpalette.py): label, ground, A, B, accent
+# The 16 shared Kinetic palettes: label, ground, A, B, accent
 PALETTES = [
     ("Ink",        "#0E0E10", "#F2EFE6", "#8C8C8C", "#E23B2E"),
     ("Paper",      "#F2EFE6", "#141414", "#9A9A94", "#1F4E9E"),

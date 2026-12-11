@@ -1,6 +1,6 @@
 # Gnomon - Straightedge (v0.1.0, 2026-11-22).  A plain of square posts seen from above at low sun: every post
 # casts a long flat parallelogram shadow; the sun circles and the shadows swing round together.
-# See gnomon.vhd, gnomon.py and SUMMARY.md.
+# See gnomon.vhd and gnomon.py.
 
 [program]
 processing_delay_clks = 28

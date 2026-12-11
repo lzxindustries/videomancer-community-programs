@@ -29,7 +29,7 @@
 --   S11 Source  Video / Osc
 --   P12 COMPRESS  A = 0.12 (a plain checker with a faint ripple) .. 0.84 (50 %) .. 0.97 (hairlines)  (glided)
 --
--- Sections (the integer model .hardline_work/rb_flexure/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         +-1 hold, shared glide (7 channels), switches
 --   [C] FIELD SEQUENCER                  13 slots of 24 clocks; one radix-4 serial multiplier shared with [D]

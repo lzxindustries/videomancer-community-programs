@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 MENGER v0.1.0 (Straightedge) - build hook.  Writes menger_pkg.vhd next to this file (pure python: the builder runs it
-with the system python3).  The integer model (.straightedge_work/rb_menger/imodel.py) imports the same tables.
+with the system python3).  The integer model imports the same tables.
 
 The carpet: the plane tiled by a top cell of C0 virtual px (C0 = C0min * 3^Q, Q the zoom phase in [0, 1)); each cell is
 split 3 x 3 and the subcells a rule's mask removes are holes.  The zoom point F is a tile corner (digits (0, 0)

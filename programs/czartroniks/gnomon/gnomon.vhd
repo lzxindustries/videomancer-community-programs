@@ -31,7 +31,7 @@
 -- engine derives the per-line slot constants in the blanking on one small ALU; the beam runs two accumulators
 -- (the cell counter F and lx sf).
 --
--- Sections (the integer model .straightedge_work/rb_gnomon/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         switches (holds, glides and the Drift speed are microcode)
 --   [C] FIELD ENGINE                     Hardline flute's: holds, glides, Drift, the sun's azimuth, pitch,

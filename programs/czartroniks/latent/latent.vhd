@@ -141,7 +141,7 @@ architecture latent of program_top is
     end function;
 
     ---------------------------------------------------------------------------
-    -- Tables (made by .latent_work/gen_tables.py)
+    -- Tables (generated)
     --   C_T1, C_T2, C_T3  the hash: a permutation, state + riding draw,
     --                     dot + star level + star draw
     --   C_JIT             where each row of dashes starts

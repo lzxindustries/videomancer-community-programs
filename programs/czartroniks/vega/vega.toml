@@ -1,6 +1,6 @@
 # Vega - Kinetic set, 2026-11-14.
 # A grid of inset shapes swelling over a sphere (Vasarely's Vega series); the cells swell and shrink in waves.
-# See vega.vhd, vega.py and SUMMARY.md.
+# See vega.vhd and vega.py.
 
 [program]
 processing_delay_clks = 36

@@ -1,6 +1,6 @@
 # Cairo - Straightedge (v0.1.0, 2026-11-29).  The Cairo pentagonal tiling and its continuous family of type-4
 # pentagons in flat greys with black seams.  The slider reshapes every pentagon (squares - Cairo - basketweave);
-# Drift slides the paving.  See cairo.vhd, cairo.py and SUMMARY.md.
+# Drift slides the paving.  See cairo.vhd and cairo.py.
 
 [program]
 processing_delay_clks = 24

@@ -35,7 +35,7 @@
 -- The figure's position, size, Round offset and the band period are folded into per-field constants on one
 -- serial multiplier; x is a beam DDA, y a per-line DDA.
 --
--- Sections (the integer model .vellum_work/rb_cartouche/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         +-1 hold, shared glide (S7), switches, Drift speed glide
 --   [C] FIELD SEQUENCER                  one serial multiplier: the period, core, Round offset, position

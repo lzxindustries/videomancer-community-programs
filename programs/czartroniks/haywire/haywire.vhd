@@ -78,7 +78,7 @@
 -- Generated colours (Psyche palette, snow tint) are authored in HARDWARE sense: the U register carries Cr, the V register carries Cb.  The
 -- natural video path is identity.
 --
--- Author: bluecondition
+-- Author: czartroniks
 
 library ieee;
 use ieee.std_logic_1164.all;

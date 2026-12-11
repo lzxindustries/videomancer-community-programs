@@ -1,6 +1,6 @@
 # Fresnel - Hardline (v0.2.0, 2026-11-16; v0.1.0 2026-11-15).  Zone plates and their moire: two displaced plates beat into
 # straight stripes that march as the rings stream (P12 Speed).  Black and white; the camera bends the rings
-# and is never shown.  See fresnel.vhd, fresnel.py and SUMMARY.md.
+# and is never shown.  See fresnel.vhd and fresnel.py.
 
 [program]
 processing_delay_clks = 32

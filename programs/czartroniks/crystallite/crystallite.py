@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 CRYSTALLITE v0.1.0 - build hook.  Writes crystallite_pkg.vhd next to this file (pure python: the builder runs it
-with the system python3).  The integer model (.tenbit_work/rb_crystallite/imodel.py) imports the same tables.
+with the system python3).  The integer model imports the same tables.
 
 Package contents:
   C_CR_EXP2  256 x 16   round(32768 * 2^(i/256))                         (per-field exponential laws)

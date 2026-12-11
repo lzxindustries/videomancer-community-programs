@@ -27,7 +27,7 @@
 --   S10 Weight   Bold / Fine   S11 Source Video / Osc
 --   P12 Depth    the generations, continuous: triangle -> the full curve          (glided)
 --
--- Sections (the integer model .straightedge_work/rb_koch/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width / height, generated avid
 --   [B] CONTROLS                         switches (the holds and glides run in [C])
 --   [C] FIELD ENGINE                     Hardline flute's microcoded engine (koch.py): holds, glides, drift,

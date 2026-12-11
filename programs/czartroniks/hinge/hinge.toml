@@ -1,6 +1,6 @@
 # Hinge - Straightedge (v0.1.0, 2026-11-17).  Rigid squares hinged at their corners: alternate squares turn
 # opposite ways and pointed rhombic holes open between them.  The slider opens the sheet; Drift glides it.
-# See hinge.vhd, hinge.py and SUMMARY.md.
+# See hinge.vhd and hinge.py.
 
 [program]
 processing_delay_clks = 24

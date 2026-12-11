@@ -1,7 +1,7 @@
 # Copyright (C) 2026 czartroniks
 # SPDX-License-Identifier: GPL-3.0-only
 """Argand build hook: writes argand_pkg.vhd (every table of the machine).  The integer model
-(.tenbit_work/rb_argand/imodel.py) imports this module, so the model and the RTL share the tables.
+imports this module, so the model and the RTL share the tables.
 
 Tables
   C_LOG2T  256 x 12   log2 unit: log2(1 + i/256) (Q12)

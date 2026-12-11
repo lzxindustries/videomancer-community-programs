@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 CUTTLE v0.1.0 (Patchbay) - build hook.  Writes cuttle_pkg.vhd next to this file (pure python: the builder runs it
-with the system python3).  The integer model (.patchbay_work/rb_cuttle/imodel.py) imports this file, so the tables
+with the system python3).  The integer model imports this file, so the tables
 have one source.
 
 Colour is a dye in the log domain, 1/64-decade units: total density per channel = 2 x base (the skin's cream /

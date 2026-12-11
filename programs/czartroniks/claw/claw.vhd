@@ -11,7 +11,7 @@
 -- its prize-door window.  "Vinyl toy" style: 5-unit dark outlines, flat
 -- base + highlight + shadow, rounded corners everywhere.
 --
--- v0.1.0 scope (phases 1-2 of DESIGN.md + a minimal phase 3): the static
+-- v0.1.0 scope (phases 1-2 of the design plan + a minimal phase 3): the static
 -- scene, the claw's motion and a grab / carry / win / drop loop.  K1 gantry
 -- X (glide), K2 depth row, K3 grip tolerance, K4 glide speed, K5 cabinet
 -- theme (6), P12 cable, S7 open/close (any edge: close low over a prize =
@@ -2316,7 +2316,7 @@ begin
             if s_sync(0)(2) = '1' then
                 -- v0.5.0: swap U/V at the input tap too. The P15 output swap
                 -- (needed by the generated colours) also hit the camera video,
-                -- so green came out yellow and red came out blue (Ron, HW).
+                -- so green came out yellow and red came out blue (seen on hardware).
                 v_y <= unsigned(v_y0); v_u <= unsigned(v_v0); v_v <= unsigned(v_u0);
             else
                 v_y <= to_unsigned(64, 10); v_u <= to_unsigned(512, 10); v_v <= to_unsigned(512, 10);

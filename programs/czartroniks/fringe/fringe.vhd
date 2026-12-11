@@ -105,6 +105,28 @@ use work.core_pkg.all;
 use work.video_stream_pkg.all;
 
 architecture fringe of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl10(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 10 then
+            case to_integer(v(3 downto 0)) is
+                when 0  => return to_unsigned(51, 10);
+                when 1  => return to_unsigned(153, 10);
+                when 2  => return to_unsigned(256, 10);
+                when 3  => return to_unsigned(358, 10);
+                when 4  => return to_unsigned(460, 10);
+                when 5  => return to_unsigned(563, 10);
+                when 6  => return to_unsigned(665, 10);
+                when 7  => return to_unsigned(768, 10);
+                when 8  => return to_unsigned(870, 10);
+                when others => return to_unsigned(972, 10);
+            end case;
+        end if;
+        return v;
+    end function;
     -- data_in -> data_out latency is 16 clocks, already a multiple of 4 as the
     -- SDK requires; must match processing_delay_clks in the TOML.
     constant C_PROCESSING_DELAY_CLKS : natural := 16;
@@ -500,8 +522,8 @@ begin
                 -- latched LAST frame at the end of last frame's sequence --
                 -- see s_grot below -- so they hold this frame's values now)
 
-                s_ktexa   <= unsigned(registers_in(0));
-                s_ktexb   <= unsigned(registers_in(3));
+                s_ktexa   <= f_lbl10(unsigned(registers_in(0)));
+                s_ktexb   <= f_lbl10(unsigned(registers_in(3)));
                 s_glide   <= registers_in(6)(0);      -- S7
                 -- S8 = Meet, S9 = Fringe: together a 4-way blend selector
                 s_blend   <= to_integer(unsigned(registers_in(6)(2 downto 1)));

@@ -21,7 +21,7 @@
 --   P12 POLE     the pole's distance from the base centre: 0.15 R (rosette) .. R at 60 % (the cardioid, cusp
 --                and all) .. 2.2 R (the limacon's inner loop); Nephroid: the radius rule 0.5 .. 1.0 .. 1.8
 --
--- Sections (the integer model .vellum_work/rb_limacon/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         switches, the Count steps
 --   [C] FIELD ENGINE                     Hardline flute's microcoded engine (limacon.py holds the program and its
@@ -50,6 +50,22 @@ use work.limacon_pkg.all;
 use work.all;
 
 architecture limacon of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl4(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 4 then
+            case to_integer(v(1 downto 0)) is
+                when 0  => return to_unsigned(128, 10);
+                when 1  => return to_unsigned(384, 10);
+                when 2  => return to_unsigned(640, 10);
+                when others => return to_unsigned(896, 10);
+            end case;
+        end if;
+        return v;
+    end function;
     constant C_LAT : integer := 24;   -- = processing_delay_clks
     constant NC    : integer := 24;   -- circle slots
 
@@ -350,7 +366,7 @@ begin
             -- [B] Count: 4 steps (0 .. 255, 256 .. 511, 512 .. 767, 768 ..); a step is left only 8 counts past its
             -- edge (the outer steps are entered from inside, so a knob resting at either end reaches them).  The
             -- comparison runs free; the latch is per field.
-            s_k4 <= unsigned(registers_in(3));
+            s_k4 <= f_lbl4(unsigned(registers_in(3)));
             case to_integer(s_zn) is
                 when 0      => v_lo := to_unsigned(0, 11);   v_hi := to_unsigned(256 + 8, 11);
                 when 1      => v_lo := to_unsigned(256, 11); v_hi := to_unsigned(512 + 8, 11);

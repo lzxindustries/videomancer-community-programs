@@ -1,6 +1,6 @@
 # Pulsar - Patchbay, v0.1.0 (2026-11-14).  Stacked scope traces with hidden lines (the PSR B1919+21 ridgeline
 # plot): two VCOs + slewed noise under a burst envelope, one comparator per trace, a priority chain, an edge
-# differentiator.  See pulsar.vhd, pulsar.py and SUMMARY.md.
+# differentiator.  See pulsar.vhd and pulsar.py.
 
 [program]
 processing_delay_clks = 24

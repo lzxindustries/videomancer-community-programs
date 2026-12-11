@@ -35,7 +35,7 @@
 --   P12 SPREAD   0 = every apex on the gathering point (a pinwheel), 100 % = each apex pushed out along its
 --                own direction by its own distance (0.64 .. 0.9 screen heights)   (glided)
 --
--- Sections (the integer model .straightedge_work/rb_sliver/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width, generated avid, sync delay
 --   [B] CONTROLS                         +-1 hold, shared glide, Count hysteresis, switches
 --   [C] FIELD SEQUENCER                  one serial multiplier, slots of 24 clocks: 6 global slots, then per
@@ -60,6 +60,24 @@ use work.sliver_pkg.all;
 use work.all;
 
 architecture sliver of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl5(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 5 then
+            case to_integer(v(2 downto 0)) is
+                when 0  => return to_unsigned(102, 10);
+                when 1  => return to_unsigned(307, 10);
+                when 2  => return to_unsigned(512, 10);
+                when 3  => return to_unsigned(716, 10);
+                when others => return to_unsigned(921, 10);
+            end case;
+        end if;
+        return v;
+    end function;
+    signal s_lbl3 : unsigned(9 downto 0) := (others => '0');   -- K4, label number -> zone middle
     constant C_LAT : integer := 20;   -- = processing_delay_clks
 
     -- TOML defaults: the glides start there
@@ -339,6 +357,13 @@ architecture sliver of program_top is
 
 begin
 
+    p_lbl : process(clk)
+    begin
+        if rising_edge(clk) then
+            s_lbl3 <= f_lbl5(unsigned(registers_in(3)));
+        end if;
+    end process;
+
     ---------------------------------------------------------------------------
     -- ROMs and RAMs (one write statement each; registered reads)
     ---------------------------------------------------------------------------
@@ -463,7 +488,7 @@ begin
                 if z_up = '1' or z_dn = '1' then s_zn <= z_v5(12 downto 10); end if;
             end if;
             -- (the comparison itself runs free, one step per clock, so no knob carry chain sits on the latch)
-            v_k := unsigned(registers_in(3));
+            v_k := s_lbl3;
             z_v5 <= resize(v_k & "00", 13) + resize(v_k, 13);
             v_lo := resize(s_zn & "0000000000", 14);
             v_hi := v_lo + 1064;

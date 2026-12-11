@@ -3,7 +3,7 @@
 --
 -- Agate v0.1.0 -- Patchbay: marbling by cascaded cross-modulation of the H and V ramps.
 --
--- The patch (agate.py has the palettes; .patchbay_work/rb_agate/imodel.py is the bit-accurate model):
+-- The patch (agate.py has the palettes):
 --   X = H ramp * Scale, Y = V ramp * Scale                     (phases, one unit = one base cycle)
 --   stage 0:  X += ax0 * w(Y + p0)      (per line),   Y += ay0 * w(X + p1)
 --   stage 1:  X += ax1 * w(2 Y + p2),   X += luma (the camera, or the Osc lattice at four times the level),
@@ -41,7 +41,7 @@
 -- convention (u = Cr, v = Cb).
 
 -- K6 camera pass 2026-11-15: K6 = Camera (camera strength, new); K5 = Colour (was K6); K5 Bands fixed at 512 (C_KFIX_5).
--- 2026-11-15: K6 camera top +25 % (Ron): gain s_cgq = 65 k >> 10 (1.25 x 13 k >> 7, one bit coarser), slices one bit lower.
+-- 2026-11-15: K6 camera top +25 %: gain s_cgq = 65 k >> 10 (1.25 x 13 k >> 7, one bit coarser), slices one bit lower.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

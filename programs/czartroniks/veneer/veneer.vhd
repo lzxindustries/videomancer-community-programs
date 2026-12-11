@@ -17,8 +17,7 @@
 --
 -- The matte pipeline is ~62% of the HX4K, the texture machinery ~30% and the
 -- two fine-line layers ~25%, so one bitstream cannot hold both; variants.py
--- stamps the build constants below.  Built from the FLATLINE proof of concept;
--- read DESIGN.md first.
+-- stamps the build constants below.  Built from the FLATLINE proof of concept.
 --
 -- Controls            VENEER                         VENEER INK
 --   K1                Texture set (8)                Palette (8)
@@ -54,8 +53,8 @@ use work.all;
 architecture veneer of program_top is
 
     ------------------------------------------------------------------------
-    -- BUILD CONFIGURATION (stamped per variant by variants.py; edit the master
-    -- in programs/ron/veneer/ and restamp)
+    -- BUILD CONFIGURATION (stamped per variant: VENEER and VENEER INK share
+    -- this file and differ only here)
     ------------------------------------------------------------------------
     constant C_VARIANT      : string  := "T";      -- T = VENEER (texture), I = VENEER INK
     constant C_HAS_OUTLINE  : boolean := false;    -- region outline layer
@@ -221,7 +220,7 @@ architecture veneer of program_top is
     end function;
 
     ------------------------------------------------------------------------
-    -- ROM contents (generated: programs/ron/veneer/tables.py rewrites this block)
+    -- ROM contents (generated tables)
     ------------------------------------------------------------------------
     -- TABLES BEGIN
     type t_rom16 is array (0 to 255) of std_logic_vector(15 downto 0);

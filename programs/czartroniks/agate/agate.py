@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 AGATE v0.1.0 - build hook.  Writes agate_pkg.vhd next to this file (pure python: the builder runs it with the
-system python3).  The integer model (.patchbay_work/rb_agate/imodel.py) imports the same tables from here.
+system python3).  The integer model imports the same tables from here.
 
 Package contents:
   C_AG_EXP2   256 x 16   round(32768 * 2^(i/256))                     exponent maps of Scale and Bands

@@ -1,6 +1,6 @@
 # Splinter - Straightedge (v0.1.0, 2026-11-17).  The Conway-Radin pinwheel tiling: a 1:2 right triangle splits
 # into five copies of itself, each turned by atan(1/2); an endless spiral zoom.  Luma only.
-# See splinter.vhd, splinter.py and SUMMARY.md.
+# See splinter.vhd and splinter.py.
 
 [program]
 processing_delay_clks = 40

@@ -1,7 +1,7 @@
 # Astroid - Vellum (v0.1.0, 2026-11-29).  The trammel of Archimedes as an envelope: sixteen translucent ellipses with
 # a + b constant crowd into a four-cusped astroid star; their overlap count weaves it in stepped greys.  The family
 # slides and turns; P12 fans it into a round lace rosette.  The camera bends every ellipse and is never shown.
-# See astroid.vhd, astroid.py and SUMMARY.md.
+# See astroid.vhd and astroid.py.
 
 [program]
 processing_delay_clks = 40

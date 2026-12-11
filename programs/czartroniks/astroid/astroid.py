@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 ASTROID v0.1.0 (Vellum) - build hook.  Writes astroid_pkg.vhd next to this file (pure python: the builder runs it
-with the system python3).  The integer model (.vellum_work/rb_astroid/imodel.py) imports this file and runs the
+with the system python3).  The integer model imports this file and runs the
 same microprogram through emulate(), so the per-field and per-line arithmetic has one source.
 
 Package contents (block-RAM ROMs):

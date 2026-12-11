@@ -1,6 +1,6 @@
 # Gyroid - Tenbit, 2026-12-04 (v0.1.0).  Crystal lattices cut on four planes and stacked like sheets of cut paper:
 # eight triply periodic surfaces (sums of six sines), two interlocking networks, contact shadows, contour bands and a
-# slope light; the slice drifts through the crystal.  The camera raises the fill.  See gyroid.vhd, gyroid.py, SUMMARY.
+# slope light; the slice drifts through the crystal.  The camera raises the fill.  See gyroid.vhd and gyroid.py.
 
 [program]
 processing_delay_clks = 44

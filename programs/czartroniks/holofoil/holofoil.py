@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 HOLOFOIL v0.1.0 (Patchbay) - build hook.  Writes holofoil_pkg.vhd next to this file (pure python: the builder
-runs it with the system python3).  The integer model (.patchbay_work/rb_holofoil/imodel.py) imports this file,
+runs it with the system python3).  The integer model imports this file,
 so the tables have one source.
 
 Everything that compares light with grooves runs in the log domain (1/256 octave units), so the engine needs no

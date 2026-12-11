@@ -60,7 +60,6 @@
 --   P12 PHASE       new moon -> full moon
 --
 -- Latency: 8 clocks, constant across all modes.  EBR: 28.  No DSP.
--- Build with router1 (NEXTPNR_ROUTER="--router router1"); see SUMMARY.md.
 --
 -- Author: czartroniks
 

@@ -1,7 +1,6 @@
 # SUGARCOAT v2.1 -- video re-rendered as candy: clean matte regions filled from a bank of drawn
-# confections.  See sugarcoat.vhd, DESIGN.md.  v2.1.0 = Sugarcoat Diag3's matte front end (tone
+# confections.  See sugarcoat.vhd.  v2.1.0 = Sugarcoat Diag3's matte front end (tone
 # filter + capped Adaptive placement), S10 Angle restored, defaults captured on hardware.
-# Kept: v2.0.0 as out/rev_b/ron/sugarcoat_v2.0.0.vmprog; v1.2.2 (git 1fc2fc5) as sugarcoat_v1.2.2.vmprog.
 
 [program]
 processing_delay_clks = 84

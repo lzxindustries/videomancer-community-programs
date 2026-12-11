@@ -1,6 +1,6 @@
 # Isoline - Kinetic (v0.1.0, 2026-11-14).  Metaballs drawn as a topographic map: hypsometric tints and
 # contour lines, islands merging through saddles; the picture's luma rises as terrain.
-# See isoline.vhd, isoline.py and SUMMARY.md.
+# See isoline.vhd and isoline.py.
 
 [program]
 processing_delay_clks = 36

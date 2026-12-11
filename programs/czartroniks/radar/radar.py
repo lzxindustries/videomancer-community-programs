@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 RADAR v0.1.0 - build hook.  Writes radar_pkg.vhd next to this file (pure python: the builder runs it with the
-system python3).  The integer model (.patchbay_work/rb_radar/imodel.py) imports the same tables.
+system python3).  The integer model imports the same tables.
 
 Package contents:
   C_RD_PAL   1024 x 32  {Y, U, V, 00} phosphor colouriser: index = phosphor step (K5, 0 .. 15) * 64 + intensity

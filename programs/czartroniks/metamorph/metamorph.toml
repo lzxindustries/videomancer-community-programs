@@ -1,6 +1,6 @@
 # Metamorph - Kinetic (v0.1.0, 2026-11-14).  After M. C. Escher's "Metamorphosis II": a checkerboard whose
 # edges deform by degrees until the squares are interlocking figures; a travelling wave carries the change.
-# See metamorph.vhd, metamorph.py and SUMMARY.md.
+# See metamorph.vhd and metamorph.py.
 
 [program]
 processing_delay_clks = 44

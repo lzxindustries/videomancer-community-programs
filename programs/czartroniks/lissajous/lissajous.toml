@@ -1,7 +1,7 @@
 # Lissajous - Patchbay, 2026-11-14 (v0.1.0): an X-Y scope figure rescanned as a raster.
 # H and V ramps -> arcsine shapers -> two function generators (ratio a : b) -> difference amplifiers ->
 # window comparators (the figure) and a multiplier -> colouriser (the glow bands).
-# See lissajous.vhd, lissajous.py and SUMMARY.md.
+# See lissajous.vhd and lissajous.py.
 
 [program]
 processing_delay_clks = 36

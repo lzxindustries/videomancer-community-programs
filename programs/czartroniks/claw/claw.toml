@@ -3,7 +3,7 @@
 # An arcade claw machine seen through the glass: marquee with chasing bulbs,
 # gantry + three-prong chrome claw, a heaped pile of video-toy prizes, an
 # acrylic prize chute and the cabinet base.  v0.1.0 = proof of concept
-# (static scene + claw motion); see DESIGN.md for the roadmap.
+# (static scene + claw motion).
 
 [program]
 processing_delay_clks = 20

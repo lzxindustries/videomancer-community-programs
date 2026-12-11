@@ -84,7 +84,7 @@
 -- v2.1 (2026-10-09, diag): S9 MOIRE -- the rings XOR a half-phase copy of
 --   themselves around the outer centre (doubles the rings at rest; moire
 --   flares while the cascade has them offset).  K4 setting 2 = 4 steps
---   (v2.0.3).  Built with ROUTER1 (router2 can't close this netlist).
+--   (v2.0.3).
 --
 -- v2.0 (2026-10-09, diag -- LEAN PASS; brief: keep the look, cascade,
 --   catch-up and gradients; Zoom/Video droppable; S9 free):
@@ -97,8 +97,7 @@
 --     vblank sequencer issues one product at a time and stalls on busy.
 --     Bit-exact vs v1.9 in four 720p sims.  LINE BUDGET 15*(nreff+2)+89:
 --     HD 2009/2200, SD 839/858.  E_LINE no longer fits the image-tester's
---     fake 64-clk hblank -- sim with a 280-clk hblank copy of the tool
---     (.cascade_diag_work/vit_hb).
+--     fake 64-clk hblank -- sim with a 280-clk hblank copy of the tool.
 --   * K5 WIDTH: band balance, exact circles (every even disc's radius moves
 --     by delta = f*s; slack from the narrowest band; outer field per-parity
 --     thresholds).  Eased, deadbanded at the centre, off in Video mode.
@@ -116,7 +115,7 @@
 --   * P12 in RINGS mode = ZOOM: up to 3 octaves (x8) subtracted from K3's
 --     log-spacing -> the rings expand from the centre (clamped at 2048 px).
 --     (An exact band-WIDTH control was built first and did not fit at
---     ~101% LC; shelved in .cascade_diag_work/v18_width_shelved/.)
+--     ~101% LC.)
 --   * P12 in VIDEO mode = wave depth, 8 levels, up to 53 px (was 4 zones,
 --     18 px); delay line 32 -> 64 taps (same 2 EBR).
 --

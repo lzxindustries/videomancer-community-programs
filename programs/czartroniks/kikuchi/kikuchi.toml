@@ -1,7 +1,7 @@
 # Kikuchi - Patchbay (v0.1.0, 2026-12-04): a crystal's diffraction bands.
 # Twenty-five rotated ramps, one per plane of atoms of one rigid crystal, each feeding a narrow and a wide window
 # comparator; a mixer sums them (plus the camera's four-level luma), an edge keyer leads every pane and a
-# colourizer paints the overlap count.  See kikuchi.vhd, kikuchi.py and SUMMARY.md.
+# colourizer paints the overlap count.  See kikuchi.vhd and kikuchi.py.
 
 [program]
 processing_delay_clks = 20

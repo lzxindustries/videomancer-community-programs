@@ -2,7 +2,7 @@
 # A facet selector gives every facet of the foil a groove direction; a lamp vector (K1 / K2, circled by the K5
 # orbit) is compared with the grooves in the log domain to give the first-order wavelength; window comparators pick
 # the visible order and a stepped spectral colourizer paints it; a keyer cuts the facets and the camera, cut into
-# four tone levels, is stamped in as smooth plates.  See holofoil.vhd, holofoil.py and SUMMARY.md.
+# four tone levels, is stamped in as smooth plates.  See holofoil.vhd and holofoil.py.
 
 [program]
 processing_delay_clks = 48

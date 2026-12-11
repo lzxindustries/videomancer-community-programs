@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 SLIVER v0.1.0 (Straightedge) - build hook.  Writes sliver_pkg.vhd next to this file (pure python: the builder
-runs it with the system python3).  The integer model (.straightedge_work/rb_sliver/imodel.py) reads the same tables.
+runs it with the system python3).  The integer model reads the same tables.
 
 Package contents:
   C_SV_EXP    256 x 16   round(32768 * 2^(i/256))                 (opening angle and Drift speed are exponential)

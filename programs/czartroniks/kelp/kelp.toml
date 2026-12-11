@@ -1,6 +1,6 @@
 # Kelp v0.1.0, 2026-11-21.  A wall of swaying vertical ribbons that snake around a low-resolution copy of
 # the picture (a 64 x 64 frame store, read back smooth): the picture pushes the ribbons sideways, fattens
-# them and makes them swing further.  See kelp.vhd, kelp.py, SUMMARY.md.
+# them and makes them swing further.  See kelp.vhd and kelp.py.
 
 [program]
 processing_delay_clks = 24

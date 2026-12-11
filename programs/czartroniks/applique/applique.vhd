@@ -9,13 +9,13 @@
 -- patterned cloth: stripes, checks, plaids, houndstooth, dots, weaves, bricks,
 -- scales, chevrons and quilt blocks, drawn as two tones with an embossed edge.
 -- The geometric sibling of VENEER (organic textures): the matte pipeline is
--- VENEER's, taken over unchanged (fork of programs/ron/veneer/veneer.vhd,
+-- VENEER's, taken over unchanged (fork of veneer.vhd,
 -- 2026-11-14); the noise fields and shaping stages are replaced by a pattern
--- generator.  Read DESIGN.md first.
+-- generator.
 --
 -- v0.2.0 (2026-12-04): TONE FILTER ahead of the matte quantiser, on S11 (Off / On,
 -- default On; it replaces Angle, which is now always Straight).  Tried as
--- applique_diag and approved by Ron on hardware ("does seem to flicker a lot
+-- applique_diag and approved on hardware ("does seem to flicker a lot
 -- less, particularly with tone filter on").  On: the quantiser reads luma averaged
 -- over 8-px cells, eased down the screen per cell (one-pole, 1/4 a line, 1/2 on
 -- interlaced timings; state in one 256 x 32 block RAM) and across by two
@@ -24,7 +24,7 @@
 -- swaps texture on a noise flip of its hue); the quantiser's 1-code
 -- left-neighbour hysteresis is off.  Off = the v0.1.1 picture bit for bit.
 -- Ported from veneer_ink_diag (same matte pipeline).  Latency 84 clocks in both
--- positions.  See SUMMARY.md and TECHNIQUES.md "Filter-then-quantise camera tones".
+-- positions.
 --
 -- Controls
 --   K1   Pattern set (8): Quilt, Weave, Stripe, Check, Dots, Tile, Deco, Hatch
@@ -262,7 +262,7 @@ architecture applique of program_top is
     end function;
 
     ------------------------------------------------------------------------
-    -- ROM contents (generated: programs/ron/applique/tables.py rewrites this block)
+    -- ROM contents (generated tables)
     ------------------------------------------------------------------------
     -- TABLES BEGIN
     type t_rom16 is array (0 to 255) of std_logic_vector(15 downto 0);

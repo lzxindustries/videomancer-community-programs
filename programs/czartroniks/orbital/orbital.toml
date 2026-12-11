@@ -1,8 +1,7 @@
 # Orbital - Patchbay, 2026-11-29 (v0.1.0).  Hydrogen orbitals as a patch: a polar coordinate generator drives a
 # radial function generator (a damped wavefolder) and an angular waveshaper (Legendre lobes); their product is
 # banded on log density by a staircase colouriser, the sign of psi picks warm / cool lobes, and a second angular
-# state beats in under P12; the nodes fall through to the ground (black or paper).  See orbital.vhd, orbital.py
-# and SUMMARY.md.
+# state beats in under P12; the nodes fall through to the ground (black or paper).  See orbital.vhd and orbital.py.
 
 [program]
 processing_delay_clks = 44

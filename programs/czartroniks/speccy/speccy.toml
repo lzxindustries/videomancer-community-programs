@@ -1,6 +1,6 @@
 # Speccy (v0.1.0, 2026-11-16): incoming video redrawn as a ZX Spectrum screen.
 # Chunky square pixels, the eight Spectrum colours, ordered-dither textures and the attribute rule
-# (two colours per 8x8 cell).  See speccy.vhd and SUMMARY.md.
+# (two colours per 8x8 cell).  See speccy.vhd.
 
 [program]
 processing_delay_clks = 12

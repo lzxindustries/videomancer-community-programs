@@ -1,7 +1,7 @@
 # Limacon - Vellum (v0.1.0, 2026-11-22).  The cardioid as an envelope of circles: 24 translucent discs centred on a
 # base circle, all through one pole; their edges crowd into a cardioid, a limacon of Pascal or (Nephroid form, every
 # disc tangent to a diameter) a nephroid.  Grey counts the discs in stepped greys, Ink takes their parity.
-# See limacon.vhd, limacon.py and SUMMARY.md.
+# See limacon.vhd and limacon.py.
 
 [program]
 processing_delay_clks = 24

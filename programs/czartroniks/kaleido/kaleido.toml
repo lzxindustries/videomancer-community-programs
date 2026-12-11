@@ -1,6 +1,6 @@
 # Kaleido - Straightedge (v0.1.0, 2026-11-29).  David Brewster's kaleidoscope: three families of crisp bars tumble in
 # a mirror wedge and fold into a 2 .. 16-fold mandala (Lattice: the three-mirror chamber tiles the screen).  Black,
-# white and greys.  See kaleido.vhd, kaleido.py, SUMMARY.md.
+# white and greys.  See kaleido.vhd and kaleido.py.
 
 [program]
 processing_delay_clks = 20

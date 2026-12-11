@@ -1,6 +1,6 @@
 # Sliver - Straightedge (v0.1.0, 2026-11-17).  Long pointed triangles of light crossing the whole frame, each
 # wheeling about the gathering point at its own rate.  Black, white and greys; the camera lays a triangle
-# mosaic of flat films under them.  See sliver.vhd, sliver.py and SUMMARY.md.
+# mosaic of flat films under them.  See sliver.vhd and sliver.py.
 
 [program]
 processing_delay_clks = 20

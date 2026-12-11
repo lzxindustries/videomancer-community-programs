@@ -1,5 +1,5 @@
 # NEONSCAPE (v0.3.1, 2026-11-17).  Wireframe neon landscapes: grid floor, sun / moon, mesh mountains, city, palms,
-# car, clouds, birds, rain, stars, lake mirror, tunnel.  See neonscape.vhd, neonscape.py and SUMMARY.md.
+# car, clouds, birds, rain, stars, lake mirror, tunnel.  See neonscape.vhd and neonscape.py.
 
 [program]
 processing_delay_clks = 36

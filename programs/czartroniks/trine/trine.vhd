@@ -26,7 +26,7 @@
 --   S10 Weight   Bold / Fine   S11 Source Video / Osc
 --   P12 Turn     nests and holes: triangle -> hexagon -> turned triangle (glided)
 --
--- Sections (the integer model .vellum_work/rb_trine/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width / height, generated avid
 --   [B] CONTROLS                         switches, Depth hysteresis (the holds and glides run in [C])
 --   [C] FIELD ENGINE                     Hardline flute's microcoded engine (trine.py): holds, glides, drift,
@@ -56,6 +56,31 @@ use work.trine_pkg.all;
 use work.all;
 
 architecture trine of program_top is
+    -- Labelled knobs at program load: the firmware writes a labelled default as its label number
+    -- (0 .. N-1), while a turned knob or a preset writes a 0 .. 1023 position.  A value under N is taken
+    -- as the label number and replaced by the middle of that label's zone, (2k + 1) x 512 / N, so the
+    -- program opens on the default the screen shows.
+    function f_lbl12(v : unsigned(9 downto 0)) return unsigned is
+    begin
+        if v < 12 then
+            case to_integer(v(3 downto 0)) is
+                when 0  => return to_unsigned(42, 10);
+                when 1  => return to_unsigned(128, 10);
+                when 2  => return to_unsigned(213, 10);
+                when 3  => return to_unsigned(298, 10);
+                when 4  => return to_unsigned(384, 10);
+                when 5  => return to_unsigned(469, 10);
+                when 6  => return to_unsigned(554, 10);
+                when 7  => return to_unsigned(640, 10);
+                when 8  => return to_unsigned(725, 10);
+                when 9  => return to_unsigned(810, 10);
+                when 10 => return to_unsigned(896, 10);
+                when others => return to_unsigned(981, 10);
+            end case;
+        end if;
+        return v;
+    end function;
+    signal s_lbl3 : unsigned(9 downto 0) := (others => '0');   -- K4, label number -> zone middle
     constant C_LAT : integer := 40;   -- = processing_delay_clks
 
 
@@ -399,6 +424,13 @@ architecture trine of program_top is
 
 begin
 
+    p_lbl : process(clk)
+    begin
+        if rising_edge(clk) then
+            s_lbl3 <= f_lbl12(unsigned(registers_in(3)));
+        end if;
+    end process;
+
     ---------------------------------------------------------------------------
     -- RAMs (one write statement each; registered reads)
     ---------------------------------------------------------------------------
@@ -532,7 +564,7 @@ begin
                 -- are reached because the band lies on the entry side)
                 if z_up = '1' or z_dn = '1' then s_zn <= z_v12(13 downto 10); end if;
             end if;
-            v_k := unsigned(registers_in(3));
+            v_k := s_lbl3;
             z_v12 <= (v_k & "000") + (resize(v_k, 14) sll 2);
             v_lo := resize(s_zn & "0000000000", 14);
             v_hi := v_lo + 1120;

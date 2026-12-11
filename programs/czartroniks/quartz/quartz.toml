@@ -1,6 +1,6 @@
 # Quartz - concept round 10, 2026-12-09 (v0.1.0).  Everything bright in the picture grows a crystal down the screen:
 # one stored line of heights, each scan line the best of the three heights above it less a decay, and whichever of
-# the three won is the crystal's face.  See quartz.vhd and SUMMARY.md.
+# the three won is the crystal's face.  See quartz.vhd.
 
 [program]
 processing_delay_clks = 24

@@ -20,7 +20,7 @@
 -- (The approved design had a Fan of vanes round a hub as its default; it did not fit the HX4K next to the coating
 -- path and the sequencer, so this is the stated fallback: Louver alone, with S8 turning the rows into columns.)
 --
--- Engine (the integer model .acetate_work/rb_dichroic/imodel.py is the spec, bit for bit):
+-- Engine (the integer model is the spec, bit for bit):
 --   per field (the vblank zone): a sequencer on one serial multiplier: the glides, the knob curves (33-knot ROM
 --     lerps), the wave phase in real time, the per-field constants, the slat table (each slat's {side, angle} from
 --     the quarter-sine ROM, the slat below and above per address) and the coating table (512 entries lerped from

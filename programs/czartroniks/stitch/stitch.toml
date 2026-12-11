@@ -1,5 +1,5 @@
 # Stitch - Straightedge (v0.1.0, 2026-11-22).  Curve stitching: straight lines whose crowding draws curves.
-# Corners: four parabolas around a clear centre; Cross: hyperbolic fans.  See stitch.vhd, stitch.py, SUMMARY.md.
+# Corners: four parabolas around a clear centre; Cross: hyperbolic fans.  See stitch.vhd and stitch.py.
 
 [program]
 processing_delay_clks = 20

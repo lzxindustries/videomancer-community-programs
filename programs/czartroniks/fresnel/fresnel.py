@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 FRESNEL v0.2.0 (Hardline) - build hook.  Writes fresnel_pkg.vhd next to this file (pure python: the builder
-runs it with the system python3).  The integer model (.hardline_work/rb_fresnel/imodel.py) reads the same
+runs it with the system python3).  The integer model reads the same
 tables and runs the same microcode through run() below.
 
 Package contents:

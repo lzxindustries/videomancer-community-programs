@@ -2,7 +2,7 @@
 # Three jittered-grid dot generators are the chromatophores (small yellow sacs over orange-red over big dark
 # brown); each sac opens from a speck to a disc by its activation (a value-noise body mottle, the passing-cloud wave
 # VCO as bands or a spiral of rings, the flash wave, the aperture-corrected camera).  Pigment is a dye in the log
-# domain over a skin of thin-film iridophores and white leucophore spots.  See cuttle.vhd, cuttle.py, SUMMARY.txt.
+# domain over a skin of thin-film iridophores and white leucophore spots.  See cuttle.vhd and cuttle.py.
 
 [program]
 processing_delay_clks = 64

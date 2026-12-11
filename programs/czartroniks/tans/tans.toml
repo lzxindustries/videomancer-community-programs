@@ -1,6 +1,6 @@
 # Tans - Straightedge (v0.1.0, 2026-11-22).  The seven tans of the tangram, each its own flat grey, assembled
 # into a square or a silhouette with hairline seams; every few seconds they glide and turn into the next figure.
-# Black, white and greys; the camera posterises the subject inside the pieces.  See tans.vhd, tans.py, SUMMARY.md.
+# Black, white and greys; the camera posterises the subject inside the pieces.  See tans.vhd and tans.py.
 
 [program]
 processing_delay_clks = 28

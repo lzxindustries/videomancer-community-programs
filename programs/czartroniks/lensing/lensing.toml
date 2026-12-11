@@ -1,6 +1,6 @@
 # Lensing - Hardline (v0.1.0, 2026-11-29).  A full-screen checkerboard seen through a gravitational lens: the
 # cells stretch into an Einstein ring of arcs round an invisible mass, an inverted image of the checker inside.
-# See lensing.vhd, lensing.py and SUMMARY.md.
+# See lensing.vhd and lensing.py.
 
 [program]
 processing_delay_clks = 52

@@ -1,6 +1,6 @@
 # Tumbler - Kinetic, 2026-11-14.
 # The tumbling-blocks tiling: cubes of three rhombi whose three tones rotate with each cube's light angle.
-# See tumbler.vhd, tumbler.py and SUMMARY.md.
+# See tumbler.vhd and tumbler.py.
 
 [program]
 processing_delay_clks = 32

@@ -36,7 +36,7 @@
 -- Chassis from riley.vhd ([A] timing and virtual coordinates, [B] controls, the per-field sequencer's
 -- serial multiplier, [D] source field, [F] output conditioning); the wave engine is reduced to first-order
 -- DDAs (two along the line, two down the screen, all counting down from positive start values) and the
--- geometry is new.  The integer model .kinetic_work/rb_metamorph/imodel.py mirrors every stage.
+-- geometry is new.  The integer model mirrors every stage.
 -- Stage numbering as in riley: a register "at stage S" holds pixel n at T + S + n (T = the g_start clock).
 --   5, 6 theta   7 .. 11 wave -> Depth table   12, 13 A   14, 15 A * f (hi / lo partial products)   16 X', Y'
 --   17 .. 19 gradients, edge distances   20 .. 22 distance in 1/8 px   23 soft bits, outline
@@ -46,7 +46,7 @@
 -- Colours in the hardware convention (u = Cr, v = Cb).
 
 -- K6 camera pass 2026-11-15: K6 = Camera (camera strength, new); K5 = Colour (was K6); K5 Spread fixed at 420 (C_KFIX_5).
--- 2026-11-15: K6 camera top +25 % (Ron)
+-- 2026-11-15: K6 camera top +25 %
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

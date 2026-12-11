@@ -4,8 +4,8 @@
 -- This file is part of Videomancer Community Programs.
 -- See LICENSE file in the repository root for full license text.
 --
--- VENEER_INK -- STAMPED COPY of programs/ron/veneer/veneer.vhd (variants.py);
--- edit the master, not this file.
+-- VENEER_INK -- STAMPED COPY of veneer.vhd (the VENEER program); only the
+-- BUILD CONFIGURATION constants differ.
 -- VENEER -- re-renders video as flat matte regions (luma levels x chroma
 -- classes, cleaned by mode filters) and fills them.  Two builds of this file:
 --
@@ -19,8 +19,7 @@
 --
 -- The matte pipeline is ~62% of the HX4K, the texture machinery ~30% and the
 -- two fine-line layers ~25%, so one bitstream cannot hold both; variants.py
--- stamps the build constants below.  Built from the FLATLINE proof of concept;
--- read DESIGN.md first.
+-- stamps the build constants below.  Built from the FLATLINE proof of concept.
 --
 -- Controls            VENEER                         VENEER INK
 --   K1                Texture set (8)                Palette (8)
@@ -56,8 +55,8 @@ use work.all;
 architecture veneer of program_top is
 
     ------------------------------------------------------------------------
-    -- BUILD CONFIGURATION (stamped per variant by variants.py; edit the master
-    -- in programs/ron/veneer/ and restamp)
+    -- BUILD CONFIGURATION (stamped per variant: VENEER and VENEER INK share
+    -- this file and differ only here)
     ------------------------------------------------------------------------
     constant C_VARIANT      : string  := "I";      -- T = VENEER (texture), I = VENEER INK
     constant C_HAS_OUTLINE  : boolean := true;    -- region outline layer
@@ -223,7 +222,7 @@ architecture veneer of program_top is
     end function;
 
     ------------------------------------------------------------------------
-    -- ROM contents (generated: programs/ron/veneer/tables.py rewrites this block)
+    -- ROM contents (generated tables)
     ------------------------------------------------------------------------
     -- TABLES BEGIN
     type t_rom16 is array (0 to 255) of std_logic_vector(15 downto 0);

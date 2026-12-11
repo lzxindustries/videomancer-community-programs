@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 DICHROIC v0.1.0 (Acetate) - build hook.  Writes dichroic_pkg.vhd next to this file (pure python, run by the builder
-with the system python3).  The integer model (.acetate_work/rb_dichroic/imodel.py) imports this file for the same
+with the system python3).  The integer model imports this file for the same
 tables, so the model and the RTL read one set of numbers.
 
 Tables

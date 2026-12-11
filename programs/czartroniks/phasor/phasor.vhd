@@ -62,7 +62,7 @@ architecture phasor of program_top is
 
     constant C_PROCESSING_DELAY_CLKS : natural := 112;
 
-    -- Alignment (see the cycle plan in SUMMARY.md). "cN" = a register that
+    -- Alignment. "cN" = a register that
     -- holds pixel k N clocks after data_in carried it.
     constant C_N_B1 : natural := 78;   -- band-1 ring          c10 -> c90
     constant C_R_B2 : natural := 15;   -- band-2 ring, in 1/4-rate ticks

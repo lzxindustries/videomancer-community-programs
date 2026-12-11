@@ -45,10 +45,10 @@
 -- One latency (C_LAT = 42) in every mode.  Colours in the hardware convention (u = Cr, v = Cb).
 
 -- K6 camera pass 2026-11-15: K6 = Camera (camera strength, new); K5 = Colour (was K6); K5 Spread fixed at 354 (C_KFIX_5).
--- 2026-11-15: K6 camera top +25 % (Ron)
--- v0.2.1 2026-12-05 (Ron: camera cells flickering at K4 100 %): per-cell hysteresis on the held luma (block RAM by
+-- 2026-11-15: K6 camera top +25 %
+-- v0.2.1 2026-12-05 (camera cells flickering at K4 100 %): per-cell hysteresis on the held luma (block RAM by
 --        row and column, margin 3 = about 1 % luma); same latency.
--- v0.2.0 2026-11-23 (Ron): K4 Rate -> Contrast (the old K6 contrast law, now its own knob); K6 = threshold strength.
+-- v0.2.0 2026-11-23: K4 Rate -> Contrast (the old K6 contrast law, now its own knob); K6 = threshold strength.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

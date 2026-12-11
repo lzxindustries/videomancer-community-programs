@@ -3,7 +3,7 @@
 # at the edges, each band turned a little more than the one inside, so the nest whirls (nautilus whorls,
 # rose windows, Vasarely's polygon spirals).  P12 Evolve: one shape everywhere -> the default metamorphosis
 # -> a steep one with a doubled twist.  K5 Drift streams the bands out of (or into) the centre.  The camera
-# never shows; its luma bends the bands.  See whorl.vhd and SUMMARY.md.
+# never shows; its luma bends the bands.  See whorl.vhd.
 
 [program]
 processing_delay_clks = 44

@@ -31,7 +31,7 @@
 --   S10 Weight   Bold / Fine   S11 Source Video / Osc
 --   P12 Shatter  how far the triangles have broken (glided)
 --
--- Sections (the integer model .straightedge_work/rb_splinter/imodel.py mirrors each one):
+-- Sections (the integer model mirrors each one):
 --   [A] TIMING AND VIRTUAL COORDINATES   timing-ID steps, vblank zone, width / height, generated avid
 --   [B] CONTROLS                         switches latched per field (the holds and glides run in [C])
 --   [C] FIELD ENGINE                     Hardline flute's microcoded engine (splinter.py): holds, glides,

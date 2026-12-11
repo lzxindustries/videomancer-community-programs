@@ -4,7 +4,7 @@
 --
 -- One self-contained file: drop it into a program folder and use
 -- work.motion_key_pkg.all. Package constants mirror
--- programs/ron/wake/model/wake_model.py (the golden model); change both together.
+-- the golden Python model of the program; change both together.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -196,8 +196,6 @@ end package body motion_key_pkg;
 --   the finalizer's one read per cell takes a free cycle. Single-buffered
 --   in-place update; rows mix updates N and N-1 for one frame (accepted).
 --   REF/MGRID writes: finalizer only; MGRID writes wait while the renderer reads.
---
--- RESOURCES: see programs/ron/wake/PROGRESS.md (measured per build).
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

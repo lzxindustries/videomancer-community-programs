@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 KIKUCHI v0.1.0 (Patchbay) - build hook.  Writes kikuchi_pkg.vhd next to this file (pure python: the builder runs
-it with the system python3).  The integer model (.patchbay_work/rb_kikuchi/imodel.py) imports this file and runs
+it with the system python3).  The integer model imports this file and runs
 the same microprogram through emulate(), so the per-field arithmetic has one source.
 
 Package contents:
@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 # ---------------------------------------------------------------------------------------------------------
-# lattices (as in the concept prototype .ideas_work/src/kikuchi.py, same order)
+# lattices (as in the concept prototype, same order)
 # ---------------------------------------------------------------------------------------------------------
 def _norm(v):
     m = math.sqrt(sum(a * a for a in v))

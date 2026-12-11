@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 TANS v0.1.0 (Straightedge) - build hook.  Writes tans_pkg.vhd next to this file (pure python: the builder runs it
-with the system python3).  The integer model (.straightedge_work/rb_tans/imodel.py) imports this file and runs the
+with the system python3).  The integer model imports this file and runs the
 same per-field microprogram through emulate(), so the per-field arithmetic has one source.
 
 Package contents (block-RAM ROMs):

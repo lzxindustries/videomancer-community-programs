@@ -5,12 +5,11 @@
 # interlace field order and the Video wave depth follow the screen height
 # (1080p bit-identical); 720p caps the modelled rings at 100 (line budget).
 # v2.1.2 (2026-10-10, finalized; developed + HW-verified as cascade_diag).
-# BUILD: ROUTER1; shipped seeds HD Analog 1 / HD HDMI 5 / HD Dual 1 / SD 1
-# (HD HDMI video is placement-sensitive -- A/B on hardware after any change).
+# BUILD: HD HDMI video is placement-sensitive (A/B on hardware after any
+# change); the [firmware] seed at the end is the one the release was built with.
 # v1.7 = Tier-1 finalization (developed + HW-verified as cascade_diag):
 # studio-range ring luma, blanking gate in both modes, dead smooth-fade path
-# removed, K5/K6 dropped.  BUILD NOTE: HD HDMI video is placement-sensitive --
-# ship router2 HD HDMI seed 2 (see SUMMARY.md), never router1.
+# removed, K5/K6 dropped.
 #
 # Move the centre (K1/K2) and the innermost circle leads; each outer ring holds
 # until the one inside reaches it, then is pushed rigidly outward -- the rings

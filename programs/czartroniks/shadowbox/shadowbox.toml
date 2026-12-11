@@ -2,7 +2,7 @@
 # The low-passed, auto-ranged luma is cut by a comparator bank into 2 .. 8 sheets; each sheet throws a cast shadow
 # (a running max carried down from the line above) on the sheets below it, away from a lamp swinging across the
 # top of the frame, and catches the lamp on its cut edge.  K6 mixes the camera into slow paper hills (sun and sea);
-# S8 Back turns the frame into a lightbox.  See shadowbox.vhd, shadowbox.py and SUMMARY.txt.
+# S8 Back turns the frame into a lightbox.  See shadowbox.vhd and shadowbox.py.
 
 [program]
 processing_delay_clks = 24

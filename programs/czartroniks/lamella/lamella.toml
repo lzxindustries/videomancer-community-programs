@@ -17,7 +17,7 @@ program_type = "processing"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"
 description = "Picture redrawn as a wall of glossy metal tiles: lensed, rimmed, stair-stepped columns; metal palettes, brushed grain."
-url = "https://github.com/lzxindustries/videomancer-sdk"
+url = "https://github.com/lzxindustries/videomancer-community-programs"
 
 # --- Rotary Potentiometers (Knobs 1-6) ---
 

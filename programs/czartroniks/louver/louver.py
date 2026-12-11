@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 LOUVER v0.1.0 - build hook.  Writes louver_pkg.vhd next to this file (pure python: the builder runs it with the
-system python3).  The integer model (.kinetic_work/rb_louver/imodel.py) imports the same table functions.
+system python3).  The integer model imports the same table functions.
 
 Package contents:
   C_LV_EXP2  256 x 16   round(32768 * 2^(i/256))                      (pitch, 1 / pitch, rate)
@@ -23,7 +23,7 @@ LIGHT = 0.07            # light direction, turns from the viewer
 AMB, DIF = 0.42, 0.58   # shade = AMB + DIF * |cos(angle - LIGHT)|
 GL_T, GL_MAX = 0.99, 15  # glint: |cos| above GL_T ramps to GL_MAX / 16 accent
 
-# The 16 shared Kinetic palettes (.kinetic_work/tools/kpalette.py): label, ground, A, B, accent
+# The 16 shared Kinetic palettes: label, ground, A, B, accent
 PALETTES = [
     ("Ink",        "#0E0E10", "#F2EFE6", "#8C8C8C", "#E23B2E"),
     ("Paper",      "#F2EFE6", "#141414", "#9A9A94", "#1F4E9E"),
