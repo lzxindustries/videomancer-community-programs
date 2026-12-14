@@ -40,9 +40,15 @@
 --   16-entry palette (Spectrum / Ember / Ice / Mono) built continuously by
 --   the sequential HSV converter, with a per-state matte key.
 --
---   Video Inject (S3) is a hard luma key at Inject Level, pixelated to the
---   grid: each cell takes the video at its top-left pixel. Keyed cells are
---   stamped alive every generation and shown as the pixelated video.
+--   Video Inject (P3) is a hard luma key at 1023 - P3 (0 = off), pixelated
+--   to the grid: each cell takes the video at its top-left pixel. Keyed
+--   cells are stamped alive every generation and shown as the pixelated
+--   video.
+--
+--   Invert (S3) reverses the palette and matte key over the states, on the
+--   display only: dead cells get the alive colour, alive cells go black and
+--   the dying states run from dark to bright. In Cyclic mode the order of
+--   the states is reversed. Keyed video is shown as it is.
 --
 -- Resources:
 --   Frame RAM 5376 x 16 (21 BRAM; 5184 used), column cache 256 x 16 (1 BRAM),
@@ -61,13 +67,13 @@
 -- Parameters:
 --   Pot 1  (registers_in(0))    : Rule          (16 presets per mode, P1 >> 6)
 --   Pot 2  (registers_in(1))    : Speed         (< 16 frozen, else 1 gen per 16 - P2>>6 frames)
---   Pot 3  (registers_in(2))    : Inject Level  (hard key luma threshold)
+--   Pot 3  (registers_in(2))    : Video Inject  (0 = off; luma > 1023 - P3 stamps + shows keyed video)
 --   Pot 4  (registers_in(3))    : Cell Size     (x1 / x2 / x4 / x8: grid 192x108 down to 24x13)
 --   Pot 5  (registers_in(4))    : Hue
 --   Pot 6  (registers_in(5))    : Palette       (Spectrum / Ember / Ice / Mono)
 --   Tog 7  (registers_in(6)(0)) : Reseed        (Run / Hold)
 --   Tog 8  (registers_in(6)(1)) : Mode          (Generations / Cyclic)
---   Tog 9  (registers_in(6)(2)) : Video Inject  (stamp + show keyed video)
+--   Tog 9  (registers_in(6)(2)) : Invert        (Off / On: reverses the state colours and matte key)
 --   Tog 10 (registers_in(6)(3)) : Output        (Colour / Matte)
 --   Tog 11 (registers_in(6)(4)) : Bypass
 --   Fader  (registers_in(7))    : Seed Density  (reseed fill, 0..100 %)
@@ -195,7 +201,7 @@ architecture generations of program_top is
     signal s_hue       : unsigned(9 downto 0) := (others => '0');
     signal s_pal_sel   : unsigned(1 downto 0) := "00";
     signal s_reseed    : std_logic := '0';
-    signal s_inject    : std_logic := '0';
+    signal s_invert    : std_logic := '0';
     signal s_matte     : std_logic := '0';
     signal s_bypass    : std_logic := '0';
     signal s_fill      : unsigned(15 downto 0) := to_unsigned(19661, 16);  -- reseed density (fader)
@@ -410,13 +416,14 @@ begin
             s_ct <= C_CYC_T(v_i);
             s_vn <= C_CYC_VN(v_i);
             s_speed     <= unsigned(registers_in(1));
-            s_thr       <= unsigned(registers_in(2));
+            -- inject threshold: P3 0 = none (luma never > 1023), 100 % = all
+            s_thr       <= not unsigned(registers_in(2));
             s_noise_thr <= (others => '0');            -- noise removed (P4 is Cell Size)
             s_k         <= unsigned(registers_in(3)(9 downto 8));
             s_hue     <= unsigned(registers_in(4));
             s_pal_sel <= unsigned(registers_in(5)(9 downto 8));
             s_reseed  <= registers_in(6)(0);
-            s_inject  <= registers_in(6)(2);
+            s_invert  <= registers_in(6)(2);
             s_matte   <= registers_in(6)(3);
             s_bypass  <= registers_in(6)(4);
             s_fill <= unsigned(registers_in(7)) & "000000";
@@ -835,7 +842,7 @@ begin
                 s_e_t      <= v_t;
                 s_e_go     <= '1';
                 s_e_y      <= lum(s_d(2));
-                if s_inject = '1' and lum(s_d(2)) > s_thr then
+                if lum(s_d(2)) > s_thr then
                     s_e_inj <= '1';
                 else
                     s_e_inj <= '0';
@@ -941,6 +948,8 @@ begin
     -- ========================================================================
     -- Palette feed: per state, palette position u (0 = fresh / alive,
     -- 255 = oldest) and matte key, then HSV for the selected palette.
+    -- Invert gives state i the entry of state (1 - i) mod C, or C - 1 - i in
+    -- Cyclic mode.
     --   Spectrum: h + 300deg u, s .85, v 1 - .25u
     --   Ember   : h - 55deg u,  s .45 + .5u, v 1 - .78u
     --   Ice     : h + 40deg u,  s .25 + .6u, v 1 - .6u
@@ -960,15 +969,15 @@ begin
             if s_cyclic = '1' then
                 s_fa1_kind <= "11";
                 s_fa1_r    <= C_RC(to_integer(s_c));
-                s_fa1_mul  <= resize(v_i, 5);
-            elsif v_i = 0 then
+                if s_invert = '1' then s_fa1_mul <= s_c - 1 - v_i; else s_fa1_mul <= resize(v_i, 5); end if;
+            elsif v_i(3 downto 1) = "000" and v_i(0) = s_invert then
                 s_fa1_kind <= "00";
-            elsif v_i = 1 then
+            elsif v_i(3 downto 1) = "000" then
                 s_fa1_kind <= "01";
             else
                 s_fa1_kind <= "10";
                 s_fa1_r    <= C_RG(to_integer(s_c));
-                s_fa1_mul  <= resize(v_i - 1, 5);
+                if s_invert = '1' then s_fa1_mul <= s_c - v_i; else s_fa1_mul <= resize(v_i - 1, 5); end if;
             end if;
 
             -- stage A2: palette position u (clamped), cyclic key
@@ -1111,7 +1120,7 @@ begin
                 s_wet_v <= s_cv6;
             end if;
             -- keyed cells show the pixelated video
-            if s_inject = '1' and s_vid6(30) = '1' then
+            if s_vid6(30) = '1' then
                 s_wet_y <= unsigned(s_vid6(29 downto 20));
                 s_wet_u <= unsigned(s_vid6(19 downto 10));
                 s_wet_v <= unsigned(s_vid6(9 downto 0));

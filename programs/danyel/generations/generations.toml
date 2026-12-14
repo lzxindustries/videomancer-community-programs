@@ -45,15 +45,16 @@ display_max_value = 100
 initial_value = 1000
 suffix_label = "%"
 
-# Hard luma key for Video Inject (S3): cells brighter than this show the
-# pixelated video and are stamped alive every generation.
+# Video Inject: 0 = off; higher lets darker video key cells (luma above
+# 1023 - P3). Keyed cells show the pixelated video and are stamped alive every
+# generation. 100 % = all video above black.
 [[parameter]]
 parameter_id = "rotary_potentiometer_3"
-name_label = "Inject Level"
+name_label = "Video Inject"
 control_mode = "linear"
 display_min_value = 0
 display_max_value = 100
-initial_value = 700
+initial_value = 0
 suffix_label = "%"
 
 # Cell size: x1 = 192x108 grid (10 px cells at 1080), x2 = 96x54, x4 = 48x27, x8 = 24x13.
@@ -98,9 +99,11 @@ name_label = "Mode"
 value_labels = ["Generations", "Cyclic"]
 initial_value_label = "Generations"
 
+# Invert reverses the state colours and the matte: dead cells get the alive
+# colour, alive cells go black. Cyclic mode: reverses the order of the states.
 [[parameter]]
 parameter_id = "toggle_switch_9"
-name_label = "Video Inject"
+name_label = "Invert"
 value_labels = ["Off", "On"]
 initial_value_label = "Off"
 

@@ -64,13 +64,15 @@ name_label = "Hue"
 control_mode = "polar_degs_360"
 initial_value = 610
 
+# Video Inject: 0 = off; higher lets darker video flip cells (luma above
+# 1023 - P6). 100 % = all video above black.
 [[parameter]]
 parameter_id = "rotary_potentiometer_6"
-name_label = "Inject Level"
+name_label = "Video Inject"
 control_mode = "linear"
 display_min_value = 0
 display_max_value = 100
-initial_value = 700
+initial_value = 0
 suffix_label = "%"
 
 [[parameter]]
@@ -96,9 +98,11 @@ name_label = "Rain"
 value_labels = ["Off", "On"]
 initial_value_label = "Off"
 
+# Invert shows the dead cells, in the colour of their neighbourhood (or as the
+# matte), and makes the live ones black.
 [[parameter]]
 parameter_id = "toggle_switch_9"
-name_label = "Video Inject"
+name_label = "Invert"
 value_labels = ["Off", "On"]
 initial_value_label = "Off"
 

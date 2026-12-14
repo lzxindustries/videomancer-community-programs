@@ -38,13 +38,15 @@ display_max_value = 100
 initial_value = 1000
 suffix_label = "%"
 
+# Video Inject: 0 = off; higher lets darker video seed cells (luma above
+# 1023 - P3; 1 in 8 of them is born each generation). 100 % = all video above black.
 [[parameter]]
 parameter_id = "rotary_potentiometer_3"
-name_label = "Inject Level"
+name_label = "Video Inject"
 control_mode = "linear"
 display_min_value = 0
 display_max_value = 100
-initial_value = 700
+initial_value = 0
 suffix_label = "%"
 
 [[parameter]]
@@ -93,9 +95,10 @@ name_label = "Invert"
 value_labels = ["Off", "On"]
 initial_value_label = "Off"
 
+# Mirror shows the left half of the grid flipped on the right half.
 [[parameter]]
 parameter_id = "toggle_switch_9"
-name_label = "Video Inject"
+name_label = "Mirror"
 value_labels = ["Off", "On"]
 initial_value_label = "Off"
 

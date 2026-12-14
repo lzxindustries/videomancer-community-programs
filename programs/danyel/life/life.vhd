@@ -43,8 +43,13 @@
 --   field's vsync ends inside active video; that field waits for its
 --   real first line and the other one runs the generation.
 --
+--   Mirror (S3) shows the left half of the grid flipped on the right half.
+--   It only changes the display, which reads its own copy of the column
+--   cache; the grid keeps running in full underneath.
+--
 -- Resources:
---   Frame RAM 3600 x 16 (15 BRAM), column cache 320 x 4 (1 BRAM),
+--   Frame RAM 3600 x 16 (15 BRAM), column cache 320 x 4 and
+--   its display copy (1 BRAM each),
 --   ca_hsv_seq, lfsr16
 --
 -- Pipeline (C_PROCESSING_DELAY_CLKS = 8), display path:
@@ -59,13 +64,13 @@
 -- Parameters:
 --   Pot 1  (registers_in(0))    : Rule          (16 presets, P1 >> 6)
 --   Pot 2  (registers_in(1))    : Speed         (< 16 frozen, else 1 gen per 16 - P2>>6 frames)
---   Pot 3  (registers_in(2))    : Inject Level  (luma threshold)
+--   Pot 3  (registers_in(2))    : Video Inject  (0 = off; 1 in 8 cells with luma > 1023 - P3 is born)
 --   Pot 4  (registers_in(3))    : Noise         (random births per generation)
 --   Pot 5  (registers_in(4))    : Hue
 --   Pot 6  (registers_in(5))    : Cell Gap
 --   Tog 7  (registers_in(6)(0)) : Reseed        (Run / Hold)
 --   Tog 8  (registers_in(6)(1)) : Invert
---   Tog 9  (registers_in(6)(2)) : Video Inject  (sparkle: 1 in 8 bright cells born)
+--   Tog 9  (registers_in(6)(2)) : Mirror        (Off / On: right half shows the left half flipped)
 --   Tog 10 (registers_in(6)(3)) : Output        (Colour / Matte)
 --   Tog 11 (registers_in(6)(4)) : Bypass
 --   Fader  (registers_in(7))    : Seed Density  (reseed fill, 0..100 %)
@@ -152,7 +157,7 @@ architecture life of program_top is
     signal s_gap_pot   : unsigned(9 downto 0) := (others => '0');
     signal s_reseed    : std_logic := '0';
     signal s_invert    : std_logic := '0';
-    signal s_inject    : std_logic := '0';
+    signal s_mirror    : std_logic := '0';
     signal s_matte     : std_logic := '0';
     signal s_bypass    : std_logic := '0';
     signal s_fill      : unsigned(15 downto 0) := to_unsigned(19661, 16);  -- reseed density (fader)
@@ -254,6 +259,10 @@ architecture life of program_top is
     signal s_cache  : t_cache := (others => (others => '0'));
     signal s_c_ra   : unsigned(8 downto 0) := (others => '0');
     signal s_c_rd   : std_logic_vector(3 downto 0) := (others => '0');
+    -- same contents, read by the display only (mirrored address)
+    signal s_dcache : t_cache := (others => (others => '0'));
+    signal s_dc_ra  : unsigned(8 downto 0) := (others => '0');
+    signal s_dc_rd  : std_logic_vector(3 downto 0) := (others => '0');
     signal s_c_we   : std_logic;
     signal s_c_wa   : unsigned(8 downto 0);
     signal s_c_wd   : std_logic_vector(3 downto 0);
@@ -326,7 +335,8 @@ begin
             s_bmask     <= C_BIRTH(to_integer(s_rule_i));
             s_smask     <= C_SURVIVE(to_integer(s_rule_i));
             s_speed     <= unsigned(registers_in(1));
-            s_thr       <= unsigned(registers_in(2));
+            -- inject threshold: P3 0 = none (luma never > 1023), 100 % = all
+            s_thr       <= not unsigned(registers_in(2));
             s_noise_pot <= unsigned(registers_in(3));
             v_sq        := s_noise_pot * s_noise_pot;
             if s_noise_pot < 8 then
@@ -338,7 +348,7 @@ begin
             s_gap_pot   <= unsigned(registers_in(5));
             s_reseed    <= registers_in(6)(0);
             s_invert    <= registers_in(6)(1);
-            s_inject    <= registers_in(6)(2);
+            s_mirror    <= registers_in(6)(2);
             s_matte     <= registers_in(6)(3);
             s_bypass    <= registers_in(6)(4);
             s_fill <= unsigned(registers_in(7)) & "000000";
@@ -605,6 +615,23 @@ begin
         end if;
     end process p_cache;
 
+    -- Display copy. Bank cur is complete before its row's first line and is
+    -- not written while the row is on screen, so any column can be read.
+    p_dcache : process(clk)
+    begin
+        if rising_edge(clk) then
+            if s_c_we = '1' then
+                s_dcache(to_integer(s_c_wa)) <= s_c_wd;
+            end if;
+            s_dc_rd <= s_dcache(to_integer(s_dc_ra));
+            if s_mirror = '1' and s1_x >= C_COLS / 2 then
+                s_dc_ra <= to_unsigned(C_COLS - 1, 9) - s1_x;
+            else
+                s_dc_ra <= s1_x;
+            end if;
+        end if;
+    end process p_dcache;
+
     -- ========================================================================
     -- Sequencer: cache read address, frame RAM reads (hblank prefetch,
     -- word streaming), and the vertical-blank cache preload.
@@ -769,7 +796,7 @@ begin
                 s_e_cnt   <= v_sum;
                 s_e_alive <= s_colM(1);
                 s_e_go    <= '1';
-                if s_inject = '1' and lum(s_d(2)) > s_thr then
+                if lum(s_d(2)) > s_thr then
                     s_e_inj <= '1';
                 else
                     s_e_inj <= '0';
@@ -842,7 +869,7 @@ begin
         variable v_on : std_logic;
     begin
         if rising_edge(clk) then
-            s_cell4 <= s_c_rd(to_integer(s_l_bc));
+            s_cell4 <= s_dc_rd(to_integer(s_l_bc));
             v_on := s_cell4 xor s_invert;
             if s_gapx3 = '1' or s_l_gapy = '1' or v_on = '0' then
                 s_wet_y <= (others => '0');

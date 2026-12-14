@@ -79,10 +79,10 @@
 --   Pot 3  (registers_in(2))    : Scroll        (P3 >> 5 quarter rows / frame)
 --   Pot 4  (registers_in(3))    : Inject Size   (depth = P4 >> 4; multiple = 1 + (luma >> 4) x depth >> 9)
 --   Pot 5  (registers_in(4))    : Hue
---   Pot 6  (registers_in(5))    : Inject Level  (luma threshold)
+--   Pot 6  (registers_in(5))    : Video Inject  (0 = off; luma > 1023 - P6 flips new cells)
 --   Tog 7  (registers_in(6)(0)) : Reseed        (Run / Hold)
 --   Tog 8  (registers_in(6)(1)) : Rain          (also the seed: Off = single centre cell, On = random 50 %)
---   Tog 9  (registers_in(6)(2)) : Video Inject
+--   Tog 9  (registers_in(6)(2)) : Invert        (Off / On: shows the dead cells instead of the live ones)
 --   Tog 10 (registers_in(6)(3)) : Output        (Colour / Matte)
 --   Tog 11 (registers_in(6)(4)) : Bypass
 --   Fader  (registers_in(7))    : Mix
@@ -137,10 +137,10 @@ architecture elementary of program_top is
     signal s_speed     : unsigned(4 downto 0) := (others => '0');
     signal s_depth     : unsigned(5 downto 0) := (others => '0');
     signal s_hue       : unsigned(9 downto 0) := (others => '0');
-    signal s_thr       : unsigned(9 downto 0) := (others => '0');
+    signal s_thr       : unsigned(9 downto 0) := (others => '1');
     signal s_reseed    : std_logic := '0';
     signal s_rain      : std_logic := '0';
-    signal s_inject    : std_logic := '0';
+    signal s_invert    : std_logic := '0';
     signal s_matte     : std_logic := '0';
     signal s_bypass    : std_logic := '0';
     signal s_mix       : unsigned(9 downto 0) := (others => '1');
@@ -343,10 +343,11 @@ begin
             s_speed    <= unsigned(registers_in(2)(9 downto 5));
             s_depth    <= unsigned(registers_in(3)(9 downto 4));
             s_hue      <= unsigned(registers_in(4));
-            s_thr      <= unsigned(registers_in(5));
+            -- inject threshold: P6 0 = none (luma never > 1023), 100 % = all
+            s_thr      <= not unsigned(registers_in(5));
             s_reseed   <= registers_in(6)(0);
             s_rain     <= registers_in(6)(1);
-            s_inject   <= registers_in(6)(2);
+            s_invert   <= registers_in(6)(2);
             s_matte    <= registers_in(6)(3);
             s_bypass   <= registers_in(6)(4);
             s_mix      <= unsigned(registers_in(7));
@@ -678,7 +679,7 @@ begin
             v_d     := '0';
             v_pat   := "000";
             v_x     := (others => '0');
-            if s_inject = '1' and lum(s_d(2)) > s_thr then v_inj := '1'; else v_inj := '0'; end if;
+            if lum(s_d(2)) > s_thr then v_inj := '1'; else v_inj := '0'; end if;
 
             if s_tick3 = '1' then
                 v_shift := true;
@@ -908,7 +909,7 @@ begin
         if rising_edge(clk) then
             s_cell4 <= s_row_rdata;
             v_i := to_integer(unsigned(s_cell4(2 downto 0)));
-            if s_cell4(3) = '0' then
+            if (s_cell4(3) xor s_invert) = '0' then
                 s_wet_y <= (others => '0');
                 s_wet_u <= C_CBLK;
                 s_wet_v <= C_CBLK;
