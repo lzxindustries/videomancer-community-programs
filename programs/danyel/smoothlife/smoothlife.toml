@@ -15,6 +15,7 @@ program_type = "processing"
 description = "SmoothLife continuous cellular automaton, 240x135 grid, outline key, Disturb, 4 palettes, Breathe LFO"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"
+supported_timings = ["ntsc", "pal", "480p", "576p"]
 url = "https://github.com/lzxindustries/videomancer-sdk"
 
 [[parameter]]
