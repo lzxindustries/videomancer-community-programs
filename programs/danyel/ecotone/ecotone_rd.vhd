@@ -18,7 +18,8 @@
 -- along with this program. If not, see <https://www.gnu.org/licenses/>.
 --
 -- Overview:
---   Gray-Scott reaction-diffusion ("Waves" regime, F = 0.014, k = 0.045) on a
+--   Gray-Scott reaction-diffusion ("Waves" regime, F = 0.014, k = 0.045, or
+--   with i_mitosis the "Mitosis" regime, F = 0.0366, k = 0.0649) on a
 --   120 x 68 grid (120 x 51 in SD HDMI, SD Dual and SD Standalone, see
 --   ecotone_pkg), 6 bits per species, held in block RAM.
 --
@@ -35,13 +36,19 @@
 --     u'    = u + lapU - uvv + ((57 * (65535 - u)) >> 12)       + dither
 --     v'    = v + (lapV >> 1) + uvv - ((242 * V) >> 2)          + dither
 --     U', V' = clamp(u', v', 0, 65535) >> 10
---   F and F + k are 12-bit fixed point (57 / 4096, 242 / 4096). Dither adds 10
+--   F and F + k are 12-bit fixed point (57 / 4096, 242 / 4096; mitosis
+--   150 / 4096, 416 / 4096). Dither adds 10
 --   random LSBs from an xorshift32 generator so updates smaller than one stored
 --   step still accumulate; without it the reaction dies at 6 bits.
 --
 --   Steps per frame come from i_speed (1/256 step per unit, up to ~4).
 --   Drops of fresh reagent (U = 31, V = 15..22, radius 2..4) land with a per-
 --   frame probability set by i_disturb. A reseed clears the grid and drops 40.
+--
+--   Video writes (i_vw_*) set one cell's V (and U = 63 for a wall: fresh
+--   substrate and no reagent, so nothing reacts in it but it feeds the cells
+--   around it); they take the write port on clocks the engine leaves it free,
+--   so they land during steps too and simply become part of the field.
 --
 --   The V read port is shared with the display: when i_disp_req is high the
 --   display address wins and o_disp_v returns V one clock later; the engine
@@ -70,9 +77,17 @@ entity ecotone_rd is
         i_speed       : in  unsigned(9 downto 0);
         i_disturb     : in  unsigned(9 downto 0);
         i_reseed      : in  std_logic;
+        i_mitosis     : in  std_logic := '0';   -- '1': mitosis regime (bubbles that divide)
         i_disp_req    : in  std_logic;
         i_disp_addr   : in  unsigned(12 downto 0);
         o_disp_v      : out unsigned(5 downto 0);
+        -- video writes for one cell, done on the next clock the engine is not
+        -- writing; a request while one is waiting is ignored. Wall: U = 63 and
+        -- V = i_vw_v; otherwise V only.
+        i_vw_req      : in  std_logic := '0';
+        i_vw_addr     : in  unsigned(12 downto 0) := (others => '0');
+        i_vw_v        : in  std_logic_vector(5 downto 0) := (others => '0');
+        i_vw_wall     : in  std_logic := '0';
         -- verification only: leave unconnected (synthesis removes it)
         i_dbg_addr    : in  unsigned(12 downto 0) := (others => '0');
         o_dbg_uv      : out std_logic_vector(11 downto 0);
@@ -87,6 +102,8 @@ architecture rtl of ecotone_rd is
     constant C_CELLS : integer := C_W * C_H;     -- 8160 (6120)
     constant C_FQ    : integer := 57;          -- F       * 4096
     constant C_FKQ   : integer := 242;         -- (F + k) * 4096
+    constant C_FQ_M  : integer := 150;         -- mitosis: F       * 4096
+    constant C_FKQ_M : integer := 416;         -- mitosis: (F + k) * 4096
 
     function bool_to_sl(b : boolean) return std_logic is
     begin
@@ -148,6 +165,16 @@ architecture rtl of ecotone_rd is
     signal s_c_raddr      : unsigned(7 downto 0)  := (others => '0');
 
     signal s_f_we         : std_logic := '0';
+    -- field write port: the engine's write, else a waiting video cell write
+    signal s_vw_pend      : std_logic := '0';
+    signal s_vw_addr      : unsigned(12 downto 0) := (others => '0');
+    signal s_vw_v         : std_logic_vector(5 downto 0) := (others => '0');
+    signal s_vw_wall      : std_logic := '0';
+    signal s_w_we_u       : std_logic;
+    signal s_w_u          : std_logic_vector(5 downto 0);
+    signal s_w_we         : std_logic;
+    signal s_w_addr       : unsigned(12 downto 0);
+    signal s_w_v          : std_logic_vector(5 downto 0);
     signal s_f_waddr      : unsigned(12 downto 0) := (others => '0');
     signal s_f_wu, s_f_wv : std_logic_vector(5 downto 0) := (others => '0');
     signal s_c_we         : std_logic := '0';
@@ -184,8 +211,9 @@ architecture rtl of ecotone_rd is
     signal s_lap_u     : signed(19 downto 0) := (others => '0');
     signal s_lap_v     : signed(19 downto 0) := (others => '0');
     signal s_uvv       : unsigned(15 downto 0) := (others => '0');
-    signal s_term_f    : unsigned(9 downto 0) := (others => '0');
-    signal s_term_k    : unsigned(11 downto 0) := (others => '0');
+    signal s_term_f    : unsigned(11 downto 0) := (others => '0');
+    signal s_term_k    : unsigned(12 downto 0) := (others => '0');
+    signal s_mito      : std_logic := '0';
     signal s_nu, s_nv  : signed(20 downto 0) := (others => '0');
     signal s_new_u, s_new_v : unsigned(5 downto 0) := (others => '0');
 
@@ -206,6 +234,10 @@ architecture rtl of ecotone_rd is
     signal s_rnd          : std_logic_vector(31 downto 0) := x"ACE1ACE1";
     signal s_dist13       : unsigned(15 downto 0) := (others => '0');
     signal s_drop_hit     : std_logic := '0';   -- the drop roll for s_rnd, made one clock early
+    signal s_tot_pre      : unsigned(10 downto 0) := (others => '0');   -- s_speed_acc + i_speed, one clock early
+    signal s_tot_nz       : std_logic := '0';   -- s_tot_pre(10 downto 8) /= 0, registered with it
+    signal s_drops_nz     : std_logic := '0';   -- s_drops /= 0, registered with it
+    signal s_steps_nz     : std_logic := '0';   -- s_steps /= 0, registered with it
     -- drop geometry for s_rnd, made one clock early (equal to what ST_DROP_SETUP
     -- would compute from s_rnd in the same clock)
     signal s_pre_cx       : unsigned(6 downto 0) := (others => '0');
@@ -242,13 +274,35 @@ begin
     -- ------------------------------------------------------------------------
     s_v_raddr <= i_disp_addr when i_disp_req = '1' else s_eng_addr;
 
+    s_w_we   <= s_f_we or s_vw_pend;
+    s_w_we_u <= s_f_we or (s_vw_pend and s_vw_wall);
+    s_w_u    <= s_f_wu when s_f_we = '1' else (others => '1');
+    s_w_addr <= s_f_waddr when s_f_we = '1' else s_vw_addr;
+    s_w_v    <= s_f_wv    when s_f_we = '1' else s_vw_v;
+
+    p_vwrite : process(clk)
+    begin
+        if rising_edge(clk) then
+            if s_vw_pend = '0' then
+                if i_vw_req = '1' then
+                    s_vw_pend <= '1';
+                    s_vw_addr <= i_vw_addr;
+                    s_vw_v    <= i_vw_v;
+                    s_vw_wall <= i_vw_wall;
+                end if;
+            elsif s_f_we = '0' then
+                s_vw_pend <= '0';          -- written this clock
+            end if;
+        end if;
+    end process;
+
     -- Full field: the original read processes, unchanged.
     g_ram_full : if not C_ECOTONE_TRIM generate
     p_field_ram : process(clk)
     begin
         if rising_edge(clk) then
-            if s_f_we = '1' then
-                s_u_ram(to_integer(s_f_waddr)) <= s_f_wu;
+            if s_w_we_u = '1' then
+                s_u_ram(to_integer(s_w_addr)) <= s_w_u;
             end if;
             s_u_q <= s_u_ram(to_integer(s_eng_addr));
         end if;
@@ -257,8 +311,8 @@ begin
     p_field_ram_v : process(clk)
     begin
         if rising_edge(clk) then
-            if s_f_we = '1' then
-                s_v_ram(to_integer(s_f_waddr)) <= s_f_wv;
+            if s_w_we = '1' then
+                s_v_ram(to_integer(s_w_addr)) <= s_w_v;
             end if;
             s_v_q <= s_v_ram(to_integer(s_v_raddr));
         end if;
@@ -270,8 +324,8 @@ begin
     p_field_ram : process(clk)
     begin
         if rising_edge(clk) then
-            if s_f_we = '1' then
-                s_u_ram(to_integer(s_f_waddr)) <= s_f_wu;
+            if s_w_we_u = '1' then
+                s_u_ram(to_integer(s_w_addr)) <= s_w_u;
             end if;
             s_u_q <= s_u_ram(ram_idx(s_eng_addr));
         end if;
@@ -280,8 +334,8 @@ begin
     p_field_ram_v : process(clk)
     begin
         if rising_edge(clk) then
-            if s_f_we = '1' then
-                s_v_ram(to_integer(s_f_waddr)) <= s_f_wv;
+            if s_w_we = '1' then
+                s_v_ram(to_integer(s_w_addr)) <= s_w_v;
             end if;
             s_v_q <= s_v_ram(ram_idx(s_v_raddr));
         end if;
@@ -361,9 +415,16 @@ begin
             s_lap_v <= signed(resize(shift_left(resize(v_lin_v, 20), 6), 20))
                      - signed(resize(shift_left(resize(s_col_0.bv, 20), 10), 20));
             s_uvv    <= resize(shift_right(s_col_0.bu * s_vv, 2), 16);
-            s_term_f <= resize(shift_right(to_unsigned(C_FQ, 6)
-                          * (to_unsigned(65535, 16) - shift_left(resize(s_col_0.bu, 16), 10)), 12), 10);
-            s_term_k <= resize(shift_right(to_unsigned(C_FKQ, 8) * s_col_0.bv, 2), 12);
+            s_mito <= i_mitosis;
+            if s_mito = '1' then
+                s_term_f <= resize(shift_right(to_unsigned(C_FQ_M, 8)
+                              * (to_unsigned(65535, 16) - shift_left(resize(s_col_0.bu, 16), 10)), 12), 12);
+                s_term_k <= resize(shift_right(to_unsigned(C_FKQ_M, 9) * s_col_0.bv, 2), 13);
+            else
+                s_term_f <= resize(shift_right(to_unsigned(C_FQ, 6)
+                              * (to_unsigned(65535, 16) - shift_left(resize(s_col_0.bu, 16), 10)), 12), 12);
+                s_term_k <= resize(shift_right(to_unsigned(C_FKQ, 8) * s_col_0.bv, 2), 13);
+            end if;
             -- ST_C2: new values with dither
             v_u10 := signed(resize(shift_left(resize(s_col_0.bu, 21), 10), 21));
             v_v10 := signed(resize(shift_left(resize(s_col_0.bv, 21), 10), 21));
@@ -400,8 +461,14 @@ begin
             v_drops := resize(s_drops, 7);
 
             -- ---------------- per-frame scheduling ----------------
+            -- s_speed_acc changes only at a frame start, so the sum made one
+            -- clock early is the same (an i_speed change landing on that exact
+            -- clock takes effect one frame later, which never shows)
+            v_total   := resize(s_speed_acc, 11) + resize(i_speed, 11);
+            s_tot_pre <= v_total;
+            if v_total(10 downto 8) /= 0 then s_tot_nz <= '1'; else s_tot_nz <= '0'; end if;
             if i_frame_start = '1' then
-                v_total := resize(s_speed_acc, 11) + resize(i_speed, 11);
+                v_total := s_tot_pre;
                 s_speed_acc <= v_total(7 downto 0);
                 v_steps := v_steps + resize(v_total(10 downto 8), 5);
                 -- drop probability: rnd16 < disturb * 13  (0 .. ~20% per frame)
@@ -420,10 +487,12 @@ begin
                     if s_reseed_pend = '1' then
                         s_clr_addr <= (others => '0');
                         s_state    <= ST_CLEAR;
-                    elsif v_drops /= 0 then
+                    -- same tests as v_drops /= 0 and v_steps /= 0, written from
+                    -- registers so the frame-start adds are off the enable path
+                    elsif s_drops_nz = '1' or (i_frame_start = '1' and s_drop_hit = '1') then
                         v_drops := v_drops - 1;
                         s_state <= ST_DROP_SETUP;
-                    elsif v_steps /= 0 then
+                    elsif s_steps_nz = '1' or (i_frame_start = '1' and s_tot_nz = '1') then
                         s_c        <= (others => '0');
                         s_eng_addr <= (others => '0');
                         s_state    <= ST_INIT0;
@@ -458,13 +527,15 @@ begin
                     v_col := to_integer(s_drop_cx) + to_integer(s_drop_dx);
                     if v_row < 0 then v_row := v_row + C_H; elsif v_row >= C_H then v_row := v_row - C_H; end if;
                     if v_col < 0 then v_col := v_col + C_W; elsif v_col >= C_W then v_col := v_col - C_W; end if;
+                    -- address and data load every clock (they only count with
+                    -- s_f_we); the radius test drives the write enable alone (timing)
+                    v_addr := shift_left(to_unsigned(v_row, 13), 7) - shift_left(to_unsigned(v_row, 13), 3)
+                              + to_unsigned(v_col, 13);
+                    s_f_waddr <= v_addr;
+                    s_f_wu    <= std_logic_vector(to_unsigned(31, 6));
+                    s_f_wv    <= std_logic_vector(to_unsigned(15, 6) + unsigned(s_rnd(2 downto 0)));
                     if v_d2 <= to_integer(s_drop_r2) then
-                        v_addr := shift_left(to_unsigned(v_row, 13), 7) - shift_left(to_unsigned(v_row, 13), 3)
-                                  + to_unsigned(v_col, 13);
                         s_f_we    <= '1';
-                        s_f_waddr <= v_addr;
-                        s_f_wu    <= std_logic_vector(to_unsigned(31, 6));
-                        s_f_wv    <= std_logic_vector(to_unsigned(15, 6) + unsigned(s_rnd(2 downto 0)));
                     end if;
                     if s_drop_dx = 4 then
                         s_drop_dx <= to_signed(-4, 4);
@@ -625,6 +696,8 @@ begin
             -- saturating counters
             if v_steps > 15 then s_steps <= to_unsigned(15, 4); else s_steps <= v_steps(3 downto 0); end if;
             if v_drops > 63 then s_drops <= to_unsigned(63, 6); else s_drops <= v_drops(5 downto 0); end if;
+            if v_steps /= 0 then s_steps_nz <= '1'; else s_steps_nz <= '0'; end if;
+            if v_drops /= 0 then s_drops_nz <= '1'; else s_drops_nz <= '0'; end if;
         end if;
     end process;
 
