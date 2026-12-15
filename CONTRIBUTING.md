@@ -76,6 +76,9 @@ Follow the [Program Development Guide](videomancer-sdk/docs/program-development-
 
 See [README.md](README.md#%EF%B8%8F-building-programs) for more build options.
 
+Optional `[firmware]` fields `seed` and `synth_opts` select the nextpnr
+placement seed and Yosys synthesis options for every bitstream variant.
+
 Verify your program:
 - Builds without errors for all supported hardware variants
 - Produces valid `.vmprog` files in `out/`

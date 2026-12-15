@@ -349,6 +349,7 @@ mkdir -p "${VIDEOMANCER_OUT_DIR}"
 TOTAL_PROGRAMS=0
 SUCCESSFUL_PROGRAMS=0
 FAILED_PROGRAMS=0
+DEFAULT_SYNTH_OPTS="${SYNTH_OPTS-}"
 
 for PROGRAM_PATH in $PROGRAMS_TO_BUILD; do
     TOTAL_PROGRAMS=$((TOTAL_PROGRAMS + 1))
@@ -407,6 +408,8 @@ for PROGRAM_PATH in $PROGRAMS_TO_BUILD; do
     # Get optional nextpnr placement seed override (defaults to Makefile's SEED ?= 1).
     # Use to work around occasional nextpnr-ice40 router assertions on specific designs.
     NEXTPNR_SEED=$(parse_toml_field "$PROGRAM_TOML" "firmware.seed")
+    PROGRAM_SYNTH_OPTS=$(parse_toml_field "$PROGRAM_TOML" "firmware.synth_opts")
+    export SYNTH_OPTS="${PROGRAM_SYNTH_OPTS:-$DEFAULT_SYNTH_OPTS}"
 
     echo -e "${CYAN}Vendor: ${VENDOR}${NC}"
     echo -e "${CYAN}Program: ${PROGRAM}${NC}"
@@ -417,6 +420,9 @@ for PROGRAM_PATH in $PROGRAMS_TO_BUILD; do
     fi
     if [ -n "$NEXTPNR_SEED" ]; then
         echo -e "${CYAN}nextpnr seed override: ${NEXTPNR_SEED}${NC}"
+    fi
+    if [ -n "$PROGRAM_SYNTH_OPTS" ]; then
+        echo -e "${CYAN}synth_ice40 opts: ${PROGRAM_SYNTH_OPTS}${NC}"
     fi
     echo ""
 

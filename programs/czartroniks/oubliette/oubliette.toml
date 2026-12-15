@@ -8,7 +8,7 @@
 processing_delay_clks = 12
 program_id = "com.czartroniks.oubliette"
 program_name = "Oubliette"
-program_version = "1.0.4"
+program_version = "1.0.5"
 abi_version = ">=1.0,<2.0"
 author = "czartroniks"
 license = "GPL-3.0"
@@ -128,8 +128,6 @@ rotary_potentiometer_1 = 896
 rotary_potentiometer_2 = 900
 
 [firmware]
-# nextpnr placement seed for the stock LZX build (one seed, all 8 configs):
-# v1.0.3 (resolution scaling): seed 1 misses 74.25 MHz on the program's own HD
-# paths (73.4 MHz Analog/HDMI); seed 2 builds all 8 and closes all three HD
-# configs (own HD timing 78.5/74.5/74.9 MHz Analog/HDMI/Dual).
+# Use the alternate synthesis pass and one placement seed for all eight variants.
 seed = 2
+synth_opts = "-abc2"
