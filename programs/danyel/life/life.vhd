@@ -1,6 +1,6 @@
 -- Videomancer SDK - Open source FPGA-based video effects development kit
 -- Copyright (C) 2026 Daniel Haugen
--- File: ca_life.vhd - CA Life Program for Videomancer
+-- File: life.vhd - Life Program for Videomancer
 -- License: GNU General Public License v3.0
 -- https://github.com/lzxindustries/videomancer-sdk
 --
@@ -18,7 +18,7 @@
 -- along with this program. If not, see <https://www.gnu.org/licenses/>.
 --
 -- Program Name:
---   CA Life
+--   Life
 --
 -- Author:
 --   Daniel Haugen
@@ -37,10 +37,19 @@
 --
 --   Cells map onto any resolution with DDA counters (6 px at 1080,
 --   4 px at 720, 2.25 px at SD). Interlaced modes run the generation in
---   the first field only; the second field just displays it.
+--   every other field; the field between just displays it. Fields are
+--   told apart here, not by data_in.field_n (the core holds it at '1'):
+--   they alternate at each vsync end. With the SDK standalone sync one
+--   field's vsync ends inside active video; that field waits for its
+--   real first line and the other one runs the generation.
+--
+--   Mirror (S3) shows the left half of the grid flipped on the right half.
+--   It only changes the display, which reads its own copy of the column
+--   cache; the grid keeps running in full underneath.
 --
 -- Resources:
---   Frame RAM 3600 x 16 (15 BRAM), column cache 320 x 4 (1 BRAM),
+--   Frame RAM 3600 x 16 (15 BRAM), column cache 320 x 4 and
+--   its display copy (1 BRAM each),
 --   ca_hsv_seq, lfsr16
 --
 -- Pipeline (C_PROCESSING_DELAY_CLKS = 8), display path:
@@ -55,13 +64,13 @@
 -- Parameters:
 --   Pot 1  (registers_in(0))    : Rule          (16 presets, P1 >> 6)
 --   Pot 2  (registers_in(1))    : Speed         (< 16 frozen, else 1 gen per 16 - P2>>6 frames)
---   Pot 3  (registers_in(2))    : Inject Level  (luma threshold)
+--   Pot 3  (registers_in(2))    : Video Inject  (0 = off; 1 in 8 cells with luma > 1023 - P3 is born)
 --   Pot 4  (registers_in(3))    : Noise         (random births per generation)
 --   Pot 5  (registers_in(4))    : Hue
 --   Pot 6  (registers_in(5))    : Cell Gap
 --   Tog 7  (registers_in(6)(0)) : Reseed        (Run / Hold)
 --   Tog 8  (registers_in(6)(1)) : Invert
---   Tog 9  (registers_in(6)(2)) : Video Inject  (sparkle: 1 in 8 bright cells born)
+--   Tog 9  (registers_in(6)(2)) : Mirror        (Off / On: right half shows the left half flipped)
 --   Tog 10 (registers_in(6)(3)) : Output        (Colour / Matte)
 --   Tog 11 (registers_in(6)(4)) : Bypass
 --   Fader  (registers_in(7))    : Seed Density  (reseed fill, 0..100 %)
@@ -76,11 +85,20 @@ use work.video_stream_pkg.all;
 use work.core_pkg.all;
 use work.all;
 
-architecture ca_life of program_top is
+architecture life of program_top is
+    -- Colour space of this build. The archived _rgb variant shares all
+    -- logic; it differs only here, in the port field names and the TOML.
+    constant C_RGB  : boolean := false;
+    -- chroma of black / grey: 0 for RGB (B = R = 0), mid-scale for Cb / Cr
+    function cblk(rgb : boolean) return unsigned is
+    begin
+        if rgb then return to_unsigned(0, 10); end if;
+        return to_unsigned(512, 10);
+    end function;
+    constant C_CBLK : unsigned(9 downto 0) := cblk(C_RGB);
 
     constant C_PROCESSING_DELAY_CLKS : integer := 8;
     constant C_DRY_OUT_TAP           : integer := 4;
-    constant C_FIELD_B_N             : std_logic := '0';
 
     constant C_COLS  : integer := 320;
     constant C_ROWS  : integer := 180;
@@ -139,7 +157,7 @@ architecture ca_life of program_top is
     signal s_gap_pot   : unsigned(9 downto 0) := (others => '0');
     signal s_reseed    : std_logic := '0';
     signal s_invert    : std_logic := '0';
-    signal s_inject    : std_logic := '0';
+    signal s_mirror    : std_logic := '0';
     signal s_matte     : std_logic := '0';
     signal s_bypass    : std_logic := '0';
     signal s_fill      : unsigned(15 downto 0) := to_unsigned(19661, 16);  -- reseed density (fader)
@@ -156,10 +174,14 @@ architecture ca_life of program_top is
     type t_px_arr is array (0 to C_PROCESSING_DELAY_CLKS - 1) of t_px;
     signal s_d : t_px_arr := (others => C_PX0);
 
-    -- RGB core: channel slots carry (y, u, v) = (G, B, R); luma for video
-    -- inject is (R + 2G + B) / 4
+    -- Channel slots carry (y, u, v) = (G, B, R) on the RGB build, Y / Cb / Cr
+    -- on the YUV build. Luma for video inject: Y, or on RGB
+    -- (R + 2G + B) / 4
     function lum(p : t_px) return unsigned is
     begin
+        if not C_RGB then
+            return unsigned(p.y);
+        end if;
         return resize(shift_right(shift_left(resize(unsigned(p.y), 12), 1)
                       + resize(unsigned(p.u), 12) + resize(unsigned(p.v), 12), 2), 10);
     end function;
@@ -173,6 +195,19 @@ architecture ca_life of program_top is
     signal s_h_m_rows : unsigned(11 downto 0) := to_unsigned(1080 - C_ROWS, 12);
     signal s_pix_cnt  : unsigned(11 downto 0) := (others => '0');
     signal s_line_cnt : unsigned(11 downto 0) := (others => '0');
+    -- Interlaced modes: field handling derived from the sync itself
+    -- (data_in.field_n is a constant '1' from the core).
+    signal s_lc_prev  : unsigned(11 downto 0) := (others => '0');  -- lines in the field before
+    signal s_lc_min   : unsigned(11 downto 0) := (others => '0');  -- smaller of the two fields
+    signal s_step     : std_logic := '1';                          -- this field may step a generation
+    signal s_dcnt     : unsigned(19 downto 0) := (others => '0');  -- clocks since vsync end
+    signal s_dgap     : unsigned(19 downto 0) := (others => '0');  -- s_dcnt at the first line of a gapped field
+    signal s_dreach   : std_logic := '0';   -- s_dcnt >= s_dgap
+    signal s_dquart   : std_logic := '0';   -- 4 * s_dcnt >= s_dgap
+    signal s_hold     : std_logic := '0';   -- field's first line not reached yet
+    signal s_dwait    : std_logic := '0';   -- no line start seen since vsync end
+    signal s_nogap    : std_logic := '0';   -- this field had no avid gap after its vsync
+    signal s_nogap_p  : std_logic := '0';   -- same, for the field before
 
     signal s1_avid  : std_logic := '0';
     signal s1_tick  : std_logic := '0';
@@ -186,7 +221,6 @@ architecture ca_life of program_top is
     signal s_vacc      : unsigned(11 downto 0) := (others => '0');
     signal s_r         : unsigned(7 downto 0) := (others => '0');
     signal s_lic       : unsigned(3 downto 0) := (others => '0');
-    signal s_cell_h    : unsigned(3 downto 0) := to_unsigned(6, 4);
     signal s_pass      : std_logic := '1';           -- next/current line is a row's first line
     signal s_rowbase   : unsigned(11 downto 0) := (others => '0');  -- r * WPR
     signal s_nextbase  : unsigned(11 downto 0) := to_unsigned(C_WPR, 12);
@@ -225,6 +259,10 @@ architecture ca_life of program_top is
     signal s_cache  : t_cache := (others => (others => '0'));
     signal s_c_ra   : unsigned(8 downto 0) := (others => '0');
     signal s_c_rd   : std_logic_vector(3 downto 0) := (others => '0');
+    -- same contents, read by the display only (mirrored address)
+    signal s_dcache : t_cache := (others => (others => '0'));
+    signal s_dc_ra  : unsigned(8 downto 0) := (others => '0');
+    signal s_dc_rd  : std_logic_vector(3 downto 0) := (others => '0');
     signal s_c_we   : std_logic;
     signal s_c_wa   : unsigned(8 downto 0);
     signal s_c_wd   : std_logic_vector(3 downto 0);
@@ -297,7 +335,8 @@ begin
             s_bmask     <= C_BIRTH(to_integer(s_rule_i));
             s_smask     <= C_SURVIVE(to_integer(s_rule_i));
             s_speed     <= unsigned(registers_in(1));
-            s_thr       <= unsigned(registers_in(2));
+            -- inject threshold: P3 0 = none (luma never > 1023), 100 % = all
+            s_thr       <= not unsigned(registers_in(2));
             s_noise_pot <= unsigned(registers_in(3));
             v_sq        := s_noise_pot * s_noise_pot;
             if s_noise_pot < 8 then
@@ -309,7 +348,7 @@ begin
             s_gap_pot   <= unsigned(registers_in(5));
             s_reseed    <= registers_in(6)(0);
             s_invert    <= registers_in(6)(1);
-            s_inject    <= registers_in(6)(2);
+            s_mirror    <= registers_in(6)(2);
             s_matte     <= registers_in(6)(3);
             s_bypass    <= registers_in(6)(4);
             s_fill <= unsigned(registers_in(7)) & "000000";
@@ -329,7 +368,7 @@ begin
     p_delay : process(clk)
     begin
         if rising_edge(clk) then
-            s_d(0) <= (data_in.g, data_in.b, data_in.r, data_in.avid,
+            s_d(0) <= (data_in.y, data_in.u, data_in.v, data_in.avid,
                        data_in.hsync_n, data_in.vsync_n, data_in.field_n);
             for i in 1 to C_PROCESSING_DELAY_CLKS - 1 loop
                 s_d(i) <= s_d(i - 1);
@@ -362,8 +401,10 @@ begin
                     s1_pic  <= s1_pic + 1;
                 end if;
             end if;
-            -- gap: last `gap` pixels of the cell (uses the previous cell's width)
-            if s1_pic + 1 + s_gap > s_cell_w then s1_gapx <= '1'; else s1_gapx <= '0'; end if;
+            -- gap: first `gap` pixels of the cell, but never the cell's last pixel
+            -- (s1_hacc >= s_w_m_cols: the next pixel starts a new cell), so a
+            -- narrow cell in SD still shows. Needs no cell width: gap 0 is no gap.
+            if s1_pic < s_gap and s1_hacc < s_w_m_cols then s1_gapx <= '1'; else s1_gapx <= '0'; end if;
         end if;
     end process p_hcount;
 
@@ -373,10 +414,30 @@ begin
     p_vert : process(clk)
         variable v_period : unsigned(4 downto 0);
         variable v_gen    : std_logic;
+        variable v_step   : std_logic;
+        variable v_lc     : unsigned(11 downto 0);
+        variable v_go     : boolean;
         variable v_gp     : unsigned(13 downto 0);
     begin
         if rising_edge(clk) then
             s_vs_prev <= data_in.vsync_n;
+
+            -- Interlaced field timing. The SDK standalone sync gives one
+            -- vertical avid gap per frame, so every second field's vsync
+            -- ends inside active video. Such a field holds row 0 until the
+            -- vsync-to-first-line delay measured in the gapped field has
+            -- passed, so both fields start their rows at the same height
+            -- and the vertical-blank preload is over before row 0 is used.
+            if s_dcnt /= x"FFFFF" then
+                s_dcnt <= s_dcnt + 1;
+            end if;
+            if s_dcnt >= s_dgap then s_dreach <= '1'; else s_dreach <= '0'; end if;
+            if s_dcnt(19 downto 18) /= "00" or shift_left(s_dcnt, 2) >= s_dgap then
+                s_dquart <= '1';
+            else
+                s_dquart <= '0';
+            end if;
+            if s_line_cnt < s_lc_prev then s_lc_min <= s_line_cnt; else s_lc_min <= s_lc_prev; end if;
 
             -- width: active pixels in the last line
             if data_in.avid = '1' then
@@ -389,10 +450,15 @@ begin
 
             if s_vs_prev = '0' and data_in.vsync_n = '1' then
                 -- field start
-                if s_line_cnt > C_ROWS then
-                    s_h        <= s_line_cnt;
-                    s_h_m_rows <= s_line_cnt - C_ROWS;
+                -- interlaced: scale to the shorter field, so every field
+                -- reaches every cell row
+                v_lc := s_line_cnt;
+                if s_interlace = '1' then v_lc := s_lc_min; end if;
+                if v_lc > C_ROWS then
+                    s_h        <= v_lc;
+                    s_h_m_rows <= v_lc - C_ROWS;
                 end if;
+                s_lc_prev <= s_line_cnt;
                 s_line_cnt <= (others => '0');
                 s_vacc     <= (others => '0');
                 s_r        <= (others => '0');
@@ -408,8 +474,35 @@ begin
                 else
                     v_period := to_unsigned(16, 5) - resize(s_speed(9 downto 6), 5);
                 end if;
+                -- field timing restart
+                s_dcnt    <= (others => '0');
+                s_dreach  <= '0';
+                s_dquart  <= '0';
+                s_hold    <= s_interlace;
+                s_dwait   <= s_interlace;
+                s_nogap   <= '0';
+                s_nogap_p <= s_nogap;
+                -- two fields in a row without a gap: the stored delay is stale
+                if s_nogap = '1' and s_nogap_p = '1' then
+                    s_dgap <= (others => '0');
+                end if;
+                -- One generation per frame: in interlaced modes only every
+                -- other field may step. With standalone sync that is the
+                -- gapped field (the one after a field without a gap);
+                -- otherwise the fields simply alternate.
+                v_step := '1';
+                if s_interlace = '1' then
+                    if s_nogap = '1' then
+                        v_step := '1';
+                    elsif s_nogap_p = '1' then
+                        v_step := '0';
+                    else
+                        v_step := not s_step;
+                    end if;
+                end if;
+                s_step <= v_step;
                 v_gen := '0';
-                if s_interlace = '0' or data_in.field_n /= C_FIELD_B_N then
+                if v_step = '1' then
                     if v_period /= 0 then
                         if s_fc + 1 >= v_period then
                             s_fc  <= (others => '0');
@@ -421,6 +514,7 @@ begin
                     if s_reseed = '1' or s_first = '1' then
                         v_gen := '1';
                         s_rs_now <= '1';
+                        s_first  <= '0';
                     else
                         s_rs_now <= '0';
                     end if;
@@ -428,17 +522,15 @@ begin
                     s_rs_now <= '0';
                 end if;
                 s_gen_now <= v_gen;
-                s_first   <= '0';
                 v_gp      := s_gap_pot * s_cell_w;
                 s_gap     <= v_gp(13 downto 10);
             end if;
 
             -- line end: advance the vertical DDA
-            if s1_avid = '1' and data_in.avid = '0' then
+            if s1_avid = '1' and data_in.avid = '0' and s_hold = '0' then
                 s_line_cnt <= s_line_cnt + 1;
                 if s_vacc >= s_h_m_rows then
                     s_vacc <= s_vacc - s_h_m_rows;
-                    s_cell_h <= s_lic + 1;
                     s_lic  <= (others => '0');
                     if s_r < C_ROWS - 1 then
                         s_r        <= s_r + 1;
@@ -458,11 +550,33 @@ begin
 
             -- line start: latch this line's state
             if s1_avid = '0' and data_in.avid = '1' then
-                s_l_pass    <= s_pass;
+                -- Is this the field's first line? Always in progressive
+                -- modes. In interlaced modes the first line start after
+                -- vsync end is the first line if avid had a vertical gap
+                -- (its delay is at least a quarter of the stored one, and
+                -- is then stored). Otherwise the field has no gap: wait
+                -- until the stored delay has passed.
+                v_go := true;
+                if s_hold = '1' then
+                    if s_dwait = '1' and s_dquart = '1' then
+                        s_dgap <= s_dcnt;
+                    elsif s_dreach = '1' then
+                        s_nogap <= '1';
+                    else
+                        s_nogap <= '1';
+                        v_go := false;
+                    end if;
+                    s_dwait <= '0';
+                    if v_go then
+                        s_hold <= '0';
+                    end if;
+                end if;
+                if v_go then s_l_pass <= s_pass; else s_l_pass <= '0'; end if;
                 s_l_rowbase <= s_rowbase;
                 s_l_bp <= s_bp; s_l_bc <= s_bc; s_l_bn <= s_bn;
                 if s_r = C_ROWS - 1 then s_l_last <= '1'; else s_l_last <= '0'; end if;
-                if s_lic + 1 + s_gap > s_cell_h then s_l_gapy <= '1'; else s_l_gapy <= '0'; end if;
+                -- gap: first `gap` lines of the row, never the row's last line
+                if s_lic < s_gap and s_vacc < s_h_m_rows then s_l_gapy <= '1'; else s_l_gapy <= '0'; end if;
             end if;
         end if;
     end process p_vert;
@@ -500,6 +614,23 @@ begin
             s_c_rd <= s_cache(to_integer(s_c_ra));
         end if;
     end process p_cache;
+
+    -- Display copy. Bank cur is complete before its row's first line and is
+    -- not written while the row is on screen, so any column can be read.
+    p_dcache : process(clk)
+    begin
+        if rising_edge(clk) then
+            if s_c_we = '1' then
+                s_dcache(to_integer(s_c_wa)) <= s_c_wd;
+            end if;
+            s_dc_rd <= s_dcache(to_integer(s_dc_ra));
+            if s_mirror = '1' and s1_x >= C_COLS / 2 then
+                s_dc_ra <= to_unsigned(C_COLS - 1, 9) - s1_x;
+            else
+                s_dc_ra <= s1_x;
+            end if;
+        end if;
+    end process p_dcache;
 
     -- ========================================================================
     -- Sequencer: cache read address, frame RAM reads (hblank prefetch,
@@ -665,7 +796,7 @@ begin
                 s_e_cnt   <= v_sum;
                 s_e_alive <= s_colM(1);
                 s_e_go    <= '1';
-                if s_inject = '1' and lum(s_d(2)) > s_thr then
+                if lum(s_d(2)) > s_thr then
                     s_e_inj <= '1';
                 else
                     s_e_inj <= '0';
@@ -725,7 +856,7 @@ begin
     end process p_pal;
 
     hsv_inst : entity work.ca_hsv_seq
-        generic map (G_N => 1, G_RGB => true)
+        generic map (G_N => 1, G_RGB => C_RGB)
         port map (clk => clk, o_idx => open, i_h => s_hue,
                   i_s => to_unsigned(204, 8), i_v => to_unsigned(255, 8),
                   o_valid => s_hsv_vout, o_widx => s_hsv_tout,
@@ -738,12 +869,12 @@ begin
         variable v_on : std_logic;
     begin
         if rising_edge(clk) then
-            s_cell4 <= s_c_rd(to_integer(s_l_bc));
+            s_cell4 <= s_dc_rd(to_integer(s_l_bc));
             v_on := s_cell4 xor s_invert;
             if s_gapx3 = '1' or s_l_gapy = '1' or v_on = '0' then
                 s_wet_y <= (others => '0');
-                s_wet_u <= (others => '0');
-                s_wet_v <= (others => '0');
+                s_wet_u <= C_CBLK;
+                s_wet_v <= C_CBLK;
             elsif s_matte = '1' then
                 s_wet_y <= unsigned(s_d(3).y);
                 s_wet_u <= unsigned(s_d(3).u);
@@ -774,12 +905,12 @@ begin
         end if;
     end process p_out;
 
-    data_out.g       <= s_out3.y;
-    data_out.b       <= s_out3.u;
-    data_out.r       <= s_out3.v;
+    data_out.y       <= s_out3.y;
+    data_out.u       <= s_out3.u;
+    data_out.v       <= s_out3.v;
     data_out.avid    <= s_d(C_PROCESSING_DELAY_CLKS - 1).avid;
     data_out.hsync_n <= s_d(C_PROCESSING_DELAY_CLKS - 1).hs;
     data_out.vsync_n <= s_d(C_PROCESSING_DELAY_CLKS - 1).vs;
     data_out.field_n <= s_d(C_PROCESSING_DELAY_CLKS - 1).fld;
 
-end architecture ca_life;
+end architecture life;
