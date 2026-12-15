@@ -1,25 +1,29 @@
 # Fringe
 
-A moire instrument: two black-and-white line textures (circles, spokes, grids, hex, brick...) laid over each other and combined by boolean logic, with scale and phase played by hand so interference fringes bloom and sweep.
+Moire instrument: two line textures blended by boolean logic, scale and phase performed by hand.
 
-**P12 (Sweep):** Slides layer B against layer A (counter-rotates it for Spokes), raking the moiré fringes across the screen; glided.
+**P12 (Sweep):** slides one pattern against the other, raking the moiré fringes across the screen; the fringes move far faster than the patterns themselves, so small moves make big changes.
 
 ## Controls
 
 | | Control | Range | What it does |
 |---|---|---|---|
-| K1 | Texture A | Circles / Squares / Spokes / Wavy H / Wavy V / Diagonal / Anti-Diag / Grid / Hex / Checker | Pattern shape of layer A (circles, squares, spokes, grids...) |
-| K2 | Scale A | 0–100% | Line spacing of layer A, wide to very fine |
-| K3 | Phase A | -100–100% | Slides layer A sideways (rotates it for spokes) |
-| K4 | Texture B | Circles / Squares / Spokes / Wavy H / Wavy V / Diagonal / Anti-Diag / Grid / Hex / Checker | Pattern shape of layer B |
-| K5 | Scale B | 0–100% | Line spacing of layer B |
-| K6 | Phase B | -100–100% | Slides layer B sideways (rotates it for spokes) |
-| S7 | Meet | Over / Meet | With S8, picks how layers combine: over, meet, fringe, cut |
-| S8 | Fringe | Solid / Fringe | With S7: Fringe on gives pure interference (xor) or cut |
-| S9 | Weight | Bold / Fine | Bold: thick lines; Fine: thin lines, sparse jewels |
-| S10 | Ground | Black / White | Switches ground between black and white (inverts picture) |
-| S11 | Colour | Mono / Colour | Mono: black and white; Colour: each layer its own ink colour |
-| P12 | Sweep | -100–100% | Slides one pattern against the other, raking the moiré fringes across the screen (glided) |
+| K1 | Texture A | Circles / Squares / Spokes / Wavy H / Wavy V / Diagonal / Anti-Diag / Grid / Hex / Checker | Pattern for layer A: Circles, Squares, Spokes, Wavy H, Wavy V, Diagonal, Anti-Diag, Grid, Hex or Checker. |
+| K2 | Scale A | 0–100% | Line spacing of layer A, from very wide to very fine. |
+| K3 | Phase A | -100–100% | Slides layer A sideways (for Spokes it rotates them). Small moves against layer B sweep the fringes dramatically. |
+| K4 | Texture B | Circles / Squares / Spokes / Wavy H / Wavy V / Diagonal / Anti-Diag / Grid / Hex / Checker | Pattern for layer B, from the same ten choices as Texture A. |
+| K5 | Scale B | 0–100% | Line spacing of layer B. Bringing it close to Scale A blooms large interference fringes. |
+| K6 | Phase B | -100–100% | Slides layer B sideways (for Spokes it rotates them). |
+| S7 | Glide | Off / On | On: scale, phase and Sweep glide smoothly into place, taking about a second. Off: they follow the knobs exactly. |
+| S8 | Meet | Over / Meet | Works with Fringe to choose how the layers combine. With Fringe on Solid: Over stacks the two layers, Meet shows only where they overlap. With Fringe on: Over gives pure interference, Meet carves layer A with layer B. |
+| S9 | Fringe | Solid / Fringe | Works with Meet to choose how the layers combine. Fringe gives pure interference (or a cut when Meet is on); Solid stacks or overlaps the layers. |
+| S10 | Weight | Bold / Fine | Bold draws thick lines; Fine draws thin lines, leaving sparse jewels where the layers meet. |
+| S11 | Ground | Black / White | Switches the ground between black and white, inverting the whole picture. |
+| P12 | Sweep | -100–100% | Slides layer B up and down against layer A, raking the moiré fringes across the screen. |
+
+## Presets
+
+Default.
 
 ## Technical notes
 

@@ -1,0 +1,165 @@
+# Phasor - concept round 8, 2026-12-09 (v0.1.0).  Motion without movement: the picture's detail is split into
+# quadrature pairs at three horizontal scales and one vertical, and turned in phase.  Edges become lines, then
+# reversed edges, then lines again, so everything appears to flow while nothing travels.
+# See phasor.vhd.
+
+[program]
+processing_delay_clks = 112
+program_id = "com.czartroniks.phasor"
+program_name = "Phasor"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Warp", "Op-Art", "Edges"]
+program_type = "processing"
+description = "Motion without movement: the picture's detail turns in phase, so it flows endlessly and goes nowhere."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+# the phase differs across the screen: none .. four turns left to right, about the centre
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Twist"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 0
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# which way each part of the screen flows
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Field"
+value_labels = ["Pan", "Part", "Zoom", "Swirl", "Shear", "Luma"]
+initial_value_label = "Pan"
+
+# share of the flow that goes up and down; in Pan the direction, level .. straight down
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Angle"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 0
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# colour fringes whose hue is the phase
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Spectrum"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 307
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+# turn rate, either way; still at the centre, 8.6 turns a second at the ends (default 2.4)
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Flow"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 667
+display_min_value = -100
+display_max_value = 100
+suffix_label = "%"
+
+# how much of the picture's body and colour stays under the turning detail
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Video"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 1023
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Motion"
+value_labels = ["Smooth", "Step"]
+initial_value_label = "Smooth"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Bands"
+value_labels = ["Linked", "Counter"]
+initial_value_label = "Linked"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Lines"
+value_labels = ["Relief", "Neon"]
+initial_value_label = "Relief"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Way"
+value_labels = ["Out", "Cross"]
+initial_value_label = "Out"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+# how deep into the picture the turning reaches: hairline grain .. pores and cloth .. whole outlines, overdriven
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Depth"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 716
+display_min_value = 0
+display_max_value = 100
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+
+[[preset]]
+name = "Hairline"
+linear_potentiometer_12 = 0
+
+[[preset]]
+name = "Streaming"
+linear_potentiometer_12 = 1023
+
+[[preset]]
+name = "Zoom"
+rotary_potentiometer_2 = 427
+rotary_potentiometer_3 = 512
+
+[[preset]]
+name = "Swirl"
+rotary_potentiometer_2 = 597
+rotary_potentiometer_3 = 512
+
+[[preset]]
+name = "Neon Twist"
+rotary_potentiometer_1 = 512
+rotary_potentiometer_4 = 700
+toggle_switch_9 = 1
+
+[[preset]]
+name = "Luma Split"
+rotary_potentiometer_2 = 939
+toggle_switch_8 = 1
+
+[[preset]]
+name = "Step March"
+rotary_potentiometer_5 = 600
+toggle_switch_7 = 1
+linear_potentiometer_12 = 1023

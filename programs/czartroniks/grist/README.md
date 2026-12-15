@@ -1,25 +1,25 @@
 # Grist
 
-Film grain to mezzotint: layered grain, block mottle and pores are mixed with the video and pushed through one 'develop' comparator, so the slider takes the picture from subtle film grain to a hard stipple engraving.
+Film grain to mezzotint: hash-grain octaves, pores and one develop comparator re-render the video as stipple.
 
-**P12 (Develop):** Comparator gain: additive film grain at 0, rising to a hard black/white mezzotint where the picture is re-rendered as grain density.
+**P12 (Develop):** how hard the grain is developed. At 0% it is light film grain over the picture; raising the slider pushes the grain harder until, at 100%, the picture is re-drawn entirely as black-and-white stipple, a mezzotint (in colour mode, coloured stipple on black).
 
 ## Controls
 
 | | Control | Range | What it does |
 |---|---|---|---|
-| K1 | Fine | 0–100% | Amount of fine per-pixel grain |
-| K2 | Coarse | 0–100% | Amount of coarse blotchy grain |
-| K3 | Block | 8–64px | Size of the coarse grain blotches |
-| K4 | Response | 0–100% | Grain everywhere vs mostly in mid-tones |
-| K5 | Pits | -100–100% | Pits: centre = none; one way digs dark pits, the other raises light blobs |
-| K6 | Exposure | 0–100% | Exposure: darker or lighter print |
-| S7 | Animate | Off / On | Off: frozen texture; On: moving film grain |
-| S8 | Soft | Off / On | On: softer, blurred grain with smooth blocks and blob-shaped pits |
-| S9 | Mono | Off / On | Off: keeps video colour; On: black and white |
-| S10 | Etch | Off / On | On: posterizes into flat bands with dithered edges |
-| S11 | Invert | Off / On | On: negative image |
-| P12 | Develop | 0–100% | Light film grain up to hard black-and-white mezzotint |
+| K1 | Fine | 0–100% | Amount of fine, pixel-sized grain. With Develop high, it sets how much of the stipple is a fine spray. |
+| K2 | Coarse | 0–100% | Amount of coarse, blotchy grain. With Develop high, it clumps the stipple like aquatint. |
+| K3 | Block | 8–64px | Size of the coarse grain blotches, from 8 to 64 pixels. |
+| K4 | Response | 0–100% | At 0% the grain falls evenly everywhere; turning up concentrates it in the mid-tones. |
+| K5 | Pits | -100–100% | Centre adds nothing. Turning left digs dark pits into the picture; turning right raises bright sparkles. |
+| K6 | Exposure | 0–100% | Exposure of the print: darker to the left, lighter to the right. |
+| S7 | Animate | Off / On | Off: the grain is frozen like an etching. On: it moves like living film grain. |
+| S8 | Soft | Off / On | On softens the grain into blurred clumps, with smooth blocks and blob-shaped pits. |
+| S9 | Mono | Off / On | Off keeps the picture's colour; On prints in black and white. |
+| S10 | Etch | Off / On | On posterises the picture into flat bands with dithered edges. |
+| S11 | Invert | Off / On | On prints a negative image. |
+| P12 | Develop | 0–100% | Light film grain at 0% up to a hard black-and-white mezzotint at 100%. |
 
 ## Presets
 

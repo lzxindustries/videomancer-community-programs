@@ -1,25 +1,25 @@
 # Damier
 
-Op-art checkerboards: a clean checkerboard redrawn square by square from a vocabulary of shapes in 16 layouts and 16 palettes, folded by three mirror switches into bilateral, quad or 8-fold kaleidoscope symmetry, bent by travelling waves, and filled on the slider with concentric rings in each square's own shape.
+Op-art checkerboards: 16 square patterns, mirror folds, travelling waves, and rings that tighten into moire
 
-**P12 (Resonance):** Fills every square with concentric rings in its layout's own shape (square rings on the plain checker, circles on Vega, arcs on Truchet). At 0 the picture is untouched; rings appear at the cell corners and multiply inward, tightening to ~17 px apart at 100%. The rings stand still and change only with the slider; their spacing is set in pixels, so the look holds at any Scale.
+**P12 (Resonance):** fills each square with concentric rings in its own shape: square rings on the plain checker, circles on Vega dots, arcs on Truchet. At 0 the squares are untouched; the rings appear at the corners and multiply inward until, at 100%, they sit about 17 px apart and shimmer into moire.
 
 ## Controls
 
 | | Control | Range | What it does |
 |---|---|---|---|
-| K1 | Layout | Classic / Vega / Albers / Harlequin / Pinwheel / Chevron / Truchet / Weave / Bullseye / Fractal / Quartered / Mosaic / Rings / Zebra / Robe / Shimmer | Arrangement of the squares: plain checker, Vega dots, nested squares, diamonds, pinwheels, chevrons, Truchet arcs, weave, bullseyes, fractal sub-checkers and more |
-| K2 | Scale | 0–100% | Square size, 8 to 256 px (exponential) |
-| K3 | Wave | 0–100% | Wave amplitude; a second wave crosses in past 50% |
-| K4 | Angle | 0–360deg | Lattice rotation; the waves ride the lattice axes |
-| K5 | Speed | 0–100% | Everything that moves: waves, drift, spin, size pulses |
-| K6 | Palette | Op / Riley / Vega / Kiss / Bauhaus / Memphis / Neon / Pastel / Seventies / Mondrian / Delft / Ruby / Lagoon / Sunset / Acid / Prism | 16 colour schemes |
-| S7 | Mirror | Off / On | Mirror the picture left-right (any fold also spins the lattice) |
-| S8 | Flip | Off / On | Mirror top-bottom |
-| S9 | Kaleido | Off / On | Fold the diagonal too: 8-fold kaleidoscope |
-| S10 | Shape | Sine / Zigzag | Wave shape: smooth sine or zigzag chevrons |
-| S11 | Motion | Bend / Squeeze | Waves displace across their travel (Bend) or along it (Squeeze) |
-| P12 | Resonance | 0–100% | Concentric rings in each square's own shape, from none to ~17 px apart |
+| K1 | Layout | Classic / Vega / Albers / Harlequin / Pinwheel / Chevron / Truchet / Weave / Bullseye / Fractal / Quartered / Mosaic / Rings / Zebra / Robe / Shimmer | Chooses one of 16 arrangements of the squares: plain checker, Vega dots, nested squares, diamonds, pinwheels, chevrons, Truchet arcs, weave, bullseyes, fractal sub-checkers and more. |
+| K2 | Scale | 0–100% | Square size, from 8 to 256 px at 1080p. |
+| K3 | Wave | 0–100% | How far the travelling waves bend the checkerboard. Past the middle a second wave crosses the first. |
+| K4 | Angle | 0–360deg | Turns the whole checkerboard round; the waves turn with it. |
+| K5 | Speed | 0–100% | Speed of everything that moves: the waves, drift, spin and size pulses. |
+| K6 | Palette | Op / Riley / Vega / Kiss / Bauhaus / Memphis / Neon / Pastel / Seventies / Mondrian / Delft / Ruby / Lagoon / Sunset / Acid / Prism | Chooses one of 16 colour schemes. |
+| S7 | Mirror | Off / On | On mirrors the picture left to right. With any mirror on, the checkerboard also spins. |
+| S8 | Flip | Off / On | On mirrors the picture top to bottom. |
+| S9 | Kaleido | Off / On | On folds the diagonal too, for an 8-fold kaleidoscope. |
+| S10 | Shape | Sine / Zigzag | Wave shape: a smooth sine, or a zigzag of sharp chevrons. |
+| S11 | Motion | Bend / Squeeze | Bend pushes the squares sideways to the wave's travel. Squeeze pushes them along it, bunching and stretching the rows. |
+| P12 | Resonance | 0–100% | Rings inside each square, from none to a tight moire. |
 
 ## Presets
 

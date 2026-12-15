@@ -1,0 +1,171 @@
+# Survey - Patchbay (v0.1.0, 2026-12-06): the camera read as height and drawn as a shaded survey map.
+# The low-passed camera (8-px cells + slews) plus a little four-octave oscillator terrain is auto-ranged per field
+# into a height map, cut into bands by a comparator ladder and painted in layer tints, shaded by a swinging sun and
+# ringed with keyed contour lines (every fifth bold, the coast boldest).  P12 raises the sea from dry land to a few
+# islands; K5 runs the tide and the waterlines; S10 draws the graticule and the piano-key border.
+# See survey.vhd and survey.py.
+
+[program]
+processing_delay_clks = 44
+program_id = "com.czartroniks.survey"
+program_name = "Survey"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Print", "Edges", "Scene"]
+program_type = "processing"
+description = "The camera read as height and drawn as a shaded survey map: layer tints, contours, a sun; the slider raises the sea."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Sun"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 360
+initial_value = 384
+display_float_digits = 0
+suffix_label = "deg"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Relief"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 409
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Interval"
+control_mode = "linear"
+display_min_value = 8
+display_max_value = 40
+initial_value = 438
+display_float_digits = 0
+suffix_label = ""
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Map"
+value_labels = ["Atlas", "Swiss", "Nautical", "Thermal"]
+initial_value_label = "Atlas"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Tide"
+control_mode = "linear"
+display_min_value = -100
+display_max_value = 100
+initial_value = 640
+display_float_digits = 0
+suffix_label = ""
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Land"
+value_labels = ["Light high", "Dark high"]
+initial_value_label = "Light high"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Lines"
+value_labels = ["Contours", "Hachures"]
+initial_value_label = "Contours"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Sea"
+value_labels = ["Tints", "Waterlines"]
+initial_value_label = "Tints"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Grid"
+value_labels = ["On", "Off"]
+initial_value_label = "On"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Sea Lvl"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 389
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Init"
+rotary_potentiometer_1 = 384
+rotary_potentiometer_2 = 409
+rotary_potentiometer_3 = 438
+rotary_potentiometer_4 = 0
+rotary_potentiometer_5 = 640
+rotary_potentiometer_6 = 1023
+toggle_switch_7 = 0
+toggle_switch_8 = 0
+toggle_switch_9 = 0
+toggle_switch_10 = 0
+toggle_switch_11 = 0
+linear_potentiometer_12 = 389
+
+[[preset]]
+name = "Island"
+toggle_switch_7 = 1
+rotary_potentiometer_2 = 512
+linear_potentiometer_12 = 420
+
+[[preset]]
+name = "Dry Land"
+linear_potentiometer_12 = 0
+rotary_potentiometer_3 = 560
+
+[[preset]]
+name = "Archipelago"
+linear_potentiometer_12 = 1023
+toggle_switch_9 = 1
+rotary_potentiometer_5 = 760
+
+[[preset]]
+name = "Swiss Relief"
+rotary_potentiometer_4 = 384
+rotary_potentiometer_2 = 760
+rotary_potentiometer_1 = 300
+linear_potentiometer_12 = 250
+
+[[preset]]
+name = "Engraved Chart"
+rotary_potentiometer_4 = 640
+toggle_switch_8 = 1
+toggle_switch_9 = 1
+toggle_switch_7 = 1
+linear_potentiometer_12 = 480
+
+[[preset]]
+name = "Thermal Osc"
+rotary_potentiometer_4 = 896
+toggle_switch_11 = 1
+rotary_potentiometer_3 = 700
+rotary_potentiometer_5 = 384
+linear_potentiometer_12 = 300

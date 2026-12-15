@@ -1,0 +1,166 @@
+# Tomogram - Tenbit, 2026-11-25 (v0.1.0).  A moving plane cut through a three-dimensional fold fractal (the Menger
+# sponge family), as a CT scan: a "digit sponge" (s = 3h or 2h per level, a class mask per level), eight levels per
+# pixel, a microcoded field engine for the plane.  See tomogram.vhd and tomogram.py.
+
+[program]
+processing_delay_clks = 24
+program_id = "com.czartroniks.tomogram"
+program_name = "Tomogram"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Pattern", "Scene"]
+program_type = "processing"
+description = "A moving plane cut through the Menger sponge family: crystalline lace of stars, squares and triangles."
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Mode"
+value_labels = ["Sponge", "Tetra", "Octa", "Cross", "Dust", "Snow", "Vicsek", "Lattice"]
+initial_value_label = "Sponge"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Slice"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 307
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Tilt"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 870
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Zoom"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 205
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Cut"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 512
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Camera"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 1023
+display_float_digits = 0
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Render"
+value_labels = ["Solid", "Lines"]
+initial_value_label = "Solid"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Light"
+value_labels = ["Flat", "Relief"]
+initial_value_label = "Flat"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Invert"
+value_labels = ["Solid", "Void"]
+initial_value_label = "Solid"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Palette"
+value_labels = ["Mineral", "Thermal"]
+initial_value_label = "Mineral"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Source"
+value_labels = ["Video", "Osc"]
+initial_value_label = "Video"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Depth"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 716
+display_float_digits = 0
+suffix_label = "%"
+
+[[preset]]
+name = "Sponge Scan"
+
+[[preset]]
+name = "Hexagram"
+rotary_potentiometer_2 = 560
+rotary_potentiometer_3 = 1023
+toggle_switch_8 = 1
+
+[[preset]]
+name = "Carpet"
+rotary_potentiometer_2 = 520
+rotary_potentiometer_3 = 0
+toggle_switch_10 = 1
+
+[[preset]]
+name = "Tetra Glow"
+rotary_potentiometer_1 = 192
+toggle_switch_9 = 1
+toggle_switch_10 = 1
+
+[[preset]]
+name = "Snow Lines"
+rotary_potentiometer_1 = 704
+toggle_switch_7 = 1
+toggle_switch_9 = 1
+linear_potentiometer_12 = 900
+
+[[preset]]
+name = "Deep Zoom"
+rotary_potentiometer_4 = 900
+linear_potentiometer_12 = 1023
+toggle_switch_8 = 1
+
+[[preset]]
+name = "Vicsek Ember"
+rotary_potentiometer_1 = 832
+rotary_potentiometer_5 = 400
+toggle_switch_8 = 1
+toggle_switch_10 = 1
+
+[[preset]]
+name = "Lattice Heat"
+rotary_potentiometer_1 = 960
+rotary_potentiometer_5 = 640
+toggle_switch_10 = 1
+toggle_switch_8 = 1
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs),
+# chosen for the HD HDMI encoder HSYNC timing.
+seed = 14

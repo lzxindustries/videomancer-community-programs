@@ -1,0 +1,126 @@
+# DICEFALL — many small dice tumbling down the screen.
+#
+# v0.3.0.  NAT20's scanline vector dice, many at once: each die a random
+# colour, numbered, every outline and crease exactly anti-aliased, falling
+# and tumbling about its own random spin.  K1 sets how many, K2 how fast
+# they tumble, K3 the light, K4 their size; P12 is the fall speed.  S7 picks
+# all d20s or a random mix of d4..d20, S8 a black or gray backdrop, S9
+# random colours or the incoming video shaded onto the dice.  HD
+# shows up to 20 dice, SD 4 (d20s) or 6 (a mix): SD has a fifth of HD's
+# clocks a field to compute them.
+#
+# Author: czartroniks
+
+[program]
+processing_delay_clks = 12
+program_id = "com.czartroniks.dicefall"
+program_version = "1.0.0"
+abi_version = ">=1.0,<2.0"
+program_name = "Dicefall"
+author = "czartroniks"
+license = "GPL-3.0"
+categories = ["Scene", "Material"]
+program_type = "processing"
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+description = "Many small numbered dice tumbling down the screen, in random colours or the input video. Knobs: count, tumble, light, size."
+url = "https://github.com/lzxindustries/videomancer-community-programs"
+
+# --- Rotary Potentiometers (Knobs 1-6) ---
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 1023
+display_min_value = 0
+display_max_value = 100
+name_label = "Count"
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 300
+display_min_value = 0
+display_max_value = 100
+name_label = "Tumble"
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 340
+display_min_value = 0
+display_max_value = 100
+name_label = "Light"
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 878
+display_min_value = 4
+display_max_value = 11
+name_label = "Size"
+suffix_label = "%"
+
+# --- Toggle Switches ---
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Dice"
+value_labels = ["d20", "Mix"]
+initial_value_label = "Mix"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Backdrop"
+value_labels = ["Gray", "Black"]
+initial_value_label = "Black"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Colour"
+value_labels = ["Dice", "Video"]
+initial_value_label = "Dice"
+
+# --- Linear Potentiometer (Slider) ---
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+control_mode = "linear"
+min_value = 0
+max_value = 1023
+initial_value = 200
+display_min_value = 0
+display_max_value = 100
+name_label = "Fall"
+suffix_label = "%"
+
+# Init: the initial values above. A factory preset lets firmware 1.0.1 and
+# 1.0.2 start a new user preset (long press on Init); without one the STATE
+# long press only offers OVERWRITE?/DELETE? (CRS #1891, #1909).
+
+[[preset]]
+name = "Init"
+rotary_potentiometer_1 = 1023
+rotary_potentiometer_2 = 300
+rotary_potentiometer_3 = 340
+rotary_potentiometer_4 = 878
+toggle_switch_7 = 1
+toggle_switch_8 = 1
+toggle_switch_9 = 0
+linear_potentiometer_12 = 200
+
+[firmware]
+# nextpnr placement seed for the stock LZX build (one seed, all 8 configs),
+# chosen so every HD config closes timing at 74.25 MHz.
+seed = 4
