@@ -1,0 +1,213 @@
+# Copyright (C) 2026 Daniel Haugen
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Ecotone Program Configuration
+
+[program]
+program_id = "com.dnhaugen.ecotone"
+program_name = "Ecotone"
+program_version = "1.4.0"
+abi_version = ">=1.0,<2.0"
+author = "Daniel Haugen"
+license = "GPL-3.0"
+categories = ["Pattern"]
+program_type = "synthesis"
+description = "Reaction-diffusion waves pick which cellular automaton rule is drawn where; video keys walls the bubbles pack against"
+hardware_compatibility = ["rev_b"]
+core = "yuv444_30b"
+url = "https://github.com/lzxindustries/videomancer-sdk"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_1"
+name_label = "Morph Speed"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 40
+display_float_digits = 1
+initial_value = 768
+suffix_label = "/f"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_2"
+name_label = "Band 1 Rule"
+value_labels = ["Rule 15", "Rule 18", "Rule 22", "Rule 30", "Rule 45", "Rule 54", "Rule 57", "Rule 60",
+                "Rule 62", "Rule 73", "Rule 90", "Rule 105", "Rule 110", "Rule 126", "Rule 150", "Rule 184"]
+initial_value_label = "Rule 18"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_3"
+name_label = "Band 2 Rule"
+value_labels = ["Rule 15", "Rule 18", "Rule 22", "Rule 30", "Rule 45", "Rule 54", "Rule 57", "Rule 60",
+                "Rule 62", "Rule 73", "Rule 90", "Rule 105", "Rule 110", "Rule 126", "Rule 150", "Rule 184"]
+initial_value_label = "Rule 30"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_4"
+name_label = "Band 3 Rule"
+value_labels = ["Rule 15", "Rule 18", "Rule 22", "Rule 30", "Rule 45", "Rule 54", "Rule 57", "Rule 60",
+                "Rule 62", "Rule 73", "Rule 90", "Rule 105", "Rule 110", "Rule 126", "Rule 150", "Rule 184"]
+initial_value_label = "Rule 110"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_5"
+name_label = "Disturbance"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 358
+suffix_label = "%"
+
+[[parameter]]
+parameter_id = "rotary_potentiometer_6"
+name_label = "Flow"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 40
+display_float_digits = 1
+initial_value = 256
+suffix_label = "px"
+
+[[parameter]]
+parameter_id = "toggle_switch_7"
+name_label = "Reseed"
+value_labels = ["A", "B"]
+initial_value_label = "A"
+
+[[parameter]]
+parameter_id = "toggle_switch_8"
+name_label = "Invert"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_9"
+name_label = "Palette A"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_10"
+name_label = "Palette B"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "toggle_switch_11"
+name_label = "Palette C"
+value_labels = ["Off", "On"]
+initial_value_label = "Off"
+
+[[parameter]]
+parameter_id = "linear_potentiometer_12"
+name_label = "Video Key"
+control_mode = "linear"
+display_min_value = 0
+display_max_value = 100
+initial_value = 0
+suffix_label = "%"
+
+# Palette = C B A (Off = 0): 000 Mono, 001 Prism, 010 Ember, 011 Reef, 100 Neon, 101 Moss, 110 Ice, 111 Candy.
+# Video Key fader: 0 = off (the original Ecotone). Up: the field switches to the "mitosis" regime
+# (bubbles that grow, divide and push each other) and a luma key on the input drops from white
+# (key level = 1023 - fader). Every 16 px field cell at or above it becomes a wall: fresh substrate,
+# no reaction, drawn in the palette's shape colour. Bubbles bud off the walls' edges and pack up
+# against them. A plain black-and-white signal is enough.
+
+[[preset]]
+name = "Still Lattice"
+rotary_potentiometer_1 = 128    # Morph Speed 0.5 steps per frame
+rotary_potentiometer_2 = 672    # Band 1: Rule 90
+rotary_potentiometer_3 = 928    # Band 2: Rule 150
+rotary_potentiometer_4 = 736    # Band 3: Rule 105
+rotary_potentiometer_5 = 60     # Disturbance 6 %
+rotary_potentiometer_6 = 0      # Flow off
+toggle_switch_8 = 0             # Invert: Off
+toggle_switch_9 = 0             # Palette: Mono
+toggle_switch_10 = 0
+toggle_switch_11 = 0
+linear_potentiometer_12 = 0     # Video: 0 (original Ecotone)
+
+[[preset]]
+name = "Chaos Tide"
+rotary_potentiometer_1 = 1023   # Morph Speed 4 steps per frame
+rotary_potentiometer_2 = 224    # Band 1: Rule 30
+rotary_potentiometer_3 = 288    # Band 2: Rule 45
+rotary_potentiometer_4 = 160    # Band 3: Rule 22
+rotary_potentiometer_5 = 800    # Disturbance 78 %
+rotary_potentiometer_6 = 700    # Flow 2.7 px per frame
+toggle_switch_8 = 1             # Invert: On
+toggle_switch_9 = 0             # Palette: Mono
+toggle_switch_10 = 0
+toggle_switch_11 = 0
+linear_potentiometer_12 = 0     # Video: 0 (original Ecotone)
+
+[[preset]]
+name = "Slow Traffic"
+rotary_potentiometer_1 = 300    # Morph Speed 1.2 steps per frame
+rotary_potentiometer_2 = 992    # Band 1: Rule 184
+rotary_potentiometer_3 = 416    # Band 2: Rule 57
+rotary_potentiometer_4 = 544    # Band 3: Rule 62
+rotary_potentiometer_5 = 150    # Disturbance 15 %
+rotary_potentiometer_6 = 90     # Flow 0.35 px per frame
+toggle_switch_8 = 0             # Invert: Off
+toggle_switch_9 = 0             # Palette: Mono
+toggle_switch_10 = 0
+toggle_switch_11 = 0
+linear_potentiometer_12 = 0     # Video: 0 (original Ecotone)
+
+# Colour and video presets
+[[preset]]
+name = "Ember Lattice"
+rotary_potentiometer_1 = 128    # Morph Speed 0.5 steps per frame
+rotary_potentiometer_2 = 672    # Band 1: Rule 90
+rotary_potentiometer_3 = 928    # Band 2: Rule 150
+rotary_potentiometer_4 = 736    # Band 3: Rule 105
+rotary_potentiometer_5 = 60     # Disturbance 6 %
+rotary_potentiometer_6 = 0      # Flow off
+toggle_switch_8 = 0             # Invert: Off
+toggle_switch_9 = 0             # Palette 010: Ember
+toggle_switch_10 = 1
+toggle_switch_11 = 0
+linear_potentiometer_12 = 0     # Video: 0
+
+[[preset]]
+name = "Neon Key"
+rotary_potentiometer_1 = 768    # Morph Speed 3 steps per frame
+rotary_potentiometer_2 = 224    # Band 1: Rule 30
+rotary_potentiometer_3 = 800    # Band 2: Rule 110
+rotary_potentiometer_4 = 352    # Band 3: Rule 54
+rotary_potentiometer_5 = 358    # Disturbance 35 %
+rotary_potentiometer_6 = 256    # Flow 1 px per frame
+toggle_switch_8 = 0             # Invert: Off
+toggle_switch_9 = 0             # Palette 100: Neon
+toggle_switch_10 = 0
+toggle_switch_11 = 1
+linear_potentiometer_12 = 400   # Video Key: level 623 (bright parts of the input are walls)
+
+[[preset]]
+name = "Prism Key"
+rotary_potentiometer_1 = 768    # Morph Speed 3 steps per frame
+rotary_potentiometer_2 = 224    # Band 1: Rule 30
+rotary_potentiometer_3 = 800    # Band 2: Rule 110
+rotary_potentiometer_4 = 352    # Band 3: Rule 54
+rotary_potentiometer_5 = 358    # Disturbance 35 %
+rotary_potentiometer_6 = 256    # Flow 1 px per frame
+toggle_switch_8 = 0             # Invert: Off
+toggle_switch_9 = 1             # Palette 001: Prism
+toggle_switch_10 = 0
+toggle_switch_11 = 0
+linear_potentiometer_12 = 200   # Video Key: level 823 (only near-white is a wall)
+
+[[preset]]
+name = "Candy Key"
+rotary_potentiometer_1 = 300    # Morph Speed 1.2 steps per frame
+rotary_potentiometer_2 = 992    # Band 1: Rule 184
+rotary_potentiometer_3 = 416    # Band 2: Rule 57
+rotary_potentiometer_4 = 544    # Band 3: Rule 62
+rotary_potentiometer_5 = 150    # Disturbance 15 %
+rotary_potentiometer_6 = 90     # Flow 0.35 px per frame
+toggle_switch_8 = 0             # Invert: Off
+toggle_switch_9 = 1             # Palette 111: Candy
+toggle_switch_10 = 1
+toggle_switch_11 = 1
+linear_potentiometer_12 = 600   # Video Key: level 423
