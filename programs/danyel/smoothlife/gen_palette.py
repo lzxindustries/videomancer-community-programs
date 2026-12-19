@@ -11,8 +11,11 @@
 #   0 Mono     : grey ramp (not read: Mono is computed in logic)
 #   1 Spectrum : rainbow hsv(HUE + u * SWEEP, SAT, min(1, u * RAMP)):
 #                red -> yellow -> green -> cyan -> blue -> magenta
-#   2 Fire     : black -> red -> orange -> yellow -> white
-#   3 Ice      : black -> deep blue -> blue -> cyan -> white
+#   2 Neon     : black, then four hues held in bands with short blends
+#                between them: indigo -> magenta -> amber -> teal -> white
+#                (1.2.0; was Fire: black -> red -> orange -> yellow -> white)
+#   3 Prism    : as Neon with other hues: blue -> cyan -> lime -> pink -> white
+#                (1.2.0; was Ice: black -> deep blue -> blue -> cyan -> white)
 
 import math
 
@@ -22,10 +25,12 @@ SWEEP = 300    # hue range across the levels; < 360 so the top doesn't wrap to r
 SAT = 1.0      # saturation
 RAMP = 3.0     # brightness reaches full at level 1 / RAMP
 
-FIRE = [(0.0, (0, 0, 0)), (0.33, (1, 0, 0)), (0.55, (1, 0.45, 0)),
-        (0.78, (1, 0.9, 0)), (1.0, (1, 1, 1))]
-ICE = [(0.0, (0, 0, 0)), (0.3, (0, 0.1, 0.6)), (0.5, (0.1, 0.4, 1)),
-       (0.75, (0.2, 0.9, 1)), (1.0, (1, 1, 1))]
+INDIGO, MAGENTA, AMBER, TEAL = (0.30, 0.0, 0.70), (1.0, 0.05, 0.55), (1.0, 0.65, 0.0), (0.0, 0.85, 0.65)
+NEON = [(0.0, (0, 0, 0)), (0.10, INDIGO), (0.24, INDIGO), (0.34, MAGENTA), (0.46, MAGENTA),
+        (0.56, AMBER), (0.68, AMBER), (0.78, TEAL), (0.90, TEAL), (1.0, (1, 1, 1))]
+BLUE, CYAN, LIME, PINK = (0.05, 0.25, 1.0), (0.0, 0.85, 1.0), (0.55, 1.0, 0.0), (1.0, 0.30, 0.70)
+PRISM = [(0.0, (0, 0, 0)), (0.10, BLUE), (0.24, BLUE), (0.34, CYAN), (0.46, CYAN),
+         (0.56, LIME), (0.68, LIME), (0.78, PINK), (0.90, PINK), (1.0, (1, 1, 1))]
 
 
 def hsv(h, s, v):
@@ -62,9 +67,9 @@ for pal in range(4):
         elif pal == 1:
             c = hsv(HUE + u * SWEEP, SAT, min(1.0, u * RAMP))
         elif pal == 2:
-            c = ramp(FIRE, u)
+            c = ramp(NEON, u)
         else:
-            c = ramp(ICE, u)
+            c = ramp(PRISM, u)
         entries.append(word(*c))
 
 lines = []

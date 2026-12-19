@@ -6,7 +6,7 @@
 [program]
 program_id = "com.dnhaugen.smoothlife"
 program_name = "SmoothLife"
-program_version = "1.1.0"
+program_version = "1.2.0"
 abi_version = ">=1.0,<2.0"
 author = "Daniel Haugen"
 license = "GPL-3.0"
@@ -15,7 +15,6 @@ program_type = "processing"
 description = "SmoothLife continuous cellular automaton, 240x135 grid, outline key, Disturb, 4 palettes, Breathe LFO"
 hardware_compatibility = ["rev_b"]
 core = "yuv444_30b"
-supported_timings = ["ntsc", "pal", "480p", "576p"]
 url = "https://github.com/lzxindustries/videomancer-sdk"
 
 [[parameter]]
@@ -97,8 +96,10 @@ name_label = "Reseed"
 value_labels = ["Run", "Hold"]
 initial_value_label = "Run"
 
-# Palette = S3 S2: 00 Mono, 01 Spectrum, 10 Fire, 11 Ice. With Outline on,
+# Palette = S3 S2: 00 Mono, 01 Spectrum, 10 Neon, 11 Prism. With Outline on,
 # coloured lines take the palette along a slowly drifting screen gradient.
+# Neon (1.2.0, was Fire): black, then indigo, magenta, amber and teal bands, white.
+# Prism (1.2.0, was Ice): black, then blue, cyan, lime and pink bands, white.
 [[parameter]]
 parameter_id = "toggle_switch_8"
 name_label = "Palette 1"
@@ -177,8 +178,6 @@ toggle_switch_9 = 0
 toggle_switch_10 = 1            # Breathe: On
 toggle_switch_11 = 1            # Outline: On
 
-# nextpnr placement seed. The router1 assertion hits some seed/target pairs at
-# this utilisation. 2026-12-01 sweep: 5 and 9 hang on hd_hdmi; 6, 7, 8 pass all
-# eight targets (7 has the best SD margin).
-[firmware]
-seed = 7
+# No [firmware] seed: from 1.2.0 the default nextpnr seed (1) places all eight
+# targets and meets 74.25 MHz on the four HD ones. (1.1.0 used seed = 7 and
+# missed HD timing.)
