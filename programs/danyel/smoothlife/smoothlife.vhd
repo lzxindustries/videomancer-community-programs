@@ -30,7 +30,8 @@
 --   in ca_lab: box kernels, logistic sigmoid, smooth time step
 --   f += dt (s - f), 1-D error diffusion back to 3 bits, and a tent + bilinear
 --   display with an edge-sharpen curve, outline key and four palettes
---   (Mono / Spectrum / Fire / Ice).
+--   (Mono / Spectrum / Neon / Prism; Neon and Prism replaced Fire and Ice in
+--   1.2.0).
 --
 --   v3 = v2's engine and controls on the YUV core (yuv444_30b, BT.601 full
 --   range, as ca_smoothlife_yuv): Y / Cb / Cr in and out, video inject keyed
@@ -47,6 +48,12 @@
 --   Disturb on the fader (was Seed Density,
 --   now fixed at 25 %): random splash fields fill or clear random tiles
 --   of the running state.
+--
+--   1.2.0: meets 74.25 MHz on the HD targets. The cell update has three more
+--   pipeline stages (time step over three clocks, error diffusion over two),
+--   the next line's engine row is worked out during the line, and the tile
+--   hash sits one stage after the cell tick. Same picture and controls; only
+--   the dither noise is sampled two clocks later.
 --
 --   Memory: the grid is three 1-bit planes (16 cells per word, 24 BRAM).
 --   The update is in place, one cell row at a time, in step with the scan:
@@ -95,7 +102,7 @@
 --   Pot 6  (registers_in(5))    : Edge Sharpen  (16 steps, x1..x32)
 --   Tog 7  (registers_in(6)(0)) : Reseed        (Run / Hold)
 --   Tog 8  (registers_in(6)(1)) : Palette LSB   (S3 S2: 00 Mono, 01 Spectrum,
---   Tog 9  (registers_in(6)(2)) : Palette MSB    10 Fire, 11 Ice)
+--   Tog 9  (registers_in(6)(2)) : Palette MSB    10 Neon, 11 Prism)
 --   Tog 10 (registers_in(6)(3)) : Breathe       (Birth / Survival LFO, 512 fields)
 --   Tog 11 (registers_in(6)(4)) : Outline       (Off / On)
 --   Fader  (registers_in(7))    : Disturb       (0 off; splash chance and tile density)
@@ -276,6 +283,10 @@ architecture smoothlife of program_top is
     signal s_pey      : unsigned(23 downto 0) := (others => '0');
     signal s_ye       : unsigned(7 downto 0) := (others => '0');
     signal s_lic      : unsigned(1 downto 0) := (others => '0');
+    -- next line's engine row, worked out during the line (1.2.0, for 74.25 MHz)
+    signal s_n_ye, s_n_er : unsigned(7 downto 0) := (others => '0');
+    signal s_n_lic    : unsigned(1 downto 0) := (others => '0');
+    signal s_n_ok     : std_logic := '0';
     signal s_pdy      : signed(25 downto 0) := (others => '0');
     signal s_rs       : std_logic := '0';      -- reseed this field
     signal s_dist     : std_logic := '0';      -- Disturb splash this field
@@ -377,8 +388,9 @@ architecture smoothlife of program_top is
     signal s_tf3      : unsigned(2 downto 0) := (others => '0');
     signal s_ti1, s_ti2, s_ti3 : std_logic := '0';
     signal s_tq1, s_tq2, s_tq3 : unsigned(2 downto 0) := (others => '0');
-    signal s_tr1, s_tr2, s_tr3 : std_logic := '0';   -- tile write
-    signal s_tp1, s_tp2, s_tp3 : std_logic := '0';   -- tile value: 1 = fill, 0 = clear
+    signal s_tr2, s_tr3 : std_logic := '0';   -- tile write
+    signal s_tp2, s_tp3 : std_logic := '0';   -- tile value: 1 = fill, 0 = clear
+    signal s_ty23     : unsigned(10 downto 0) := (others => '0');   -- row term of the tile hash
     signal s_eo, s_ei : unsigned(7 downto 0) := (others => '0');
     signal s_pt_eo, s_pt_ei, s_pt_lo, s_pt_li, s_lv_o, s_lv_i : unsigned(7 downto 0) := (others => '0');
     signal s_ein2, s_ein3 : signed(10 downto 0) := (others => '0');
@@ -412,7 +424,7 @@ architecture smoothlife of program_top is
     -- background from the knobs; per cell only m, n, the table read, the
     -- time step and error diffusion remain.
     -- ------------------------------------------------------------------------
-    constant C_TP : integer := 7;
+    constant C_TP : integer := 10;
     type t_vec_tp  is array (1 to C_TP) of std_logic;
     type t_x_tp    is array (1 to C_TP) of unsigned(7 downto 0);
     type t_f_tp    is array (1 to C_TP) of unsigned(2 downto 0);
@@ -426,12 +438,16 @@ architecture smoothlife of program_top is
     signal t2_mi  : unsigned(2 downto 0) := (others => '0');
     signal t2_ni  : unsigned(5 downto 0) := (others => '0');
     signal t5_val : unsigned(7 downto 0) := (others => '0');
+    -- T5 runs over three clocks (1.2.0, for 74.25 MHz): difference, shifts, sum
+    signal t5a_d, t5b_st : signed(9 downto 0) := (others => '0');
+    signal t5a_f8, t5b_f8 : unsigned(7 downto 0) := (others => '0');
     signal s_carry : signed(10 downto 0) := (others => '0');
     signal s_acc_m1, s_acc_0 : signed(10 downto 0) := (others => '0');
     signal s_eflush : std_logic := '0';
     signal t6_q   : signed(13 downto 0) := (others => '0');     -- 7 f + noise + half, x256
     signal s_derr : signed(9 downto 0) := (others => '0');      -- row error carried to the next cell
     signal t6_lvl : unsigned(2 downto 0) := (others => '0');
+    signal t6_e   : signed(13 downto 0) := (others => '0');     -- t6_q + error carried in
 
     type t_lut is array (0 to 511) of std_logic_vector(7 downto 0);
     signal s_lut     : t_lut := (others => (others => '0'));
@@ -551,22 +567,22 @@ architecture smoothlife of program_top is
         x"14D7", x"1C78", x"2419", x"33BA", x"3B5B", x"42FB", x"4A9C", x"523D",
         x"59DE", x"617F", x"691F", x"711F", x"795F", x"897F", x"91BE", x"99DE",
         x"AA1E", x"B23D", x"BA7D", x"C29C", x"D2DC", x"DAFB", x"E33B", x"EB5B",
-        x"8010", x"8830", x"904F", x"906F", x"988F", x"A0AF", x"A8AE", x"A8CE",
-        x"B0EE", x"B90E", x"C12D", x"C14D", x"C96D", x"D18D", x"D9AC", x"E1CC",
-        x"E1CC", x"E9EC", x"F20B", x"FA2B", x"FA4B", x"FA6B", x"FA8A", x"FAAA",
-        x"FAE9", x"F309", x"F329", x"EB48", x"EB68", x"E3A8", x"E3C7", x"E3E7",
-        x"DC07", x"DC26", x"D466", x"D486", x"CCA5", x"CCC5", x"CCE5", x"C504",
-        x"C544", x"BD64", x"BD83", x"B5A3", x"B5C3", x"B5E2", x"AE22", x"AE42",
-        x"A661", x"A681", x"A6A2", x"9EC3", x"9EC4", x"9EE5", x"9F06", x"9727",
-        x"9748", x"974A", x"8F6B", x"8F8C", x"8FAD", x"8FAE", x"87CF", x"87F0",
-        x"8010", x"8010", x"8031", x"8031", x"7852", x"7852", x"7873", x"7873",
-        x"7874", x"7894", x"7095", x"70B5", x"70B5", x"70D6", x"70D6", x"70D7",
-        x"70F7", x"68F8", x"6918", x"6919", x"6939", x"6979", x"6199", x"61B9",
-        x"61DA", x"5A1A", x"5A3A", x"5A5A", x"5A7A", x"52BB", x"52DB", x"52FB",
-        x"4B3B", x"4B5B", x"4B7A", x"4B9A", x"43DA", x"43F9", x"4419", x"3C58",
-        x"3C78", x"3C98", x"34B7", x"34F7", x"3517", x"2D36", x"2D76", x"2D95",
-        x"2DB5", x"35D5", x"3E14", x"3E34", x"4654", x"4E73", x"4E93", x"56B3",
-        x"5EF2", x"6712", x"6732", x"6F51", x"7771", x"7FB1", x"7FD0", x"87F0");
+        x"8010", x"8052", x"8873", x"88B5", x"90F6", x"9118", x"9959", x"997A",
+        x"997A", x"997A", x"997A", x"997A", x"997A", x"997A", x"997A", x"997A",
+        x"A9B9", x"B1F8", x"C237", x"D275", x"DAB4", x"EB13", x"F333", x"F333",
+        x"F333", x"F333", x"F333", x"F333", x"F333", x"F333", x"EB90", x"E3CE",
+        x"DC2C", x"D489", x"CCE7", x"C544", x"BD64", x"BD64", x"BD64", x"BD64",
+        x"BD64", x"BD64", x"BD64", x"BD64", x"A546", x"8528", x"6CEB", x"54CD",
+        x"3CAF", x"1C91", x"1C91", x"1C91", x"1C91", x"1C91", x"1C91", x"1C91",
+        x"1C91", x"24B1", x"3551", x"45D1", x"5651", x"66D0", x"7770", x"87F0",
+        x"8010", x"7872", x"70D4", x"7116", x"6978", x"61DA", x"5A3C", x"5A3D",
+        x"5A3D", x"5A3D", x"5A3D", x"5A3D", x"5A3D", x"5A3D", x"5A3D", x"5A3D",
+        x"529C", x"431B", x"3B7A", x"2BD9", x"2458", x"1CB7", x"14F7", x"14F7",
+        x"14F7", x"14F7", x"14F7", x"14F7", x"14F7", x"14F7", x"2514", x"2D30",
+        x"3D6D", x"458A", x"4DC7", x"5DE3", x"5DE2", x"5DE2", x"5DE2", x"5DE2",
+        x"5DE2", x"5DE2", x"5DE2", x"65E3", x"75A5", x"8568", x"9D2B", x"ACED",
+        x"BCB0", x"D472", x"D473", x"D473", x"D473", x"D473", x"D473", x"D473",
+        x"D473", x"D492", x"C532", x"B5B2", x"AE51", x"9ED1", x"9770", x"87F0");
     signal s_pal    : t_pal := C_PALETTE;
     signal s_pal_rd : std_logic_vector(15 downto 0) := (others => '0');
 
@@ -801,6 +817,20 @@ begin
             s_a_start <= '0';
             s_dpre_go <= '0';
             s_drow_go <= '0';
+            -- The next line's engine row, line-in-row count and row to work
+            -- on (two ahead), from values that hold still for the whole line;
+            -- used at the end of the line.
+            v_pey := s_pey + s_step_y;
+            if v_pey(23 downto 16) /= s_ye then
+                s_n_ye  <= v_pey(23 downto 16);
+                s_n_lic <= (others => '0');
+            else
+                s_n_ye <= s_ye;
+                if s_lic /= 3 then s_n_lic <= s_lic + 1; else s_n_lic <= s_lic; end if;
+            end if;
+            v_er := s_n_ye + 2;
+            s_n_er <= v_er;
+            if v_er <= s_last then s_n_ok <= '1'; else s_n_ok <= '0'; end if;
             -- display rows rd-1 .. rd+2 and fraction for the next line
             if s_drow_go = '1' then
                 v_rd := s_pdy(25 downto 16);
@@ -854,19 +884,14 @@ begin
                 if s_arm = '1' then
                     v_pey := s_pey + s_step_y;
                     v_pdy := s_pdy + signed(resize(s_step_y, 26));
-                    if v_pey(23 downto 16) /= s_ye then
-                        v_ye  := v_pey(23 downto 16);
-                        v_lic := (others => '0');
-                    else
-                        v_ye := s_ye;
-                        if s_lic /= 3 then v_lic := s_lic + 1; else v_lic := s_lic; end if;
-                    end if;
+                    v_ye  := s_n_ye;
+                    v_lic := s_n_lic;
                     s_pey <= v_pey; s_pdy <= v_pdy; s_ye <= v_ye; s_lic <= v_lic;
                     -- the engine works two cell rows ahead of the display, so the
                     -- display only ever reads finished rows (rows 0..2 start in
                     -- vertical blanking)
-                    v_er := v_ye + 2;
-                    if v_er <= s_last then
+                    v_er := s_n_er;
+                    if s_n_ok = '1' then
                         if v_lic = 0 then
                             s_a_start <= '1';
                             s_a_ynext <= v_er;
@@ -1329,24 +1354,28 @@ begin
                 s_tq1 <= resize(shift_right(lum(s_d(0)), 7), 3);
                 -- old value of this cell: window word read now, bit picked at t+2
                 s_w_ra <= s_cur_bbase + resize(v_ex(7 downto 4), 8);
-                -- tile hash of its position, new seed each field
-                v_tx := resize(shift_right(v_ex, s_tile_k), 7);
-                v_ty := resize(shift_right(s_cur_by, s_tile_k), 7);
-                v_th := resize(resize(v_tx, 11) * to_unsigned(37, 6), 11) + resize(resize(v_ty, 11) * to_unsigned(23, 5), 11);
-                v_th := v_th xor unsigned(s_tile_seed(10 downto 0));
-                v_h6 := v_th(9 downto 4) xor v_th(5 downto 0);
-                if s_rs = '1' then
-                    -- reseed: every cell written, tile fills, the rest clears
-                    s_tr1 <= '1';
-                    if v_h6 < C_FILL6 then s_tp1 <= '1'; else s_tp1 <= '0'; end if;
-                else
-                    -- Disturb: hit tiles randomly fill or clear
-                    if s_dist = '1' and v_h6 < s_dist_thr then s_tr1 <= '1'; else s_tr1 <= '0'; end if;
-                    s_tp1 <= v_th(10) xor v_th(2);
-                end if;
             end if;
 
-            s_tk2 <= s_tk1; s_tx2 <= s_tx1; s_ti2 <= s_ti1; s_tq2 <= s_tq1; s_tr2 <= s_tr1; s_tp2 <= s_tp1;
+            -- tile hash of the cell's position, new seed each field. The row
+            -- term is registered and the hash sits one stage after the tick
+            -- (1.2.0, for 74.25 MHz); same values as before.
+            v_ty := resize(shift_right(s_cur_by, s_tile_k), 7);
+            s_ty23 <= resize(resize(v_ty, 11) * to_unsigned(23, 5), 11);
+            v_tx := resize(shift_right(s_tx1, s_tile_k), 7);
+            v_th := resize(resize(v_tx, 11) * to_unsigned(37, 6), 11) + s_ty23;
+            v_th := v_th xor unsigned(s_tile_seed(10 downto 0));
+            v_h6 := v_th(9 downto 4) xor v_th(5 downto 0);
+            if s_rs = '1' then
+                -- reseed: every cell written, tile fills, the rest clears
+                s_tr2 <= '1';
+                if v_h6 < C_FILL6 then s_tp2 <= '1'; else s_tp2 <= '0'; end if;
+            else
+                -- Disturb: hit tiles randomly fill or clear
+                if s_dist = '1' and v_h6 < s_dist_thr then s_tr2 <= '1'; else s_tr2 <= '0'; end if;
+                s_tp2 <= v_th(10) xor v_th(2);
+            end if;
+
+            s_tk2 <= s_tk1; s_tx2 <= s_tx1; s_ti2 <= s_ti1; s_tq2 <= s_tq1;
             if s_tk1 = '1' then
                 -- leave reads: CS[x - ra - 1], CS[x - ri - 1]
                 s_ca_ra <= s_lv_o;
@@ -1416,21 +1445,25 @@ begin
             if v_sn > 63 then t2_ni <= (others => '1'); else t2_ni <= v_sn(5 downto 0); end if;
             -- T3: table address (data at T4)
             s_lut_ra <= t2_mi & t2_ni;
-            -- T5: f += dt (s - f)
+            -- T5: f += dt (s - f), one clock each for the difference, the
+            -- shifts and the sum (1.2.0: in one clock this was the HD critical path)
             v_f8  := C_F8(to_integer(p_f(4)));
-            v_d := resize(signed('0' & unsigned(s_lut_rd)), 10) - resize(signed('0' & v_f8), 10);
+            t5a_f8 <= v_f8;
+            t5a_d  <= resize(signed('0' & unsigned(s_lut_rd)), 10) - resize(signed('0' & v_f8), 10);
             -- dt (s - f) = (d >> a) + (d >> b): two shifters, one adder
-            v_st := shift_right(v_d, to_integer(s_dt_a));
+            v_st := shift_right(t5a_d, to_integer(s_dt_a));
             if s_dt_bo = '0' then
-                v_st := v_st + shift_right(v_d, to_integer(s_dt_b));
+                v_st := v_st + shift_right(t5a_d, to_integer(s_dt_b));
             end if;
-            v_val := resize(signed('0' & v_f8), 11) + resize(v_st, 11);
+            t5b_st <= v_st;
+            t5b_f8 <= t5a_f8;
+            v_val := resize(signed('0' & t5b_f8), 11) + resize(t5b_st, 11);
             if v_val < 0 then t5_val <= (others => '0');
             elsif v_val > 255 then t5_val <= (others => '1');
             else t5_val <= unsigned(v_val(7 downto 0)); end if;
 
             -- T6a: 7 f (x256) + small noise (-16..15) + half a level
-            if p_v(5) = '1' then
+            if p_v(7) = '1' then
                 t6_q <= signed(resize(t5_val * to_unsigned(7, 3), 14))
                         + signed(resize(unsigned(s_dith(7 downto 3)), 14)) - 16 + 128;
             end if;
@@ -1438,8 +1471,13 @@ begin
             -- T6b: back to 3 bits by 1-D error diffusion along the row: the
             -- rounding error goes to the next cell (reset at x = 0). Cells
             -- are >= 3 clocks apart, so the error loop has time to close.
-            if p_v(6) = '1' then
-                if p_x(6) = 0 then v_e := t6_q; else v_e := t6_q + resize(s_derr, 14); end if;
+            -- Two clocks (1.2.0, for 74.25 MHz): add the carried error, then
+            -- round; the error is ready one clock before the next cell needs it.
+            if p_v(8) = '1' then
+                if p_x(8) = 0 then t6_e <= t6_q; else t6_e <= t6_q + resize(s_derr, 14); end if;
+            end if;
+            if p_v(9) = '1' then
+                v_e := t6_e;
                 if v_e < 0 then v_lvl := 0;
                 else
                     v_lvl := to_integer(shift_right(v_e, 8));
@@ -1454,19 +1492,19 @@ begin
 
             -- T7: inject / reseed / Disturb, pack 16 cells, write row y
             s_f_we <= '0';
-            if p_v(7) = '1' then
+            if p_v(10) = '1' then
                 v_new := t6_lvl;
-                if p_inj(7) = '1' and p_q(7) > v_new then v_new := p_q(7); end if;
-                if p_tile(7) = '1' then
-                    if p_pol(7) = '1' then v_new := "111"; else v_new := "000"; end if;
+                if p_inj(10) = '1' and p_q(10) > v_new then v_new := p_q(10); end if;
+                if p_tile(10) = '1' then
+                    if p_pol(10) = '1' then v_new := "111"; else v_new := "000"; end if;
                 end if;
-                v_bit := to_integer(p_x(7)(3 downto 0));
+                v_bit := to_integer(p_x(10)(3 downto 0));
                 s_pk0(v_bit) <= v_new(0);
                 s_pk1(v_bit) <= v_new(1);
                 s_pk2(v_bit) <= v_new(2);
                 if v_bit = 15 and s_gen = '1' then
                     s_f_we  <= '1';
-                    s_f_wa  <= resize(s_cur_by * to_unsigned(C_WPR, 4), 11) + resize(p_x(7)(7 downto 4), 11);
+                    s_f_wa  <= resize(s_cur_by * to_unsigned(C_WPR, 4), 11) + resize(p_x(10)(7 downto 4), 11);
                     s_f_wd0 <= v_new(0) & s_pk0(14 downto 0);
                     s_f_wd1 <= v_new(1) & s_pk1(14 downto 0);
                     s_f_wd2 <= v_new(2) & s_pk2(14 downto 0);
